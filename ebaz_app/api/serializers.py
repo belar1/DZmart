@@ -1,0 +1,341 @@
+# -*- coding: utf-8 -*-
+"""
+API Serializers لمتجر ebaz
+"""
+
+from rest_framework import serializers
+from django.contrib.auth.models import User
+from ebaz_app.models import (
+    Customer, Supplier, Shop,
+    ProductCategory, Product, ProductImage,
+    SuppliedProduct, ShopProduct,
+    Order, OrderLine,
+)
+
+
+# ==================== Auth Serializers ====================
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email', 'first_name', 'last_name']
+        read_only_fields = ['id']
+
+
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, min_length=8)
+    password2 = serializers.CharField(write_only=True, label='تأكيد كلمة المرور')
+
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'first_name', 'last_name', 'password', 'password2']
+
+    def validate(self, attrs):
+        if attrs['password'] != attrs.pop('password2'):
+            raise serializers.ValidationError({'password': 'كلمتا المرور غير متطابقتين'})
+        return attrs
+
+    def create(self, validated_data):
+        user = User.objects.create_user(**validated_data)
+        Customer.objects.create(user=user)
+        return user
+
+
+class CustomerSerializer(serializers.ModelSerializer):
+    user = UserSerializer(read_only=True)
+
+    class Meta:
+        model = Customer
+        fields = ['id', 'user', 'phone', 'address', 'city', 'wilaya', 'created_on']
+        read_only_fields = ['id', 'created_on']
+
+
+class CustomerUpdateSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(source='user.first_name', required=False)
+    last_name = serializers.CharField(source='user.last_name', required=False)
+    email = serializers.EmailField(source='user.email', required=False)
+
+    class Meta:
+        model = Customer
+        fields = ['first_name', 'last_name', 'email', 'phone', 'address', 'city', 'wilaya']
+
+    def update(self, instance, validated_data):
+        user_data = validated_data.pop('user', {})
+        for attr, value in user_data.items():
+            setattr(instance.user, attr, value)
+        instance.user.save()
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+        return instance
+
+
+# ==================== Supplier ====================
+
+class SupplierSerializer(serializers.ModelSerializer):
+    logo_url = serializers.SerializerMethodField()
+    active_products_count = serializers.ReadOnlyField()
+
+    class Meta:
+        model = Supplier
+        fields = [
+            'id', 'name', 'description', 'phone', 'address',
+            'enabled', 'is_approved', 'logo_url',
+            'active_products_count', 'created_on',
+        ]
+        read_only_fields = ['id', 'is_approved', 'created_on']
+
+    def get_logo_url(self, obj):
+        request = self.context.get('request')
+        if obj.logo and request:
+            return request.build_absolute_uri(obj.logo.url)
+        return None
+
+
+class VendorRegisterSerializer(serializers.Serializer):
+    username = serializers.CharField(max_length=150)
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True, min_length=8)
+    shop_name = serializers.CharField(max_length=64)
+    phone = serializers.CharField(max_length=20, required=False, allow_blank=True)
+    description = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_username(self, value):
+        if User.objects.filter(username=value).exists():
+            raise serializers.ValidationError('اسم المستخدم مستخدم بالفعل')
+        return value
+
+    def validate_email(self, value):
+        if User.objects.filter(email=value).exists():
+            raise serializers.ValidationError('البريد الإلكتروني مستخدم بالفعل')
+        return value
+
+    def create(self, validated_data):
+        user = User.objects.create_user(
+            username=validated_data['username'],
+            email=validated_data['email'],
+            password=validated_data['password'],
+        )
+        supplier = Supplier.objects.create(
+            user=user,
+            name=validated_data['shop_name'],
+            phone=validated_data.get('phone', ''),
+            description=validated_data.get('description', ''),
+            is_approved=False,
+        )
+        return supplier
+
+
+# ==================== Shop ====================
+
+class ShopSerializer(serializers.ModelSerializer):
+    logo_url = serializers.SerializerMethodField()
+    is_enabled = serializers.ReadOnlyField()
+
+    class Meta:
+        model = Shop
+        fields = [
+            'id', 'name', 'public_name', 'currency',
+            'description', 'short_description',
+            'logo_url', 'is_enabled', 'created_on',
+        ]
+        read_only_fields = ['id', 'created_on']
+
+    def get_logo_url(self, obj):
+        request = self.context.get('request')
+        if obj.logo and request:
+            return request.build_absolute_uri(obj.logo.url)
+        return None
+
+
+# ==================== Product ====================
+
+class ProductCategorySerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ProductCategory
+        fields = ['id', 'name', 'slug', 'description', 'parent', 'image_url']
+
+    def get_image_url(self, obj):
+        request = self.context.get('request')
+        if obj.image and request:
+            return request.build_absolute_uri(obj.image.url)
+        return None
+
+
+class ProductImageSerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ProductImage
+        fields = ['id', 'image_url', 'alt_text', 'is_primary', 'sort_order']
+
+    def get_image_url(self, obj):
+        request = self.context.get('request')
+        if obj.image and request:
+            return request.build_absolute_uri(obj.image.url)
+        return None
+
+
+class ProductListSerializer(serializers.ModelSerializer):
+    """مختصر للقوائم"""
+    category_name = serializers.CharField(source='category.name', read_only=True)
+    primary_image = ProductImageSerializer(read_only=True)
+    min_price = serializers.ReadOnlyField()
+
+    class Meta:
+        model = Product
+        fields = [
+            'id', 'name', 'sku', 'slug',
+            'short_description', 'category_name',
+            'primary_image', 'min_price',
+            'created_on',
+        ]
+
+
+class ProductDetailSerializer(serializers.ModelSerializer):
+    """تفاصيل كاملة"""
+    category = ProductCategorySerializer(read_only=True)
+    images = ProductImageSerializer(many=True, read_only=True)
+    min_price = serializers.ReadOnlyField()
+    suppliers_available = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Product
+        fields = [
+            'id', 'name', 'sku', 'slug',
+            'description', 'short_description',
+            'category', 'mode', 'shipping_mode',
+            'width', 'height', 'depth', 'net_weight',
+            'variation_parent', 'attributes',
+            'images', 'min_price', 'suppliers_available',
+            'created_on', 'modified_on',
+        ]
+
+    def get_suppliers_available(self, obj):
+        supplied = obj.supplied_products.filter(
+            is_active=True, logical_count__gt=0,
+            supplier__enabled=True, supplier__is_approved=True
+        ).select_related('supplier')
+        return [
+            {
+                'supplier_id': sp.supplier.id,
+                'supplier_name': sp.supplier.name,
+                'price': str(sp.selling_price),
+                'stock': sp.logical_count,
+                'stock_status': sp.stock_status,
+            }
+            for sp in supplied
+        ]
+
+
+class ProductWriteSerializer(serializers.ModelSerializer):
+    """للإنشاء والتعديل"""
+    class Meta:
+        model = Product
+        fields = [
+            'name', 'sku', 'slug', 'category',
+            'description', 'short_description',
+            'mode', 'shipping_mode',
+            'width', 'height', 'depth', 'net_weight',
+            'variation_parent', 'attributes',
+        ]
+
+
+# ==================== SuppliedProduct ====================
+
+class SuppliedProductSerializer(serializers.ModelSerializer):
+    product = ProductListSerializer(read_only=True)
+    product_id = serializers.PrimaryKeyRelatedField(
+        queryset=Product.objects.all(), source='product', write_only=True
+    )
+    stock_status = serializers.ReadOnlyField()
+
+    class Meta:
+        model = SuppliedProduct
+        fields = [
+            'id', 'product', 'product_id',
+            'sku', 'alert_limit',
+            'physical_count', 'logical_count',
+            'cost_price', 'selling_price',
+            'stock_status', 'is_active',
+            'created_on', 'modified_on',
+        ]
+        read_only_fields = ['id', 'created_on', 'modified_on']
+
+
+class StockAdjustSerializer(serializers.Serializer):
+    delta = serializers.IntegerField()
+    reason = serializers.CharField(max_length=255, required=False, allow_blank=True)
+
+    def validate_delta(self, value):
+        if value == 0:
+            raise serializers.ValidationError('يجب أن يكون التغيير غير صفر')
+        return value
+
+
+# ==================== Order ====================
+
+class OrderLineWriteSerializer(serializers.Serializer):
+    product_id = serializers.IntegerField()
+    supplier_id = serializers.IntegerField()
+    quantity = serializers.IntegerField(min_value=1)
+
+
+class OrderCreateSerializer(serializers.Serializer):
+    shipping_address = serializers.CharField()
+    shipping_city = serializers.CharField(max_length=64)
+    shipping_wilaya = serializers.CharField(max_length=64)
+    shipping_phone = serializers.CharField(max_length=20)
+    customer_notes = serializers.CharField(required=False, allow_blank=True)
+    lines = OrderLineWriteSerializer(many=True, min_length=1)
+
+    def validate_lines(self, lines):
+        for line in lines:
+            try:
+                sp = SuppliedProduct.objects.get(
+                    product_id=line['product_id'],
+                    supplier_id=line['supplier_id'],
+                    is_active=True,
+                    supplier__is_approved=True,
+                )
+                if sp.logical_count < line['quantity']:
+                    raise serializers.ValidationError(
+                        f'المخزون غير كافٍ للمنتج #{line["product_id"]}'
+                    )
+            except SuppliedProduct.DoesNotExist:
+                raise serializers.ValidationError(
+                    f'البائع أو المنتج غير متاح: product={line["product_id"]}'
+                )
+        return lines
+
+
+class OrderLineSerializer(serializers.ModelSerializer):
+    product_name = serializers.CharField(source='product.name', read_only=True)
+    supplier_name = serializers.CharField(source='supplier.name', read_only=True)
+    line_total = serializers.ReadOnlyField()
+
+    class Meta:
+        model = OrderLine
+        fields = [
+            'id', 'product', 'product_name',
+            'supplier', 'supplier_name',
+            'quantity', 'unit_price', 'line_total',
+        ]
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    lines = OrderLineSerializer(many=True, read_only=True)
+    customer_name = serializers.CharField(source='customer.__str__', read_only=True)
+
+    class Meta:
+        model = Order
+        fields = [
+            'id', 'status', 'customer_name',
+            'shipping_address', 'shipping_city',
+            'shipping_wilaya', 'shipping_phone',
+            'total_price', 'customer_notes',
+            'lines', 'created_on', 'modified_on',
+        ]
+        read_only_fields = ['id', 'total_price', 'created_on', 'modified_on']

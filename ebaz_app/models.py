@@ -1,0 +1,604 @@
+# -*- coding: utf-8 -*-
+"""
+نماذج متجر ebaz متعدد البائعين
+"""
+
+from django.db import models
+from django.contrib.auth.models import User
+from django.utils.translation import gettext_lazy as _
+from django.core.validators import MinValueValidator
+from django.utils import timezone
+import os
+
+
+# ==================== Choices ====================
+
+class SupplierType(models.IntegerChoices):
+    INTERNAL = 1, _('داخلي')
+    EXTERNAL = 2, _('خارجي')
+
+
+class ShopStatus(models.IntegerChoices):
+    DISABLED = 0, _('معطل')
+    ENABLED = 1, _('مفعل')
+
+
+class ProductMode(models.IntegerChoices):
+    NORMAL = 1, _('عادي')
+    VARIATION = 2, _('متغير')
+
+
+class ShippingMode(models.IntegerChoices):
+    NOT_SHIPPED = 0, _('غير قابل للشحن')
+    SHIPPED = 1, _('قابل للشحن')
+
+
+class ShopProductVisibility(models.IntegerChoices):
+    ALWAYS_VISIBLE = 1, _('مرئي دائماً')
+    SEARCHABLE = 2, _('قابل للبحث فقط')
+    CATEGORY_VISIBLE = 3, _('مرئي في التصنيفات فقط')
+    HIDDEN = 4, _('مخفي')
+
+
+class OrderStatus(models.TextChoices):
+    PENDING = 'pending', _('في الانتظار')
+    CONFIRMED = 'confirmed', _('مؤكد')
+    SHIPPED = 'shipped', _('تم الشحن')
+    DELIVERED = 'delivered', _('تم التسليم')
+    CANCELLED = 'cancelled', _('ملغي')
+
+
+# ==================== Customer ====================
+
+class Customer(models.Model):
+    """ملف شخصي للعميل"""
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name='customer',
+        verbose_name=_('المستخدم')
+    )
+    phone = models.CharField(max_length=20, blank=True, verbose_name=_('رقم الهاتف'))
+    address = models.TextField(blank=True, verbose_name=_('العنوان'))
+    city = models.CharField(max_length=64, blank=True, verbose_name=_('المدينة'))
+    wilaya = models.CharField(max_length=64, blank=True, verbose_name=_('الولاية'))
+    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
+
+    class Meta:
+        verbose_name = _('عميل')
+        verbose_name_plural = _('عملاء')
+
+    def __str__(self):
+        return f"{self.user.get_full_name() or self.user.username}"
+
+
+# ==================== Supplier ====================
+
+class Supplier(models.Model):
+    """نموذج البائع"""
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name='supplier',
+        null=True, blank=True, verbose_name=_('المستخدم')
+    )
+    name = models.CharField(max_length=64, verbose_name=_('اسم المتجر'))
+    type = models.IntegerField(
+        choices=SupplierType.choices,
+        default=SupplierType.EXTERNAL,
+        verbose_name=_('نوع البائع')
+    )
+    enabled = models.BooleanField(default=True, verbose_name=_('مفعل'))
+    is_approved = models.BooleanField(default=False, verbose_name=_('موافق عليه'))
+    stock_managed = models.BooleanField(default=True, verbose_name=_('يدير المخزون'))
+    description = models.TextField(blank=True, verbose_name=_('الوصف'))
+    phone = models.CharField(max_length=20, blank=True, verbose_name=_('رقم الهاتف'))
+    address = models.TextField(blank=True, verbose_name=_('العنوان'))
+    logo = models.ImageField(
+        upload_to='suppliers/logos/', null=True, blank=True,
+        verbose_name=_('الشعار')
+    )
+    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
+    modified_on = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التعديل'))
+
+    class Meta:
+        verbose_name = _('بائع')
+        verbose_name_plural = _('بائعون')
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def active_products_count(self):
+        return self.supplied_products.filter(is_active=True).count()
+
+
+# ==================== Shop ====================
+
+class Shop(models.Model):
+    """نموذج المتجر"""
+    name = models.CharField(max_length=64, verbose_name=_('الاسم'))
+    public_name = models.CharField(max_length=64, verbose_name=_('الاسم العام'))
+    status = models.IntegerField(
+        choices=ShopStatus.choices,
+        default=ShopStatus.ENABLED,
+        verbose_name=_('الحالة')
+    )
+    currency = models.CharField(max_length=3, default='DZD', verbose_name=_('العملة'))
+    description = models.TextField(blank=True, verbose_name=_('الوصف'))
+    short_description = models.CharField(max_length=150, blank=True, verbose_name=_('الوصف المختصر'))
+    logo = models.ImageField(
+        upload_to='shops/logos/', null=True, blank=True,
+        verbose_name=_('الشعار')
+    )
+    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
+    modified_on = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التعديل'))
+
+    class Meta:
+        verbose_name = _('متجر')
+        verbose_name_plural = _('متاجر')
+        ordering = ['name']
+
+    def __str__(self):
+        return self.public_name or self.name
+
+    @property
+    def is_enabled(self):
+        return self.status == ShopStatus.ENABLED
+
+
+class ShopStaff(models.Model):
+    """موظفو المتجر"""
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='staff_members', verbose_name=_('المتجر'))
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='shop_staff', verbose_name=_('المستخدم'))
+    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
+
+    class Meta:
+        verbose_name = _('موظف متجر')
+        verbose_name_plural = _('موظفو المتجر')
+        unique_together = [('shop', 'user')]
+
+    def __str__(self):
+        return f"{self.user.username} @ {self.shop.name}"
+
+
+class SupplierShop(models.Model):
+    """ربط البائع بالمتجر"""
+    supplier = models.ForeignKey(Supplier, on_delete=models.CASCADE, related_name='supplier_shops', verbose_name=_('البائع'))
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='supplier_shops', verbose_name=_('المتجر'))
+    is_approved = models.BooleanField(default=False, verbose_name=_('موافق عليه'))
+    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
+
+    class Meta:
+        verbose_name = _('بائع المتجر')
+        verbose_name_plural = _('بائعو المتاجر')
+        unique_together = [('supplier', 'shop')]
+
+    def __str__(self):
+        return f"{self.supplier.name} @ {self.shop.name}"
+
+
+# ==================== Product ====================
+
+class ProductCategory(models.Model):
+    """تصنيف المنتج"""
+    name = models.CharField(max_length=64, verbose_name=_('الاسم'))
+    slug = models.SlugField(max_length=64, unique=True, verbose_name=_('الرابط'))
+    description = models.TextField(blank=True, verbose_name=_('الوصف'))
+    parent = models.ForeignKey(
+        'self', null=True, blank=True, on_delete=models.SET_NULL,
+        related_name='children', verbose_name=_('التصنيف الأب')
+    )
+    image = models.ImageField(
+        upload_to='categories/', null=True, blank=True,
+        verbose_name=_('الصورة')
+    )
+
+    class Meta:
+        verbose_name = _('تصنيف')
+        verbose_name_plural = _('تصنيفات')
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
+class ProductType(models.Model):
+    """نوع المنتج"""
+    name = models.CharField(max_length=64, verbose_name=_('الاسم'))
+    description = models.TextField(blank=True, verbose_name=_('الوصف'))
+
+    class Meta:
+        verbose_name = _('نوع المنتج')
+        verbose_name_plural = _('أنواع المنتجات')
+
+    def __str__(self):
+        return self.name
+
+
+class Product(models.Model):
+    """نموذج المنتج الأساسي"""
+    name = models.CharField(max_length=128, verbose_name=_('الاسم'))
+    sku = models.CharField(max_length=64, unique=True, verbose_name=_('رمز المخزون'))
+    category = models.ForeignKey(
+        ProductCategory, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name='products', verbose_name=_('التصنيف')
+    )
+    type = models.ForeignKey(
+        ProductType, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name='products', verbose_name=_('نوع المنتج')
+    )
+    mode = models.IntegerField(
+        choices=ProductMode.choices,
+        default=ProductMode.NORMAL,
+        verbose_name=_('وضع المنتج')
+    )
+    shipping_mode = models.IntegerField(
+        choices=ShippingMode.choices,
+        default=ShippingMode.SHIPPED,
+        verbose_name=_('وضع الشحن')
+    )
+    description = models.TextField(blank=True, verbose_name=_('الوصف'))
+    short_description = models.CharField(max_length=255, blank=True, verbose_name=_('الوصف المختصر'))
+
+    # المنتجات المتغيرة (Variation)
+    variation_parent = models.ForeignKey(
+        'self', null=True, blank=True, on_delete=models.CASCADE,
+        related_name='variations', verbose_name=_('المنتج الأب')
+    )
+    attributes = models.JSONField(default=dict, blank=True, null=True, verbose_name=_('خصائص التغيير (اللون، المقاس...)'))
+
+    # الأبعاد والوزن
+    width = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, verbose_name=_('العرض (سم)'))
+    height = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, verbose_name=_('الارتفاع (سم)'))
+    depth = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, verbose_name=_('العمق (سم)'))
+    net_weight = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, verbose_name=_('الوزن الصافي (كغ)'))
+    gross_weight = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, verbose_name=_('الوزن الإجمالي (كغ)'))
+
+    # SEO
+    slug = models.SlugField(max_length=255, blank=True, null=True, unique=True, verbose_name=_('الرابط'))
+    keywords = models.TextField(blank=True, verbose_name=_('الكلمات المفتاحية'))
+
+    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
+    modified_on = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التعديل'))
+
+    class Meta:
+        verbose_name = _('منتج')
+        verbose_name_plural = _('منتجات')
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def primary_image(self):
+        return self.images.filter(is_primary=True).first() or self.images.first()
+
+    @property
+    def min_price(self):
+        """أقل سعر متاح لدى البائعين"""
+        prices = self.supplied_products.filter(
+            is_active=True, logical_count__gt=0
+        ).values_list('selling_price', flat=True)
+        return min(prices) if prices else None
+
+
+class ProductImage(models.Model):
+    """صورة المنتج"""
+    product = models.ForeignKey(
+        Product, on_delete=models.CASCADE, related_name='images',
+        verbose_name=_('المنتج')
+    )
+    image = models.ImageField(upload_to='products/', verbose_name=_('الصورة'))
+    alt_text = models.CharField(max_length=128, blank=True, verbose_name=_('النص البديل'))
+    is_primary = models.BooleanField(default=False, verbose_name=_('صورة رئيسية'))
+    sort_order = models.PositiveIntegerField(default=0, verbose_name=_('ترتيب العرض'))
+
+    class Meta:
+        verbose_name = _('صورة منتج')
+        verbose_name_plural = _('صور المنتجات')
+        ordering = ['sort_order', 'id']
+
+    def __str__(self):
+        return f"صورة {self.product.name}"
+
+    def save(self, *args, **kwargs):
+        # إذا عُلِّمت كصورة رئيسية، ألغِ التعليم عن الأخريات
+        if self.is_primary:
+            ProductImage.objects.filter(
+                product=self.product, is_primary=True
+            ).exclude(pk=self.pk).update(is_primary=False)
+        super().save(*args, **kwargs)
+
+
+# ==================== Supplied Product ====================
+
+class SuppliedProduct(models.Model):
+    """منتج مزود من قبل بائع — مخزون + سعر"""
+    supplier = models.ForeignKey(
+        Supplier, on_delete=models.CASCADE, related_name='supplied_products',
+        verbose_name=_('البائع')
+    )
+    product = models.ForeignKey(
+        Product, on_delete=models.CASCADE, related_name='supplied_products',
+        verbose_name=_('المنتج')
+    )
+    sku = models.CharField(max_length=64, blank=True, verbose_name=_('رمز المخزون'))
+    alert_limit = models.IntegerField(default=5, verbose_name=_('حد التنبيه'))
+    physical_count = models.IntegerField(default=0, verbose_name=_('المخزون الفعلي'))
+    logical_count = models.IntegerField(default=0, verbose_name=_('المخزون المتاح'))
+    cost_price = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0,
+        verbose_name=_('سعر التكلفة')
+    )
+    selling_price = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0,
+        validators=[MinValueValidator(0)],
+        verbose_name=_('سعر البيع')
+    )
+    is_active = models.BooleanField(default=True, verbose_name=_('مفعل'))
+    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
+    modified_on = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التعديل'))
+
+    class Meta:
+        verbose_name = _('منتج مزود')
+        verbose_name_plural = _('منتجات مزودة')
+        unique_together = [('supplier', 'product')]
+        ordering = ['product__name']
+
+    def __str__(self):
+        return f"{self.product.name} ← {self.supplier.name}"
+
+    @property
+    def stock_status(self):
+        if self.logical_count <= 0:
+            return 'out_of_stock'
+        elif self.logical_count <= self.alert_limit:
+            return 'low'
+        return 'in_stock'
+
+    def adjust_stock(self, delta):
+        self.physical_count = max(0, self.physical_count + delta)
+        self.logical_count = max(0, self.logical_count + delta)
+        self.save(update_fields=['physical_count', 'logical_count', 'modified_on'])
+
+
+# ==================== Shop Product ====================
+
+class ShopProduct(models.Model):
+    """منتج في المتجر العام"""
+    shop = models.ForeignKey(
+        Shop, on_delete=models.CASCADE, related_name='shop_products',
+        verbose_name=_('المتجر')
+    )
+    product = models.ForeignKey(
+        Product, on_delete=models.CASCADE, related_name='shop_products',
+        verbose_name=_('المنتج')
+    )
+    visibility = models.IntegerField(
+        choices=ShopProductVisibility.choices,
+        default=ShopProductVisibility.ALWAYS_VISIBLE,
+        verbose_name=_('الرؤية')
+    )
+    purchasable = models.BooleanField(default=True, verbose_name=_('قابل للشراء'))
+    suppliers = models.ManyToManyField(
+        Supplier, blank=True, related_name='shop_products',
+        verbose_name=_('البائعون')
+    )
+    
+    # الأسعار والكمية
+    default_price_value = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True,
+        verbose_name=_('السعر الافتراضي')
+    )
+    minimum_price_value = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True,
+        verbose_name=_('الحد الأدنى للسعر')
+    )
+    minimum_purchase_quantity = models.PositiveIntegerField(
+        default=1, verbose_name=_('الحد الأدنى لكمية الشراء')
+    )
+
+    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
+    modified_on = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التعديل'))
+
+    class Meta:
+        verbose_name = _('منتج في المتجر')
+        verbose_name_plural = _('منتجات المتجر')
+        unique_together = [('shop', 'product')]
+
+    def __str__(self):
+        return f"{self.product.name} @ {self.shop.name}"
+
+    def get_available_suppliers(self):
+        return self.suppliers.filter(
+            enabled=True, is_approved=True,
+            supplied_products__product=self.product,
+            supplied_products__is_active=True,
+            supplied_products__logical_count__gt=0
+        ).distinct()
+
+
+# ==================== Order ====================
+
+class Order(models.Model):
+    """طلب شراء"""
+    STATUS_CHOICES = OrderStatus.choices
+
+    shop = models.ForeignKey(
+        Shop, on_delete=models.PROTECT, related_name='orders',
+        verbose_name=_('المتجر')
+    )
+    customer = models.ForeignKey(
+        Customer, on_delete=models.PROTECT, related_name='orders',
+        verbose_name=_('العميل')
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=OrderStatus.choices,
+        default=OrderStatus.PENDING,
+        verbose_name=_('الحالة')
+    )
+    # معلومات التوصيل
+    shipping_address = models.TextField(verbose_name=_('عنوان التوصيل'))
+    shipping_city = models.CharField(max_length=64, verbose_name=_('المدينة'))
+    shipping_wilaya = models.CharField(max_length=64, verbose_name=_('الولاية'))
+    shipping_phone = models.CharField(max_length=20, verbose_name=_('هاتف التوصيل'))
+
+    # الأسعار
+    total_price = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0,
+        verbose_name=_('إجمالي السعر')
+    )
+
+    # ملاحظات
+    customer_notes = models.TextField(blank=True, verbose_name=_('ملاحظات العميل'))
+
+    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
+    modified_on = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التعديل'))
+
+    class Meta:
+        verbose_name = _('طلب')
+        verbose_name_plural = _('طلبات')
+        ordering = ['-created_on']
+
+    def __str__(self):
+        return f"طلب #{self.pk} — {self.customer}"
+
+    def calculate_total(self):
+        self.total_price = sum(line.line_total for line in self.lines.all())
+        self.save(update_fields=['total_price', 'modified_on'])
+
+
+class OrderLine(models.Model):
+    """سطر في الطلب"""
+    order = models.ForeignKey(
+        Order, on_delete=models.CASCADE, related_name='lines',
+        verbose_name=_('الطلب')
+    )
+    product = models.ForeignKey(
+        Product, on_delete=models.PROTECT, related_name='order_lines',
+        verbose_name=_('المنتج')
+    )
+    supplier = models.ForeignKey(
+        Supplier, on_delete=models.PROTECT, related_name='order_lines',
+        verbose_name=_('البائع')
+    )
+    quantity = models.PositiveIntegerField(default=1, verbose_name=_('الكمية'))
+    unit_price = models.DecimalField(
+        max_digits=12, decimal_places=2,
+        verbose_name=_('سعر الوحدة')
+    )
+
+    class Meta:
+        verbose_name = _('سطر الطلب')
+        verbose_name_plural = _('سطور الطلبات')
+
+    def __str__(self):
+        return f"{self.quantity}x {self.product.name}"
+
+    @property
+    def line_total(self):
+        return self.quantity * self.unit_price
+
+
+# ==================== Shipping Plugins ====================
+
+class DeliveryProvider(models.Model):
+    """شركات التوصيل المتاحة — يُدارها المسؤول"""
+    provider_id = models.CharField(
+        max_length=64, unique=True,
+        verbose_name=_('معرف الإضافة'),
+        help_text=_('يجب أن يطابق provider_id في الكود')
+    )
+    name = models.CharField(max_length=128, verbose_name=_('الاسم'))
+    description = models.TextField(blank=True, verbose_name=_('الوصف'))
+    logo = models.ImageField(
+        upload_to='delivery/', null=True, blank=True,
+        verbose_name=_('الشعار')
+    )
+    is_active = models.BooleanField(
+        default=True, verbose_name=_('مفعل'),
+        help_text=_('إذا كان مفعلاً يمكن للبائعين رؤيته وتفعيله')
+    )
+    created_on = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _('شركة توصيل')
+        verbose_name_plural = _('شركات التوصيل')
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
+class VendorDeliverySetting(models.Model):
+    """إعدادات شركة التوصيل لبائع معين — يحفظ المفاتيح"""
+    supplier = models.ForeignKey(
+        Supplier, on_delete=models.CASCADE,
+        related_name='delivery_settings',
+        verbose_name=_('البائع')
+    )
+    provider = models.ForeignKey(
+        DeliveryProvider, on_delete=models.CASCADE,
+        related_name='vendor_settings',
+        verbose_name=_('شركة التوصيل')
+    )
+    is_enabled = models.BooleanField(default=True, verbose_name=_('مفعل'))
+    # حقل مشفر يحتوي على credentials (token, key, ...) كـ JSON
+    credentials = models.JSONField(
+        default=dict, blank=True,
+        verbose_name=_('بيانات الاعتماد'),
+        help_text=_('يُخزّن JSON يحتوي على token/key وما شابهها')
+    )
+    created_on = models.DateTimeField(auto_now_add=True)
+    modified_on = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _('إعداد توصيل البائع')
+        verbose_name_plural = _('إعدادات توصيل البائعين')
+        unique_together = [('supplier', 'provider')]
+
+    def __str__(self):
+        return f"{self.supplier.name} ← {self.provider.name}"
+
+
+class OrderShipment(models.Model):
+    """بيانات الشحن المرتبطة بطلب"""
+    order = models.OneToOneField(
+        Order, on_delete=models.CASCADE,
+        related_name='shipment',
+        verbose_name=_('الطلب')
+    )
+    provider = models.ForeignKey(
+        DeliveryProvider, on_delete=models.PROTECT,
+        verbose_name=_('شركة التوصيل')
+    )
+    delivery_type = models.CharField(
+        max_length=10,
+        choices=[('home', _('منزلي')), ('desk', _('مكتب'))],
+        default='home',
+        verbose_name=_('نوع التوصيل')
+    )
+    tracking_id = models.CharField(
+        max_length=128, blank=True,
+        verbose_name=_('رقم التتبع')
+    )
+    shipping_cost = models.DecimalField(
+        max_digits=10, decimal_places=2, default=0,
+        verbose_name=_('تكلفة الشحن')
+    )
+    status = models.CharField(
+        max_length=64, blank=True,
+        verbose_name=_('حالة الشحنة')
+    )
+    raw_response = models.JSONField(
+        default=dict, blank=True,
+        verbose_name=_('استجابة API')
+    )
+    created_on = models.DateTimeField(auto_now_add=True)
+    modified_on = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _('شحنة')
+        verbose_name_plural = _('شحنات')
+
+    def __str__(self):
+        return f"شحنة #{self.tracking_id or self.pk} — طلب #{self.order_id}"

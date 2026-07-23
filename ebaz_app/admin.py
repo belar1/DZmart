@@ -1,0 +1,296 @@
+# -*- coding: utf-8 -*-
+"""
+إدارة Django لتطبيق ebaz - مع ثيم Unfold العصري
+"""
+from django.contrib import admin
+from django.utils.translation import gettext_lazy as _
+from unfold.admin import ModelAdmin, TabularInline
+from django.contrib.auth.models import User, Group
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin, GroupAdmin as BaseGroupAdmin
+from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
+from .models import (
+    Supplier, SupplierShop, Shop, ShopStaff, Product, ProductType,
+    SuppliedProduct, ShopProduct,
+    DeliveryProvider, VendorDeliverySetting, OrderShipment,
+)
+
+admin.site.unregister(User)
+admin.site.unregister(Group)
+
+@admin.register(User)
+class UserAdmin(BaseUserAdmin, ModelAdmin):
+    form = UserChangeForm
+    add_form = UserCreationForm
+    change_password_form = AdminPasswordChangeForm
+    
+    actions = ['suspend_users', 'restore_users']
+
+    @admin.action(description=_('تعليق المستخدمين المحددين (إيقاف)'))
+    def suspend_users(self, request, queryset):
+        updated = queryset.update(is_active=False)
+        self.message_user(request, _('تم تعليق %d مستخدم بنجاح.') % updated)
+
+    @admin.action(description=_('إعادة تفعيل المستخدمين المحددين'))
+    def restore_users(self, request, queryset):
+        updated = queryset.update(is_active=True)
+        self.message_user(request, _('تم تفعيل %d مستخدم بنجاح.') % updated)
+
+@admin.register(Group)
+class GroupAdmin(BaseGroupAdmin, ModelAdmin):
+    pass
+
+@admin.register(Supplier)
+class SupplierAdmin(ModelAdmin):
+    list_display = ['name', 'type', 'enabled', 'is_approved', 'stock_managed', 'created_on']
+    list_filter = ['type', 'enabled', 'is_approved', 'stock_managed']
+    search_fields = ['name', 'description']
+    readonly_fields = ['created_on', 'modified_on']
+    compressed_fields = True
+    actions = ['suspend_suppliers', 'restore_suppliers']
+
+    @admin.action(description=_('تعليق البائعين المحددين (إيقاف)'))
+    def suspend_suppliers(self, request, queryset):
+        updated = queryset.update(enabled=False)
+        self.message_user(request, _('تم تعليق %d بائع بنجاح.') % updated)
+
+    @admin.action(description=_('إعادة تفعيل وموافقة البائعين المحددين'))
+    def restore_suppliers(self, request, queryset):
+        updated = queryset.update(enabled=True, is_approved=True)
+        self.message_user(request, _('تم تفعيل %d بائع بنجاح.') % updated)
+
+    fieldsets = (
+        (_('معلومات أساسية'), {
+            'fields': ('name', 'type', 'description')
+        }),
+        (_('الحالة'), {
+            'fields': ('enabled', 'is_approved', 'stock_managed')
+        }),
+        (_('تواريخ'), {
+            'fields': ('created_on', 'modified_on'),
+            'classes': ('collapse',)
+        }),
+    )
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related('supplied_products')
+
+
+class SupplierShopInline(TabularInline):
+    model = SupplierShop
+    extra = 0
+    fields = ['shop', 'is_approved']
+
+
+@admin.register(SupplierShop)
+class SupplierShopAdmin(ModelAdmin):
+    list_display = ['supplier', 'shop', 'is_approved', 'created_on']
+    list_filter = ['is_approved']
+    search_fields = ['supplier__name', 'shop__name']
+    readonly_fields = ['created_on']
+    compressed_fields = True
+
+
+@admin.register(Shop)
+class ShopAdmin(ModelAdmin):
+    list_display = ['name', 'public_name', 'status', 'currency', 'created_on']
+    list_filter = ['status', 'currency']
+    search_fields = ['name', 'public_name', 'description']
+    readonly_fields = ['created_on', 'modified_on']
+    compressed_fields = True
+
+    fieldsets = (
+        (_('معلومات المتجر'), {
+            'fields': ('name', 'public_name', 'description', 'short_description')
+        }),
+        (_('الإعدادات'), {
+            'fields': ('status', 'currency')
+        }),
+        (_('تواريخ'), {
+            'fields': ('created_on', 'modified_on'),
+            'classes': ('collapse',)
+        }),
+    )
+
+    inlines = [SupplierShopInline]
+
+
+@admin.register(ShopStaff)
+class ShopStaffAdmin(ModelAdmin):
+    list_display = ['shop', 'user', 'created_on']
+    list_filter = ['created_on']
+    search_fields = ['shop__name', 'user__username', 'user__email']
+    readonly_fields = ['created_on']
+    compressed_fields = True
+
+
+@admin.register(ProductType)
+class ProductTypeAdmin(ModelAdmin):
+    list_display = ['name', 'description']
+    search_fields = ['name', 'description']
+    compressed_fields = True
+
+
+@admin.register(Product)
+class ProductAdmin(ModelAdmin):
+    list_display = ['name', 'sku', 'type', 'mode', 'shipping_mode']
+    list_filter = ['type', 'mode', 'shipping_mode']
+    search_fields = ['name', 'sku', 'description']
+    readonly_fields = ['created_on', 'modified_on']
+    compressed_fields = True
+
+    fieldsets = (
+        (_('معلومات أساسية'), {
+            'fields': ('name', 'sku', 'type', 'description', 'short_description')
+        }),
+        (_('الإعدادات'), {
+            'fields': ('mode', 'shipping_mode')
+        }),
+        (_('الأبعاد والوزن'), {
+            'fields': ('width', 'height', 'depth', 'net_weight', 'gross_weight'),
+            'classes': ('collapse',)
+        }),
+        (_('SEO'), {
+            'fields': ('slug', 'keywords'),
+            'classes': ('collapse',)
+        }),
+        (_('منتج متغير'), {
+            'fields': ('variation_parent',),
+            'classes': ('collapse',)
+        }),
+        (_('تواريخ'), {
+            'fields': ('created_on', 'modified_on'),
+            'classes': ('collapse',)
+        }),
+    )
+
+
+class SuppliedProductInline(TabularInline):
+    model = SuppliedProduct
+    extra = 0
+    fields = ['supplier', 'sku', 'physical_count', 'logical_count', 'selling_price', 'is_active']
+
+
+@admin.register(SuppliedProduct)
+class SuppliedProductAdmin(ModelAdmin):
+    list_display = ['product', 'supplier', 'sku', 'physical_count', 'logical_count', 'selling_price', 'is_active', 'stock_status']
+    list_filter = ['is_active']
+    search_fields = ['product__name', 'supplier__name', 'sku']
+    readonly_fields = ['stock_status', 'created_on', 'modified_on']
+    compressed_fields = True
+
+    fieldsets = (
+        (_('معلومات أساسية'), {
+            'fields': ('supplier', 'product', 'sku')
+        }),
+        (_('المخزون'), {
+            'fields': ('physical_count', 'logical_count', 'alert_limit', 'stock_status')
+        }),
+        (_('الأسعار'), {
+            'fields': ('cost_price', 'selling_price')
+        }),
+        (_('الحالة'), {
+            'fields': ('is_active',)
+        }),
+        (_('تواريخ'), {
+            'fields': ('created_on', 'modified_on'),
+            'classes': ('collapse',)
+        }),
+    )
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('product', 'supplier')
+
+
+@admin.register(ShopProduct)
+class ShopProductAdmin(ModelAdmin):
+    list_display = ['shop', 'product', 'visibility', 'purchasable', 'default_price_value', 'minimum_purchase_quantity']
+    list_filter = ['visibility', 'purchasable']
+    search_fields = ['shop__name', 'product__name']
+    readonly_fields = ['created_on', 'modified_on']
+    filter_horizontal = ['suppliers']
+    compressed_fields = True
+
+    fieldsets = (
+        (_('معلومات أساسية'), {
+            'fields': ('shop', 'product')
+        }),
+        (_('الإعدادات'), {
+            'fields': ('visibility', 'purchasable', 'suppliers')
+        }),
+        (_('الأسعار والكمية'), {
+            'fields': ('default_price_value', 'minimum_price_value', 'minimum_purchase_quantity')
+        }),
+        (_('تواريخ'), {
+            'fields': ('created_on', 'modified_on'),
+            'classes': ('collapse',)
+        }),
+    )
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('shop', 'product').prefetch_related('suppliers')
+
+
+# ==================== Shipping Admin ====================
+
+class VendorDeliverySettingInline(TabularInline):
+    model = VendorDeliverySetting
+    extra = 0
+    fields = ['provider', 'is_enabled', 'credentials']
+    readonly_fields = ['created_on']
+
+
+@admin.register(DeliveryProvider)
+class DeliveryProviderAdmin(ModelAdmin):
+    list_display = ['name', 'provider_id', 'is_active', 'created_on']
+    list_filter = ['is_active']
+    search_fields = ['name', 'provider_id']
+    readonly_fields = ['created_on']
+    compressed_fields = True
+    actions = ['hide_providers', 'show_providers']
+
+    @admin.action(description=_('إخفاء شركات التوصيل المحددة عن البائعين'))
+    def hide_providers(self, request, queryset):
+        updated = queryset.update(is_active=False)
+        self.message_user(request, _('تم إخفاء %d شركة توصيل بنجاح.') % updated)
+
+    @admin.action(description=_('إظهار شركات التوصيل المحددة للبائعين'))
+    def show_providers(self, request, queryset):
+        updated = queryset.update(is_active=True)
+        self.message_user(request, _('تم إظهار %d شركة توصيل بنجاح.') % updated)
+
+    fieldsets = (
+        (_('معلومات الإضافة'), {
+            'fields': ('provider_id', 'name', 'description', 'logo')
+        }),
+        (_('الحالة'), {
+            'fields': ('is_active',)
+        }),
+    )
+
+
+@admin.register(VendorDeliverySetting)
+class VendorDeliverySettingAdmin(ModelAdmin):
+    list_display = ['supplier', 'provider', 'is_enabled', 'created_on']
+    list_filter = ['is_enabled', 'provider']
+    search_fields = ['supplier__name', 'provider__name']
+    readonly_fields = ['created_on', 'modified_on']
+    compressed_fields = True
+
+
+@admin.register(OrderShipment)
+class OrderShipmentAdmin(ModelAdmin):
+    list_display = ['order', 'provider', 'delivery_type', 'tracking_id', 'shipping_cost', 'status', 'created_on']
+    list_filter = ['delivery_type', 'provider', 'status']
+    search_fields = ['tracking_id', 'order__id']
+    readonly_fields = ['created_on', 'modified_on', 'raw_response']
+    compressed_fields = True
+
+    fieldsets = (
+        (_('معلومات الشحنة'), {
+            'fields': ('order', 'provider', 'delivery_type', 'tracking_id', 'shipping_cost', 'status')
+        }),
+        (_('استجابة API'), {
+            'fields': ('raw_response',),
+            'classes': ('collapse',)
+        }),
+    )

@@ -1,0 +1,64 @@
+# -*- coding: utf-8 -*-
+"""
+مسارات API لمشروع ebaz
+"""
+
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenRefreshView
+
+from ebaz_app.api.views import (
+    SupplierViewSet,
+    ShopViewSet,
+    ProductCategoryViewSet,
+    ProductViewSet,
+    SuppliedProductViewSet,
+    OrderViewSet,
+)
+from ebaz_app.api.auth_views import (
+    RegisterView,
+    VendorRegisterView,
+    LoginView,
+    MeView,
+)
+from ebaz_app.api.delivery_views import (
+    list_available_plugins,
+    toggle_plugin,
+    vendor_delivery_list,
+    vendor_delivery_save,
+    vendor_delivery_delete,
+    get_shipping_cost,
+)
+
+# إنشاء الموجه (Router)
+router = DefaultRouter()
+router.register(r'suppliers', SupplierViewSet, basename='supplier')
+router.register(r'shops', ShopViewSet, basename='shop')
+router.register(r'categories', ProductCategoryViewSet, basename='category')
+router.register(r'products', ProductViewSet, basename='product')
+router.register(r'supplied-products', SuppliedProductViewSet, basename='suppliedproduct')
+router.register(r'orders', OrderViewSet, basename='order')
+
+urlpatterns = [
+    # مسارات Auth
+    path('auth/register/', RegisterView.as_view(), name='register'),
+    path('auth/vendor/register/', VendorRegisterView.as_view(), name='vendor-register'),
+    path('auth/login/', LoginView.as_view(), name='login'),
+    path('auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('auth/me/', MeView.as_view(), name='me'),
+
+    # مسارات التوصيل — للمسؤول
+    path('admin/delivery/plugins/', list_available_plugins, name='admin-delivery-plugins'),
+    path('admin/delivery/plugins/<str:provider_id>/toggle/', toggle_plugin, name='admin-toggle-plugin'),
+
+    # مسارات التوصيل — للبائع
+    path('vendor/delivery/', vendor_delivery_list, name='vendor-delivery-list'),
+    path('vendor/delivery/<str:provider_id>/save/', vendor_delivery_save, name='vendor-delivery-save'),
+    path('vendor/delivery/<str:provider_id>/delete/', vendor_delivery_delete, name='vendor-delivery-delete'),
+
+    # سعر الشحن — للمتجر (Checkout)
+    path('delivery/shipping-cost/', get_shipping_cost, name='shipping-cost'),
+
+    # مسارات الموارد
+    path('', include(router.urls)),
+]

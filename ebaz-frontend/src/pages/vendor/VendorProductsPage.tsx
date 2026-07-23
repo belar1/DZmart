@@ -1,0 +1,388 @@
+import { useState, useEffect, useRef } from 'react'
+import { Package, Plus, Search, Trash2, RefreshCcw, Camera, Image as ImageIcon, CheckCircle, Layers } from 'lucide-react'
+import VendorLayout from '../../components/layouts/VendorLayout'
+import api from '../../lib/api'
+
+interface ProductDef {
+  id: number
+  name: string
+  sku: string
+  mode: number
+  attributes?: Record<string, string>
+}
+
+interface SuppliedProduct {
+  id: number
+  sku: string
+  selling_price: string
+  physical_count: number
+  product: ProductDef
+}
+
+export default function VendorProductsPage() {
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [suppliedProducts, setSuppliedProducts] = useState<SuppliedProduct[]>([])
+  const [loading, setLoading] = useState(true)
+  const [search, setSearch] = useState('')
+  const [showModal, setShowModal] = useState(false)
+  const [imagePreview, setImagePreview] = useState<string | null>(null)
+  const [isVariable, setIsVariable] = useState(false)
+  
+  const [form, setForm] = useState({
+    name: '',
+    sku: '',
+    price: '',
+    stock: '10'
+  })
+
+  const [variations, setVariations] = useState<{name: string, sku: string, price: string, stock: string, color: string, size: string}[]>([])
+
+  useEffect(() => {
+    fetchProducts()
+  }, [])
+
+  const fetchProducts = async () => {
+    setLoading(true)
+    try {
+      const { data } = await api.get('/suppliers/me/products/')
+      setSuppliedProducts(Array.isArray(data) ? data : (data.results || []))
+    } catch (err) {
+      console.error('Error fetching products:', err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleOpenModal = () => {
+    setForm({ name: '', sku: '', price: '', stock: '10' })
+    setIsVariable(false)
+    setVariations([])
+    setImagePreview(null)
+    setShowModal(true)
+  }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.onloadend = () => setImagePreview(reader.result as string)
+      reader.readAsDataURL(file)
+    }
+  }
+
+  const addVariationRow = () => {
+    setVariations([...variations, { name: '', sku: '', price: '', stock: '10', color: '', size: '' }])
+  }
+
+  const removeVariationRow = (index: number) => {
+    setVariations(variations.filter((_, i) => i !== index))
+  }
+
+  const updateVariation = (index: number, field: string, value: string) => {
+    const newVars = [...variations]
+    newVars[index] = { ...newVars[index], [field]: value }
+    setVariations(newVars)
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      if (!isVariable) {
+        // 1. Create Base Product (Normal)
+        const prodRes = await api.post('/products/', {
+          name: form.name,
+          sku: form.sku,
+          slug: form.sku.toLowerCase() + '-' + Date.now(),
+          mode: 1 // NORMAL
+        })
+        
+        // 2. Create Supplied Product for Vendor Price/Stock
+        await api.post('/supplied-products/', {
+          product_id: prodRes.data.id,
+          sku: form.sku,
+          selling_price: form.price,
+        })
+        
+        // 3. Update Stock
+        const spRes = await api.get(`/supplied-products/?product=${prodRes.data.id}`)
+        if (spRes.data.length > 0) {
+          await api.post(`/supplied-products/${spRes.data[0].id}/adjust-stock/`, { delta: parseInt(form.stock) || 0 })
+        }
+      } else {
+        // 1. Create Parent Product
+        const parentRes = await api.post('/products/', {
+          name: form.name,
+          sku: form.sku,
+          slug: form.sku.toLowerCase() + '-' + Date.now(),
+          mode: 2 // VARIATION_PARENT
+        })
+
+        // 2. Create Children
+        for (const v of variations) {
+          const varName = `${form.name} - ${v.color} ${v.size}`
+          const childRes = await api.post('/products/', {
+            name: varName,
+            sku: v.sku,
+            slug: v.sku.toLowerCase() + '-' + Date.now(),
+            mode: 3, // VARIATION_CHILD
+            variation_parent: parentRes.data.id,
+            attributes: { color: v.color, size: v.size }
+          })
+
+          const spRes = await api.post('/supplied-products/', {
+            product_id: childRes.data.id,
+            sku: v.sku,
+            selling_price: v.price,
+          })
+          
+          await api.post(`/supplied-products/${spRes.data.id}/adjust-stock/`, { delta: parseInt(v.stock) || 0 })
+        }
+      }
+
+      setShowModal(false)
+      fetchProducts()
+    } catch (err) {
+      console.error('Error saving product:', err)
+      alert('حدث خطأ أثناء حفظ المنتج. يرجى التأكد من صحة البيانات وأن رمز SKU غير مكرر.')
+    }
+  }
+
+  const deleteProduct = async (spId: number) => {
+    if (confirm('هل أنت متأكد من حذف هذا المنتج من متجرك؟')) {
+      try {
+        await api.delete(`/supplied-products/${spId}/`)
+        fetchProducts()
+      } catch (err) {
+        alert('حدث خطأ أثناء الحذف')
+      }
+    }
+  }
+
+  const filtered = suppliedProducts.filter(sp => 
+    sp.product.name.toLowerCase().includes(search.toLowerCase()) || 
+    sp.sku.includes(search)
+  )
+
+  return (
+    <VendorLayout>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-extrabold text-gray-900">منتجاتي</h1>
+          <p className="text-gray-500 text-sm mt-1">{suppliedProducts.length} منتج متوفر للبيع</p>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={fetchProducts} className="p-2.5 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition">
+            <RefreshCcw size={20} className={loading ? 'animate-spin' : ''} />
+          </button>
+          <button onClick={handleOpenModal} className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-white px-5 py-2.5 rounded-xl font-bold shadow-md transition hover:-translate-y-0.5">
+            <Plus size={20} /> إضافة منتج جديد
+          </button>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-5 text-right">
+        <div className="relative max-w-sm">
+          <input type="text" value={search} onChange={e => setSearch(e.target.value)}
+            placeholder="ابحث باسم المنتج أو הـ SKU..."
+            className="w-full pr-10 pl-4 py-2.5 bg-gray-50 rounded-xl border border-transparent focus:border-primary focus:bg-white outline-none transition text-sm" />
+          <Search size={18} className="absolute right-3 top-2.5 text-gray-400" />
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-right">
+            <thead className="bg-gray-50 border-b border-gray-100">
+              <tr>
+                <th className="px-5 py-3.5 text-gray-500 font-semibold">المنتج</th>
+                <th className="px-5 py-3.5 text-gray-500 font-semibold">الخصائص (للمتغيرات)</th>
+                <th className="px-5 py-3.5 text-gray-500 font-semibold">SKU</th>
+                <th className="px-5 py-3.5 text-gray-500 font-semibold">المخزون</th>
+                <th className="px-5 py-3.5 text-gray-500 font-semibold">السعر</th>
+                <th className="px-5 py-3.5 text-gray-500 font-semibold">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-50">
+              {loading ? (
+                Array(3).fill(0).map((_, i) => <tr key={i} className="animate-pulse h-16"><td colSpan={6} className="bg-gray-50/20"></td></tr>)
+              ) : filtered.map(sp => (
+                <tr key={sp.id} className="hover:bg-gray-50/50 transition text-right">
+                  <td className="px-5 py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400">
+                        <Package size={20} />
+                      </div>
+                      <div>
+                        <div className="font-semibold text-gray-800">{sp.product.name}</div>
+                        {sp.product.mode === 3 && <div className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded flex items-center w-max mt-1"><Layers size={10} className="ml-1"/> نسخة من منتج</div>}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-5 py-4">
+                    {sp.product.attributes && Object.keys(sp.product.attributes).length > 0 ? (
+                       <div className="flex gap-1 flex-wrap">
+                          {Object.entries(sp.product.attributes).map(([k, v]) => (
+                            <span key={k} className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-md border border-gray-200">{k}: {v as string}</span>
+                          ))}
+                       </div>
+                    ) : <span className="text-gray-400">-</span>}
+                  </td>
+                  <td className="px-5 py-4 text-gray-500 font-mono text-xs">{sp.sku}</td>
+                  <td className="px-5 py-4">
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${sp.physical_count > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                      {sp.physical_count} متوفر
+                    </span>
+                  </td>
+                  <td className="px-5 py-4 font-bold text-primary">{Number(sp.selling_price).toLocaleString('ar-DZ')} دج</td>
+                  <td className="px-5 py-4">
+                    <div className="flex items-center justify-end">
+                      <button onClick={() => deleteProduct(sp.id)} className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition" title="حذف من متجري">
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!loading && filtered.length === 0 && (
+            <div className="text-center py-16 text-gray-400">
+              <Package size={48} className="mx-auto mb-3 opacity-30" />
+              <p>لا توجد منتجات مضافة حتى الآن</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {showModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+            <div className="flex items-center justify-between p-6 border-b border-gray-100 sticky top-0 bg-white z-10">
+              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                <Package size={24} className="text-primary"/> إضافة منتج جديد
+              </h2>
+              <button onClick={() => setShowModal(false)} className="p-2 hover:bg-gray-100 rounded-xl transition">✕</button>
+            </div>
+             <form onSubmit={handleSubmit} className="p-6">
+              
+              {/* Image Upload */}
+              <div className="flex flex-col items-center gap-4 mb-6 pb-6 border-b border-gray-50">
+                <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
+                <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+                  <div className="w-24 h-24 bg-gray-50 rounded-2xl flex items-center justify-center text-gray-300 border-2 border-dashed border-gray-200 group-hover:border-primary group-hover:bg-primary/5 transition overflow-hidden">
+                    {imagePreview ? (
+                      <img src={imagePreview} className="w-full h-full object-cover" alt="Preview" />
+                    ) : (
+                      <ImageIcon size={32} />
+                    )}
+                  </div>
+                  <div className="absolute -bottom-2 -right-2 bg-primary text-white p-2 rounded-xl shadow-lg group-hover:scale-110 transition">
+                    <Camera size={16} />
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="text-sm font-bold text-gray-800">صورة المنتج الأساسية</div>
+                </div>
+              </div>
+
+              {/* Product Mode Selector */}
+              <div className="mb-6">
+                <label className="text-sm font-medium text-gray-700 mb-2 block">نوع المنتج</label>
+                <div className="flex gap-3">
+                  <button type="button" onClick={() => setIsVariable(false)} className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border ${!isVariable ? 'bg-primary/5 border-primary text-primary font-bold' : 'bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100'} transition`}>
+                    <CheckCircle size={18} className={!isVariable ? 'block' : 'hidden'}/> منتج بسيط
+                  </button>
+                  <button type="button" onClick={() => setIsVariable(true)} className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border ${isVariable ? 'bg-primary/5 border-primary text-primary font-bold' : 'bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100'} transition`}>
+                    <Layers size={18} className={isVariable ? 'block' : 'hidden'}/> منتج متعدد المتغيرات
+                  </button>
+                </div>
+                <p className="text-xs text-gray-400 mt-2">المنتج البسيط له سعر ومخزون واحد. متعدد المتغيرات يسمح لك بوضع أسعار ومخزون مختلف حسب اللون أو المقاس.</p>
+              </div>
+
+              {/* General Info */}
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                <div className="col-span-2">
+                  <label className="text-sm font-medium text-gray-700 mb-1 block">اسم المنتج *</label>
+                  <input required value={form.name} onChange={e => setForm({...form, name: e.target.value})}
+                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 outline-none focus:border-primary text-sm bg-gray-50 focus:bg-white transition" placeholder="مثال: حذاء رياضي نايك" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1 block">رمز SKU العام *</label>
+                  <input required value={form.sku} onChange={e => setForm({...form, sku: e.target.value})}
+                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 outline-none focus:border-primary text-sm font-mono bg-gray-50 focus:bg-white transition" placeholder="NIKE-001" />
+                </div>
+              </div>
+
+              {/* Normal Product Pricing */}
+              {!isVariable && (
+                <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 grid grid-cols-2 gap-4 mb-6">
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">السعر (دج) *</label>
+                    <input required type="number" value={form.price} onChange={e => setForm({...form, price: e.target.value})}
+                      className="w-full border border-gray-200 rounded-xl px-4 py-2.5 outline-none focus:border-primary text-sm" placeholder="5000" />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">الكمية المتوفرة *</label>
+                    <input required type="number" value={form.stock} onChange={e => setForm({...form, stock: e.target.value})}
+                      className="w-full border border-gray-200 rounded-xl px-4 py-2.5 outline-none focus:border-primary text-sm" placeholder="10" />
+                  </div>
+                </div>
+              )}
+
+              {/* Variations Editor */}
+              {isVariable && (
+                <div className="mb-6">
+                  <div className="flex items-center justify-between mb-3">
+                    <label className="text-sm font-bold text-gray-800">المتغيرات (النسخ المتاحة)</label>
+                    <button type="button" onClick={addVariationRow} className="text-primary text-xs font-bold hover:underline flex items-center gap-1">
+                      <Plus size={14}/> إضافة لون/مقاس جديد
+                    </button>
+                  </div>
+                  
+                  {variations.length === 0 ? (
+                    <div className="bg-orange-50 text-orange-700 p-4 rounded-xl text-sm border border-orange-100 text-center">
+                      يرجى إضافة متغير واحد على الأقل (مثلاً: اللون أحمر، المقاس L).
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {variations.map((v, i) => (
+                        <div key={i} className="bg-gray-50 p-3 rounded-xl border border-gray-200 flex flex-wrap gap-2 items-end">
+                          <div className="flex-1 min-w-[100px]">
+                            <label className="text-[10px] text-gray-500 block mb-1">اللون</label>
+                            <input required placeholder="أحمر" value={v.color} onChange={e=>updateVariation(i, 'color', e.target.value)} className="w-full text-xs p-2 border rounded-lg" />
+                          </div>
+                          <div className="flex-1 min-w-[80px]">
+                            <label className="text-[10px] text-gray-500 block mb-1">المقاس</label>
+                            <input required placeholder="XL" value={v.size} onChange={e=>updateVariation(i, 'size', e.target.value)} className="w-full text-xs p-2 border rounded-lg" />
+                          </div>
+                          <div className="flex-1 min-w-[100px]">
+                            <label className="text-[10px] text-gray-500 block mb-1">SKU</label>
+                            <input required placeholder="SKU-RED-XL" value={v.sku} onChange={e=>updateVariation(i, 'sku', e.target.value)} className="w-full text-xs font-mono p-2 border rounded-lg" />
+                          </div>
+                          <div className="flex-1 min-w-[100px]">
+                            <label className="text-[10px] text-gray-500 block mb-1">السعر</label>
+                            <input required type="number" placeholder="5000" value={v.price} onChange={e=>updateVariation(i, 'price', e.target.value)} className="w-full text-xs p-2 border rounded-lg" />
+                          </div>
+                          <div className="flex-1 min-w-[80px]">
+                            <label className="text-[10px] text-gray-500 block mb-1">الكمية</label>
+                            <input required type="number" placeholder="10" value={v.stock} onChange={e=>updateVariation(i, 'stock', e.target.value)} className="w-full text-xs p-2 border rounded-lg" />
+                          </div>
+                          <button type="button" onClick={()=>removeVariationRow(i)} className="p-2 text-red-500 bg-red-50 rounded-lg hover:bg-red-100 h-[34px]"><Trash2 size={16}/></button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex gap-3 pt-4 border-t border-gray-100 mt-4 sticky bottom-0 bg-white">
+                <button type="button" onClick={() => setShowModal(false)} className="flex-1 py-3 border border-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition text-sm">إلغاء</button>
+                <button type="submit" disabled={isVariable && variations.length === 0} className="flex-1 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary/90 transition text-sm disabled:opacity-50 disabled:cursor-not-allowed">حفظ المنتج</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </VendorLayout>
+  )
+}
