@@ -60,7 +60,10 @@ ROOT_URLCONF = 'ebaz.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
+        'DIRS': [
+            BASE_DIR / 'templates',
+            BASE_DIR / 'ebaz-frontend' / 'dist',  # الواجهة الأمامية المبنية
+        ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -108,6 +111,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ==================== CORS ====================
+_cors_env = env('CORS_ALLOWED_ORIGINS', default='')
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:5173',   # Vite dev server
     'http://127.0.0.1:5173',
@@ -115,7 +119,7 @@ CORS_ALLOWED_ORIGINS = [
     'http://localhost:5175',
     'http://localhost:5176',
     'http://localhost:3000',
-]
+] + [origin.strip() for origin in _cors_env.split(',') if origin.strip()]
 CORS_ALLOW_CREDENTIALS = True
 
 # ==================== Django REST Framework ====================
