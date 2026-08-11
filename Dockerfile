@@ -2,7 +2,7 @@
 FROM node:20-alpine AS frontend
 WORKDIR /app/ebaz-frontend
 COPY ebaz-frontend/package*.json ./
-RUN npm ci
+RUN npm install
 COPY ebaz-frontend/ ./
 RUN npm run build
 
