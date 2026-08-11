@@ -1,0 +1,26 @@
+[providers]
+# Specify that we need both Node.js and Python
+node = "20"
+python = "3.11"
+
+[phases.setup]
+# Install system dependencies if needed
+nixPkgs = ["gcc", "libpq-dev"]
+
+[phases.install]
+# Install both frontend and backend dependencies
+cmds = [
+    "cd ebaz-frontend && npm ci",
+    "pip install --no-cache-dir -r requirements.txt"
+]
+
+[phases.build]
+# Build the React app, then collect static files for Django
+cmds = [
+    "cd ebaz-frontend && npm run build",
+    "python manage.py collectstatic --noinput"
+]
+
+[start]
+# Start Gunicorn server (Django will serve both the API and the React frontend)
+cmd = "python manage.py migrate --noinput && gunicorn ebaz.wsgi:application --bind 0.0.0.0:$PORT"
