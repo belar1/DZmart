@@ -3,7 +3,7 @@
 ملف URLs الرئيسي لمشروع ebaz
 """
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic import TemplateView
@@ -11,9 +11,9 @@ from django.views.generic import TemplateView
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('ebaz_app.api.urls')),
-    # الواجهة الأمامية - تُعرض index.html لجميع المسارات الأخرى
+    # الواجهة الأمامية: تُعرض index.html لكل المسارات ما عدا admin وapi
     path('', TemplateView.as_view(template_name='index.html'), name='frontend'),
-    path('<path:path>', TemplateView.as_view(template_name='index.html')),
+    re_path(r'^(?!admin|api).*$', TemplateView.as_view(template_name='index.html')),
 ]
 
 # ملفات الوسائط والملفات الثابتة
