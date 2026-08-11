@@ -11,11 +11,13 @@ from django.views.generic import TemplateView
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('ebaz_app.api.urls')),
-    # الواجهة الأمامية: تُعرض index.html لكل المسارات ما عدا admin وapi
+    # الواجهة الأمامية: تُعرض index.html لكل المسارات
+    # ما عدا: admin, api, static, assets (ملفات React), media, favicon
     path('', TemplateView.as_view(template_name='index.html'), name='frontend'),
-    re_path(r'^(?!admin|api).*$', TemplateView.as_view(template_name='index.html')),
+    re_path(r'^(?!admin|api|static|assets|media|favicon).*$',
+            TemplateView.as_view(template_name='index.html')),
 ]
 
-# ملفات الوسائط والملفات الثابتة
+# ملفات الوسائط والملفات الثابتة (تعمل في كل الأوضاع)
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

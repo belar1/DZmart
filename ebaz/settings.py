@@ -63,7 +63,7 @@ TEMPLATES = [
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [
             BASE_DIR / 'templates',
-            BASE_DIR / 'ebaz-frontend' / 'dist',  # الواجهة الأمامية المبنية
+            BASE_DIR / 'ebaz-frontend' / 'dist',  # لخدمة index.html كـ template للـ SPA
         ],
         'APP_DIRS': True,
         'OPTIONS': {
@@ -105,12 +105,9 @@ USE_TZ = True
 # ==================== Static & Media ====================
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-# يخبر collectstatic بمكان ملفات React المبنية
-STATICFILES_DIRS = [
-    BASE_DIR / 'ebaz-frontend' / 'dist',
-]
-# WhiteNoise: ضغط وcaching للملفات الثابتة
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# WhiteNoise يخدم ملفات React (dist/) مباشرة من جذر الموقع
+# هذا يفصل assets الواجهة عن staticfiles الخاصة بـ Django admin
+WHITENOISE_ROOT = BASE_DIR / 'ebaz-frontend' / 'dist'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
