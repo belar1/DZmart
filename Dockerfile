@@ -31,5 +31,12 @@ RUN python manage.py collectstatic --noinput
 # فتح المنفذ
 EXPOSE 8000
 
-# أمر التشغيل النهائي
-CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn ebaz.wsgi:application --bind 0.0.0.0:$PORT --workers 2"]
+# أمر التشغيل النهائي مع انتظار قاعدة البيانات (تجنب race condition)
+CMD ["sh", "-c", "\
+  echo 'Waiting for database...' && \
+  for i in $(seq 1 30); do \
+    python manage.py migrate --noinput && break || \
+    (echo \"DB not ready, retry $i/30...\"; sleep 3); \
+  done && \
+  gunicorn ebaz.wsgi:application --bind 0.0.0.0:$PORT --workers 2 \
+"]
