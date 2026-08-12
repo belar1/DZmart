@@ -126,6 +126,13 @@ CORS_ALLOWED_ORIGINS = [
 ] + [origin.strip() for origin in _cors_env.split(',') if origin.strip()]
 CORS_ALLOW_CREDENTIALS = True
 
+# إعداد CSRF للإنتاج
+_csrf_env = env('CSRF_TRUSTED_ORIGINS', default='')
+CSRF_TRUSTED_ORIGINS = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+] + [origin.strip() for origin in _csrf_env.split(',') if origin.strip()]
+
 # ==================== Django REST Framework ====================
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
