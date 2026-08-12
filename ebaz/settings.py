@@ -112,9 +112,14 @@ USE_TZ = True
 # ==================== Static & Media ====================
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-# WhiteNoise يخدم ملفات React (dist/) مباشرة من جذر الموقع
-# هذا يفصل assets الواجهة عن staticfiles الخاصة بـ Django admin
-WHITENOISE_ROOT = BASE_DIR / 'ebaz-frontend' / 'dist'
+
+# المسارات الإضافية التي سيبحث فيها Django عن الملفات الثابتة
+STATICFILES_DIRS = [
+    BASE_DIR / 'ebaz-frontend' / 'dist',
+]
+
+# طريقة تخزين الملفات الثابتة في بيئة الإنتاج (مهم جداً لـ WhiteNoise)
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
