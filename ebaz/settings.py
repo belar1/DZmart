@@ -22,13 +22,14 @@ SECRET_KEY = env('SECRET_KEY', default='django-insecure-change-me-in-production-
 
 DEBUG = env('DEBUG')
 
-_allowed_hosts_env = env('ALLOWED_HOSTS', default='')
-ALLOWED_HOSTS = [
+# قراءة ALLOWED_HOSTS بشكل صحيح مع django-environ
+_base_allowed_hosts = [
     'dzorai-production.up.railway.app',
     '*.railway.app',
     'localhost',
     '127.0.0.1',
-] + [host.strip() for host in _allowed_hosts_env.split(',') if host.strip()]
+]
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=_base_allowed_hosts)
 
 # Application definition
 INSTALLED_APPS = [
@@ -121,25 +122,25 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ==================== CORS ====================
-_cors_env = env('CORS_ALLOWED_ORIGINS', default='')
-CORS_ALLOWED_ORIGINS = [
+_base_cors_origins = [
     'http://localhost:5173',   # Vite dev server
     'http://127.0.0.1:5173',
     'http://localhost:5174',
     'http://localhost:5175',
     'http://localhost:5176',
     'http://localhost:3000',
-] + [origin.strip() for origin in _cors_env.split(',') if origin.strip()]
+]
+CORS_ALLOWED_ORIGINS = env.list('CORS_ALLOWED_ORIGINS', default=_base_cors_origins)
 CORS_ALLOW_CREDENTIALS = True
 
 # إعداد CSRF للإنتاج
-_csrf_env = env('CSRF_TRUSTED_ORIGINS', default='')
-CSRF_TRUSTED_ORIGINS = [
+_base_csrf_origins = [
     'http://localhost:5173',
     'http://127.0.0.1:5173',
     'https://dzorai-production.up.railway.app',
     'https://*.railway.app',
-] + [origin.strip() for origin in _csrf_env.split(',') if origin.strip()]
+]
+CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=_base_csrf_origins)
 
 # إعدادات الأمان المتقدمة للإنتاج
 CSRF_COOKIE_SECURE = True
