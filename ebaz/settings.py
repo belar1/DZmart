@@ -111,14 +111,15 @@ USE_TZ = True
 
 # ==================== Static & Media ====================
 STATIC_URL = '/static/'
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # لم ملفات Django (admin, unfold, etc.)
 
-# المسارات الإضافية - تأكد من وجود الملفات قبل إضافتها
+# اجعل WhiteNoise يخدم ملفات الواجهة مباشرة من مجلد dist
+WHITENOISE_ROOT = BASE_DIR / 'ebaz-frontend' / 'dist'
+
+# لا نخلط ملفات الواجهة مع ملفات Django
 STATICFILES_DIRS = []
-if (BASE_DIR / 'ebaz-frontend' / 'dist').exists():
-    STATICFILES_DIRS.append(BASE_DIR / 'ebaz-frontend' / 'dist')
 
-# ✅ استخدم storage بسيط للإنتاج (أفضل للتوافق مع Unfold)
+# استخدم الـ Storage المتوافق مع Unfold والذي اقترحته أنت
 STATICFILES_STORAGE = 'whitenoise.storage.WhiteNoiseStaticFilesStorage'
 
 MEDIA_URL = '/media/'
