@@ -113,13 +113,13 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# المسارات الإضافية التي سيبحث فيها Django عن الملفات الثابتة
-STATICFILES_DIRS = [
-    BASE_DIR / 'ebaz-frontend' / 'dist',
-]
+# المسارات الإضافية - تأكد من وجود الملفات قبل إضافتها
+STATICFILES_DIRS = []
+if (BASE_DIR / 'ebaz-frontend' / 'dist').exists():
+    STATICFILES_DIRS.append(BASE_DIR / 'ebaz-frontend' / 'dist')
 
-# طريقة تخزين الملفات الثابتة في بيئة الإنتاج (مهم جداً لـ WhiteNoise)
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# ✅ استخدم storage بسيط للإنتاج (أفضل للتوافق مع Unfold)
+STATICFILES_STORAGE = 'whitenoise.storage.WhiteNoiseStaticFilesStorage'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
