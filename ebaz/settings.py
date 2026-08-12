@@ -22,7 +22,13 @@ SECRET_KEY = env('SECRET_KEY', default='django-insecure-change-me-in-production-
 
 DEBUG = env('DEBUG')
 
-ALLOWED_HOSTS = env('ALLOWED_HOSTS')
+_allowed_hosts_env = env('ALLOWED_HOSTS', default='')
+ALLOWED_HOSTS = [
+    'dzorai-production.up.railway.app',
+    '*.railway.app',
+    'localhost',
+    '127.0.0.1',
+] + [host.strip() for host in _allowed_hosts_env.split(',') if host.strip()]
 
 # Application definition
 INSTALLED_APPS = [
@@ -131,7 +137,15 @@ _csrf_env = env('CSRF_TRUSTED_ORIGINS', default='')
 CSRF_TRUSTED_ORIGINS = [
     'http://localhost:5173',
     'http://127.0.0.1:5173',
+    'https://dzorai-production.up.railway.app',
+    'https://*.railway.app',
 ] + [origin.strip() for origin in _csrf_env.split(',') if origin.strip()]
+
+# إعدادات الأمان المتقدمة للإنتاج
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_DOMAIN = None
+CSRF_COOKIE_SAMESITE = 'Lax'
 
 # ==================== Django REST Framework ====================
 REST_FRAMEWORK = {
