@@ -19,7 +19,7 @@
             {% endblock %}
 
             {% block actions-submit %}
-                <button type="submit" class="bg-white border flex items-center h-9.5 px-4 rounded-md shadow-sm text-gray-700 text-sm font-semibold hover:text-primary-600 hover:border-primary-600 focus:outline-none dark:bg-gray-900 dark:border-gray-700 dark:text-gray-300 dark:hover:text-primary-500 transition-all whitespace-nowrap" title="{% translate 'Run the selected action' %}" name="index" value="{{ action_index|default:0 }}">
+                <button type="submit" class="bg-primary-600 border-0 flex items-center h-9.5 px-4 rounded-md shadow-sm text-white text-sm font-semibold hover:bg-primary-700 focus:outline-none dark:bg-primary-500 dark:hover:bg-primary-600 transition-all whitespace-nowrap" title="{% translate 'Run the selected action' %}" name="index" value="{{ action_index|default:0 }}">
                     تطبيق الإجراء
                 </button>
             {% endblock %}
