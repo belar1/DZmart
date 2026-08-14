@@ -1,4 +1,16 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+
+// Scroll to top component that resets scroll position on route changes
+function ScrollToTop() {
+  const { pathname, search } = useLocation()
+  
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname, search])
+  
+  return null
+}
 import StoreLayout from './components/layouts/StoreLayout'
 import HomePage from './pages/store/HomePage'
 import ProductsPage from './pages/store/ProductsPage'
@@ -18,6 +30,7 @@ import VendorInventoryPage from './pages/vendor/VendorInventoryPage'
 import VendorSettingsPage from './pages/vendor/VendorSettingsPage'
 import VendorDeliveryPage from './pages/vendor/VendorDeliveryPage'
 import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
 import { useAuth } from './store/authStore'
 
 function ProtectedVendorRoute({ children }: { children: React.ReactNode }) {
@@ -30,6 +43,7 @@ function ProtectedVendorRoute({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         {/* Store Routes */}
         <Route element={<StoreLayout />}>
@@ -46,6 +60,7 @@ export default function App() {
 
         {/* Auth */}
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
         <Route path="/vendor/login" element={<VendorLoginPage />} />
         <Route path="/vendor/register" element={<VendorRegisterPage />} />
 
