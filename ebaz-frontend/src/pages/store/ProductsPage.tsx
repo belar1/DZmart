@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ShoppingCart, Search, Star, Store, SlidersHorizontal, X, ChevronDown } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
@@ -34,6 +34,10 @@ export default function ProductsPage() {
   const [priceRange, setPriceRange] = useState([0, 100000])
   const [filtersOpen, setFiltersOpen] = useState(false)
   const { addItem } = useCart()
+
+  useEffect(() => {
+    setSelectedCategory(searchParams.get('category') || 'الكل');
+  }, [searchParams]);
 
   let filtered = ALL_PRODUCTS
     .filter(p => selectedCategory === 'الكل' || p.category === selectedCategory)
