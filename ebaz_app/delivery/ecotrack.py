@@ -1,0 +1,336 @@
+# -*- coding: utf-8 -*-
+"""
+إضافة Ecotrack لشركات التوصيل (تدعم 37 شركة)
+"""
+import requests
+from .base import BaseDeliveryProvider, register_provider
+
+class BaseEcotrackProvider(BaseDeliveryProvider):
+    is_ecotrack = True
+    required_fields = [
+        {"key": "url", "label": "رابط المنصة (Base URL)", "type": "text", "placeholder": "مثال: https://nom-societe.ecotrack.dz"},
+        {"key": "token", "label": "API Token", "type": "password", "placeholder": "أدخل توكن API"},
+    ]
+
+    def _get_base_url(self):
+        url = self.credentials.get("url", "").strip()
+        if url.endswith("/"):
+            url = url[:-1]
+        return url
+
+    def _headers(self):
+        return {
+            "Authorization": f"Bearer {self.credentials.get('token', '')}",
+            "Accept": "application/json"
+        }
+
+    def get_shipping_cost(self, wilaya_id: int, delivery_type: str) -> float | None:
+        return None
+
+    def create_shipment(self, order_data: dict) -> dict:
+        base_url = self._get_base_url()
+        if not base_url:
+            return {"success": False, "tracking": "", "error": "URL is missing"}
+
+        delivery_type_code = "1" if order_data.get("delivery_type") == "desk" else "0"
+        params = {
+            "reference": str(order_data.get("external_id", "")),
+            "nom_client": order_data.get("client_name", ""),
+            "telephone": order_data.get("phone", ""),
+            "adresse": order_data.get("address", ""),
+            "commune": order_data.get("commune", ""),
+            "code_wilaya": str(order_data.get("wilaya_id", "")),
+            "montant": str(order_data.get("total", 0)),
+            "remarque": order_data.get("note", ""),
+            "produit": order_data.get("product_name", ""),
+            "type": "1",
+            "stop_desk": delivery_type_code
+        }
+        
+        try:
+            resp = requests.post(f"{base_url}/api/v1/create/order", params=params, headers=self._headers(), timeout=10)
+            data = resp.json()
+            if resp.status_code == 200 and data.get("tracking"):
+                return {"success": True, "tracking": data.get("tracking", ""), "raw": data}
+            else:
+                return {"success": False, "tracking": "", "error": str(data)}
+        except Exception as e:
+            return {"success": False, "tracking": "", "error": str(e)}
+
+    def track_shipment(self, tracking_id: str) -> dict:
+        return {"success": False, "status": "unknown", "error": "Endpoint not specified in documentation"}
+
+    def get_label(self, tracking_id: str) -> dict:
+        base_url = self._get_base_url()
+        if not base_url:
+            return {"success": False, "error": "URL is missing"}
+        try:
+            label_url = f"{base_url}/api/v1/get/order/label?tracking={tracking_id}"
+            resp = requests.get(label_url, headers=self._headers(), timeout=10)
+            if resp.status_code == 200:
+                import base64
+                pdf_base64 = base64.b64encode(resp.content).decode('utf-8')
+                return {"success": True, "label_base64": pdf_base64, "content_type": "application/pdf"}
+            else:
+                return {"success": False, "error": f"Failed to download label. Status: {resp.status_code}"}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
+@register_provider
+class DhdProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_dhd"
+    name = "DHD"
+    description = "توصيل عبر DHD (نظام Ecotrack)"
+    logo = "delivery/dhd.png"
+
+@register_provider
+class ConexlogProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_conexlog"
+    name = "Conexlog"
+    description = "توصيل عبر Conexlog (نظام Ecotrack)"
+    logo = "delivery/ups_conexlog.png"
+
+@register_provider
+class MsmGoProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_msm_go"
+    name = "MSM Go"
+    description = "توصيل عبر MSM Go (نظام Ecotrack)"
+    logo = "delivery/msm_go.png"
+
+@register_provider
+class RexLivraisonProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_rex_livraison"
+    name = "Rex Livraison"
+    description = "توصيل عبر Rex Livraison (نظام Ecotrack)"
+    logo = "delivery/rex.png"
+
+@register_provider
+class RbLivraisonProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_rb_livraison"
+    name = "RB Livraison"
+    description = "توصيل عبر RB Livraison (نظام Ecotrack)"
+    logo = "delivery/rblivraison.png"
+
+@register_provider
+class SpeedDeliveryProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_speed_delivery"
+    name = "Speed Delivery"
+    description = "توصيل عبر Speed Delivery (نظام Ecotrack)"
+    logo = "delivery/speeddelivery.png"
+
+@register_provider
+class AreexProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_areex"
+    name = "Areex"
+    description = "توصيل عبر Areex (نظام Ecotrack)"
+    logo = "delivery/areex.png"
+
+@register_provider
+class PrestProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_prest"
+    name = "Prest"
+    description = "توصيل عبر Prest (نظام Ecotrack)"
+    logo = "delivery/prest.png"
+
+@register_provider
+class RocketDeliveryProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_rocket_delivery"
+    name = "Rocket Delivery"
+    description = "توصيل عبر Rocket Delivery (نظام Ecotrack)"
+    logo = "delivery/rocket.png"
+
+@register_provider
+class WorldexpressProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_worldexpress"
+    name = "WorldExpress"
+    description = "توصيل عبر WorldExpress (نظام Ecotrack)"
+    logo = "delivery/worldexpress.png"
+
+@register_provider
+class BaConsultProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_ba_consult"
+    name = "BA Consult"
+    description = "توصيل عبر BA Consult (نظام Ecotrack)"
+    logo = "delivery/bacexpress.png"
+
+@register_provider
+class PackersProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_packers"
+    name = "Packers"
+    description = "توصيل عبر Packers (نظام Ecotrack)"
+    logo = "delivery/packers.png"
+
+@register_provider
+class Hr48LivraisonProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_48hr_livraison"
+    name = "48Hr Livraison"
+    description = "توصيل عبر 48Hr Livraison (نظام Ecotrack)"
+    logo = "delivery/48hr.png"
+
+@register_provider
+class MonoHubProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_mono_hub"
+    name = "Mono Hub"
+    description = "توصيل عبر Mono Hub (نظام Ecotrack)"
+    logo = "delivery/mono.png"
+
+@register_provider
+class AndersonDeliveryProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_anderson_delivery"
+    name = "Anderson Delivery"
+    description = "توصيل عبر Anderson Delivery (نظام Ecotrack)"
+    logo = "delivery/anderson.png"
+
+@register_provider
+class GolivriProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_golivri"
+    name = "GOLIVRI"
+    description = "توصيل عبر GOLIVRI (نظام Ecotrack)"
+    logo = "delivery/golivri.png"
+
+@register_provider
+class CoyoteExpressProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_coyote_express"
+    name = "Coyote Express"
+    description = "توصيل عبر Coyote Express (نظام Ecotrack)"
+    logo = "delivery/coyoteexpressdz.png"
+
+@register_provider
+class SalvaDeliveryProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_salva_delivery"
+    name = "Salva Delivery"
+    description = "توصيل عبر Salva Delivery (نظام Ecotrack)"
+    logo = "delivery/salvadelivery.png"
+
+@register_provider
+class DistazeroProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_distazero"
+    name = "Distazero"
+    description = "توصيل عبر Distazero (نظام Ecotrack)"
+    logo = "delivery/distazero.png"
+
+@register_provider
+class FretDirectProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_fret_direct"
+    name = "FRET.Direct"
+    description = "توصيل عبر FRET.Direct (نظام Ecotrack)"
+    logo = "delivery/fret.png"
+
+@register_provider
+class TslExpressProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_tsl_express"
+    name = "TSL Express"
+    description = "توصيل عبر TSL Express (نظام Ecotrack)"
+    logo = "delivery/tsl.png"
+
+@register_provider
+class NegmarExpressProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_negmar_express"
+    name = "Negmar Express"
+    description = "توصيل عبر Negmar Express (نظام Ecotrack)"
+    logo = "delivery/negmar.png"
+
+@register_provider
+class UltraExpressProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_ultra_express"
+    name = "Ultra Express"
+    description = "توصيل عبر Ultra Express (نظام Ecotrack)"
+    logo = ""
+
+@register_provider
+class OmExpressProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_om_express"
+    name = "OM Express"
+    description = "توصيل عبر OM Express (نظام Ecotrack)"
+    logo = "delivery/omexpress.png"
+
+@register_provider
+class MedExpressProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_med_express"
+    name = "Med Express"
+    description = "توصيل عبر Med Express (نظام Ecotrack)"
+    logo = ""
+
+@register_provider
+class AlloLivraisonProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_allo_livraison"
+    name = "Allo Livraison"
+    description = "توصيل عبر Allo Livraison (نظام Ecotrack)"
+    logo = "delivery/allolivraison.png"
+
+@register_provider
+class AssilDeliveryProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_assil_delivery"
+    name = "Assil Delivery"
+    description = "توصيل عبر Assil Delivery (نظام Ecotrack)"
+    logo = "delivery/adsil.png"
+
+@register_provider
+class ExpediaChronoProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_expedia_chrono"
+    name = "Expedia Chrono"
+    description = "توصيل عبر Expedia Chrono (نظام Ecotrack)"
+    logo = "delivery/expediachrono.png"
+
+@register_provider
+class HhdExpressProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_hhd_express"
+    name = "HHD Express"
+    description = "توصيل عبر HHD Express (نظام Ecotrack)"
+    logo = "delivery/hhexpress.png"
+
+@register_provider
+class ImirLogisticsProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_imir_logistics"
+    name = "Imir Logistics"
+    description = "توصيل عبر Imir Logistics (نظام Ecotrack)"
+    logo = "delivery/imir.png"
+
+@register_provider
+class NavexDeliveryProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_navex_delivery"
+    name = "Navex Delivery"
+    description = "توصيل عبر Navex Delivery (نظام Ecotrack)"
+    logo = "delivery/navexdelivery.png"
+
+@register_provider
+class SwiftExpressProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_swift_express"
+    name = "Swift Express"
+    description = "توصيل عبر Swift Express (نظام Ecotrack)"
+    logo = "delivery/swift.png"
+
+@register_provider
+class UniverDeliveryProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_univer_delivery"
+    name = "Univer Delivery"
+    description = "توصيل عبر Univer Delivery (نظام Ecotrack)"
+    logo = ""
+
+@register_provider
+class ColireliProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_colireli"
+    name = "Colireli"
+    description = "توصيل عبر Colireli (نظام Ecotrack)"
+    logo = "delivery/colireli.png"
+
+@register_provider
+class FzDeliveryProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_fz_delivery"
+    name = "FZ Delivery"
+    description = "توصيل عبر FZ Delivery (نظام Ecotrack)"
+    logo = "delivery/fzdelivery.png"
+
+@register_provider
+class DelivromailProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_delivromail"
+    name = "Delivromail"
+    description = "توصيل عبر Delivromail (نظام Ecotrack)"
+    logo = ""
+
+@register_provider
+class PdexProvider(BaseEcotrackProvider):
+    provider_id = "ecotrack_pdex"
+    name = "PDEX"
+    description = "توصيل عبر PDEX (نظام Ecotrack)"
+    logo = ""

@@ -1,12 +1,9 @@
 import axios from 'axios'
 
-// في الإنتاج (Railway) نستخدم نفس الدومين لأن Django يخدم الواجهة
-// في التطوير المحلي نستخدم localhost:8000
-const isLocalDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-const baseURL = isLocalDev ? 'http://localhost:8000/api' : '/api'
-
+// نستخدم /api دائماً — في التطوير يمر عبر vite proxy → Django
+// في الإنتاج Django يخدم الـ frontend مباشرة
 const api = axios.create({
-  baseURL,
+  baseURL: '/api',
   headers: { 'Content-Type': 'application/json' },
 })
 
@@ -27,10 +24,7 @@ api.interceptors.response.use(
       const refresh = localStorage.getItem('refresh_token')
       if (refresh) {
         try {
-          const refreshURL = isLocalDev
-            ? 'http://localhost:8000/api/auth/refresh/'
-            : '/api/auth/refresh/'
-          const { data } = await axios.post(refreshURL, { refresh })
+          const { data } = await axios.post('/api/auth/refresh/', { refresh })
           localStorage.setItem('access_token', data.access)
           original.headers.Authorization = `Bearer ${data.access}`
           return api(original)

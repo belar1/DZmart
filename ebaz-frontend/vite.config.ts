@@ -4,7 +4,19 @@ import react from '@vitejs/plugin-react'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // نستخدم '/' لأن WhiteNoise يخدم ملفات dist/ مباشرة من جذر الموقع
-  // /assets/index-xxx.js يُخدَم مباشرة بدون /static/ prefix
   base: '/',
+  server: {
+    proxy: {
+      // proxy لطلبات الـ API إلى Django
+      '/api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+      // proxy لملفات الـ media (صور الشركات) إلى Django
+      '/media': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+    },
+  },
 })

@@ -17,6 +17,7 @@ RUN apt-get update && apt-get install -y \
 
 # تثبيت مكتبات بايثون
 COPY requirements.txt .
+# Force rebuild to clear cache
 RUN pip install --no-cache-dir -r requirements.txt
 
 # نسخ ملفات المشروع بالكامل

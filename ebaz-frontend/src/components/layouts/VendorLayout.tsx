@@ -8,7 +8,7 @@ const NAV_ITEMS = [
   { label: 'منتجاتي', path: '/vendor/products', icon: Package },
   { label: 'المخزون', path: '/vendor/inventory', icon: BarChart3 },
   { label: 'الطلبات', path: '/vendor/orders', icon: ShoppingBag },
-  { label: 'التوصيل', path: '/vendor/delivery', icon: Truck },
+  { label: 'شركات التوصيل', path: '/vendor/delivery', icon: Truck },
   { label: 'الإعدادات', path: '/vendor/settings', icon: Store },
 ]
 
@@ -51,7 +51,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
         )}
 
         {/* Nav */}
-        <nav className="flex-1 p-4 space-y-1">
+        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
           {NAV_ITEMS.map(({ label, path, icon: Icon }) => (
             <Link key={path} to={path} onClick={() => setSidebarOpen(false)}
               className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all ${location.pathname === path ? 'bg-primary text-white shadow-md' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}>

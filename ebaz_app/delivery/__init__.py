@@ -13,6 +13,7 @@ from .base import (
 
 # استيراد جميع الإضافات لتُسجَّل في الـ Registry
 from . import zrexpress  # noqa: F401
+from . import ecotrack   # noqa: F401
 
 __all__ = [
     "BaseDeliveryProvider",
