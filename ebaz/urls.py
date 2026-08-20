@@ -12,10 +12,14 @@ urlpatterns = [
     # المسارات الخاصة بالخلفية أولاً
     path('admin/', admin.site.urls),
     path('api/', include('ebaz_app.api.urls')),
-
-    # مسار الواجهة الأمامية (يلتقط كل شيء آخر)
-    re_path(r'^.*$', TemplateView.as_view(template_name='index.html')),
 ]
 
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+# إضافة مسارات الـ media والـ static *قبل* مسار الواجهة الأمامية لتجنب الالتفاف عليها
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+
+# مسار الواجهة الأمامية يلتقط كل الطلبات المتبقية فقط
+urlpatterns += [
+    re_path(r'^.*$', TemplateView.as_view(template_name='index.html')),
+]

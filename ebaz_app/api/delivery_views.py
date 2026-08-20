@@ -33,7 +33,7 @@ def list_available_plugins(request):
             **plugin,
             "db_id": db_obj.pk if db_obj else None,
             "is_active": db_obj.is_active if db_obj else False,
-            "logo_url": request.build_absolute_uri(db_obj.logo.url) if db_obj and db_obj.logo else None,
+            "logo_url": db_obj.logo.url if db_obj and db_obj.logo else None,
         })
     return Response(result)
 
@@ -83,24 +83,27 @@ def vendor_delivery_list(request):
     قائمة شركات التوصيل المتاحة (المفعّلة من المسؤول)
     مع حالة البائع الحالي (هل فعّلها؟ وما إعداداته؟)
     """
+    # السماح للمدير (admin/superuser) بالعرض بدون supplier
     supplier = _get_supplier(request)
-    if not supplier:
+    if not supplier and not request.user.is_staff:
         return Response({'error': 'لا يوجد حساب بائع'}, status=403)
 
     active_providers = DeliveryProvider.objects.filter(is_active=True)
-    vendor_settings = {
-        s.provider_id: s
-        for s in VendorDeliverySetting.objects.filter(supplier=supplier)
-    }
+    vendor_settings = {}
+    if supplier:
+        vendor_settings = {
+            s.provider.provider_id: s  # إصلاح: استخدام provider_id كمفتاح
+            for s in VendorDeliverySetting.objects.filter(supplier=supplier).select_related('provider')
+        }
 
     result = []
     for provider in active_providers:
-        setting = vendor_settings.get(provider.pk)
+        setting = vendor_settings.get(provider.provider_id)  # إصلاح: بحث بالمعرف الصحيح
         result.append({
             'provider_id': provider.provider_id,
             'name': provider.name,
             'description': provider.description,
-            'logo_url': request.build_absolute_uri(provider.logo.url) if provider.logo else None,
+            'logo_url': provider.logo.url if provider.logo else None,
             'required_fields': get_all_providers_info(provider.provider_id),
             'is_enabled': setting.is_enabled if setting else False,
             'is_configured': bool(setting and setting.credentials),
