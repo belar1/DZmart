@@ -17,7 +17,7 @@ RUN apt-get update && apt-get install -y \
 
 # تثبيت مكتبات بايثون
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --upgrade pip && pip install --no-cache-dir -r requirements.txt
 
 # نسخ ملفات المشروع بالكامل
 COPY . .
@@ -38,5 +38,7 @@ CMD ["sh", "-c", "\
     python manage.py migrate --noinput && break || \
     (echo \"DB not ready, retry $i/30...\"; sleep 3); \
   done && \
+  echo 'Linking delivery provider logos...' && \
+  python link_logos_to_providers.py && \
   gunicorn ebaz.wsgi:application --bind 0.0.0.0:$PORT --workers 2 \
 "]
