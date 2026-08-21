@@ -20,21 +20,20 @@ interface DeliveryProvider {
   is_configured: boolean
 }
 
-// Convert absolute URLs to relative paths, works in both dev and production
-// because Django serves the frontend and media files from the same domain in production
+// دالة معالجة روابط الصور تعمل في كل من التطوير والإنتاج
 function toProxyUrl(url: string | null): string | null {
   if (!url) return null
-  // Return relative URLs as-is
-  if (!url.startsWith('http')) return url
-  
-  try {
-    // Always extract and return the pathname + search, works for both environments
-    // because in production, all media is served from the same host
-    const u = new URL(url)
-    return u.pathname + u.search
-  } catch {
-    return url
+  // في بيئة التطوير (عند تشغيل vite محلياً) نستخدم الـ proxy
+  if (import.meta.env.DEV) {
+    try {
+      const u = new URL(url)
+      return u.pathname + u.search
+    } catch {
+      return url
+    }
   }
+  // في بيئة الإنتاج نستخدم الرابط الأصلي كما هو
+  return url
 }
 
 export default function VendorDeliveryPage() {
