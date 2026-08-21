@@ -14,6 +14,7 @@ from ebaz_app.api.views import (
     ProductViewSet,
     SuppliedProductViewSet,
     OrderViewSet,
+    VendorShopView,
 )
 from ebaz_app.api.auth_views import (
     RegisterView,
@@ -55,6 +56,9 @@ urlpatterns = [
     path('vendor/delivery/', vendor_delivery_list, name='vendor-delivery-list'),
     path('vendor/delivery/<str:provider_id>/save/', vendor_delivery_save, name='vendor-delivery-save'),
     path('vendor/delivery/<str:provider_id>/delete/', vendor_delivery_delete, name='vendor-delivery-delete'),
+
+    # إعدادات متجر البائع الحالي
+    path('vendor/shop/', VendorShopView.as_view(), name='vendor-shop'),
 
     # سعر الشحن — للمتجر (Checkout)
     path('delivery/shipping-cost/', get_shipping_cost, name='shipping-cost'),

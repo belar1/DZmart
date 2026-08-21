@@ -7,11 +7,12 @@ from rest_framework import viewsets, status, filters
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
+from rest_framework.views import APIView
 from django_filters.rest_framework import DjangoFilterBackend
 
 from ebaz_app.api.permissions import IsSupplierOwner, IsAdminOrReadOnly, IsOrderOwner
 from ebaz_app.models import (
-    Supplier, Shop,
+    Supplier, Shop, SupplierShop, ShopStatus,
     ProductCategory, Product, ProductImage,
     SuppliedProduct, ShopProduct,
     Order, OrderLine, Customer,
@@ -99,6 +100,81 @@ class ShopViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Shop.objects.filter(status=1)
     serializer_class = ShopSerializer
     permission_classes = [AllowAny]
+
+
+class VendorShopView(APIView):
+    """إعدادات متجر البائع الحالي — GET/PATCH /api/vendor/shop/
+
+    المتجر يُسترجع عبر ربط البائع (SupplierShop)، ويُنشأ متجر خاص
+    بالبائع تلقائياً عند أول دخول إذا لم يكن له متجر.
+    البريد الإلكتروني يُخزن في حساب المستخدم والهاتف في ملف البائع.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def _get_supplier(self, request):
+        try:
+            return request.user.supplier, None
+        except Supplier.DoesNotExist:
+            return None, Response(
+                {'error': 'هذا الحساب ليس حساب بائع'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+    def _get_or_create_shop(self, supplier):
+        link = (supplier.supplier_shops.select_related('shop')
+                .order_by('-is_approved', '-created_on').first())
+        if link:
+            return link.shop
+        shop = Shop.objects.create(
+            name=supplier.name,
+            public_name=supplier.name,
+            status=ShopStatus.ENABLED,
+        )
+        SupplierShop.objects.create(
+            supplier=supplier, shop=shop, is_approved=supplier.is_approved,
+        )
+        return shop
+
+    def _serialize(self, supplier, shop):
+        return {
+            'id': shop.id,
+            'name': shop.name,
+            'public_name': shop.public_name,
+            'description': shop.description,
+            'short_description': shop.short_description,
+            'currency': shop.currency,
+            'email': supplier.user.email if supplier.user else '',
+            'phone': supplier.phone,
+        }
+
+    def get(self, request):
+        supplier, error = self._get_supplier(request)
+        if error:
+            return error
+        shop = self._get_or_create_shop(supplier)
+        return Response(self._serialize(supplier, shop))
+
+    def patch(self, request):
+        supplier, error = self._get_supplier(request)
+        if error:
+            return error
+        shop = self._get_or_create_shop(supplier)
+
+        data = request.data
+        shop_fields = ['name', 'public_name', 'description', 'short_description']
+        for field in shop_fields:
+            if field in data:
+                setattr(shop, field, data[field])
+        shop.save()
+
+        if 'phone' in data:
+            supplier.phone = data['phone']
+            supplier.save(update_fields=['phone'])
+        if 'email' in data and supplier.user and data['email']:
+            supplier.user.email = data['email']
+            supplier.user.save(update_fields=['email'])
+
+        return Response(self._serialize(supplier, shop))
 
 
 # ==================== Category ====================

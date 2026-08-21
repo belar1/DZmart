@@ -8,11 +8,29 @@ from unfold.admin import ModelAdmin, TabularInline
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin, GroupAdmin as BaseGroupAdmin
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
+from unfold.forms import ActionForm as UnfoldActionForm
 from .models import (
     Supplier, SupplierShop, Shop, ShopStaff, Product, ProductType,
     SuppliedProduct, ShopProduct,
     DeliveryProvider, VendorDeliverySetting, OrderShipment,
 )
+
+
+class ToolbarActionForm(UnfoldActionForm):
+    """
+    قائمة الإجراءات تُعرض في شريط الأدوات خارج وسم <form id="changelist-form">
+    (لأن نموذج البحث GET لا يجوز تداخله مع نموذج الإجراءات POST)،
+    لذا نربط الحقول بالنموذج عبر خاصية form في HTML.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['action'].widget.attrs.setdefault('form', 'changelist-form')
+        self.fields['select_across'].widget.attrs.setdefault('form', 'changelist-form')
+
+
+# تطبيق نموذج الإجراءات المربوط على كل لوحات الإدارة المبنية على Unfold
+ModelAdmin.action_form = ToolbarActionForm
 
 admin.site.unregister(User)
 admin.site.unregister(Group)
@@ -23,6 +41,7 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
     add_form = UserCreationForm
     change_password_form = AdminPasswordChangeForm
     
+    list_display = ['username', 'email', 'first_name', 'last_name', 'is_active', 'is_staff', 'date_joined']
     actions = ['suspend_users', 'restore_users']
 
     @admin.action(description=_('تعليق المستخدمين المحددين (إيقاف)'))
