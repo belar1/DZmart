@@ -167,24 +167,24 @@ export default function VendorDeliveryPage() {
             <p className="text-gray-400 text-sm mt-1">يقوم المسؤول بتفعيل الشركات المتاحة</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5 gap-3">
             {displayedProviders.map(provider => {
               const logoUrl = toProxyUrl(provider.logo_url)
               return (
                 <div key={provider.provider_id}
-                  className={`bg-white rounded-2xl border-2 shadow-sm transition-all overflow-hidden flex flex-col group ${
+                  className={`bg-white rounded-xl border-2 shadow-sm transition-all overflow-hidden flex flex-col group ${
                     provider.is_enabled
                       ? 'border-primary/40 shadow-primary/10'
                       : 'border-gray-100 hover:border-gray-200 hover:shadow-md'
                   }`}>
 
-                  {/* Logo Area — fills top */}
-                  <div className="relative w-full aspect-square bg-gray-50 flex items-center justify-center overflow-hidden p-3">
+                  {/* Logo Area - العودة للحجم الصغير الذي كانت فيه الصور واضحة */}
+                  <div className="relative w-full aspect-[4/3] bg-gray-50 flex items-center justify-center overflow-hidden p-3">
                     {logoUrl ? (
                       <img
                         src={logoUrl}
                         alt={provider.name}
-                        className="w-full h-full object-contain"
+                        className="w-full h-full object-contain max-w-[90%] max-h-[90%]"
                         onError={(e) => {
                           (e.target as HTMLImageElement).style.display = 'none'
                           ;(e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden')
@@ -192,20 +192,20 @@ export default function VendorDeliveryPage() {
                       />
                     ) : null}
                     <div className={`${logoUrl ? 'hidden' : ''} flex items-center justify-center w-full h-full`}>
-                      <Truck size={36} className="text-gray-300" />
+                      <Truck size={32} className="text-gray-300" />
                     </div>
 
                     {/* Active badge */}
                     {provider.is_enabled && (
-                      <div className="absolute top-1.5 right-1.5 bg-green-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow">
-                        <CheckCircle size={9} /> مفعّل
+                      <div className="absolute top-1.5 right-1.5 bg-green-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow">
+                        <CheckCircle size={8} /> مفعّل
                       </div>
                     )}
                   </div>
 
-                  {/* Card Footer */}
-                  <div className="p-2.5 flex flex-col gap-2 border-t border-gray-50">
-                    <h3 className="font-bold text-gray-800 text-xs text-center leading-tight line-clamp-2">
+                  {/* Card Footer - الأزرار والنصوص بحجم مناسب للبطاقة */}
+                  <div className="p-2.5 flex flex-col gap-1.5 border-t border-gray-50">
+                    <h3 className="font-bold text-gray-800 text-[10px] text-center leading-tight line-clamp-2">
                       {provider.name}
                     </h3>
 
@@ -213,22 +213,22 @@ export default function VendorDeliveryPage() {
                       <div className="flex gap-1">
                         <button
                           onClick={() => openModal(provider)}
-                          className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[11px] font-semibold text-gray-600 bg-gray-50 border border-gray-200 rounded-lg hover:border-primary hover:text-primary transition"
+                          className="flex-1 flex items-center justify-center gap-0.5 py-1 text-[10px] font-semibold text-gray-600 bg-gray-50 border border-gray-200 rounded-lg hover:border-primary hover:text-primary transition"
                         >
-                          <Settings size={11} /> إعداد
+                          <Settings size={10} /> إعداد
                         </button>
                         <button
                           onClick={() => handleDelete(provider.provider_id)}
-                          className="p-1.5 text-red-400 hover:bg-red-50 rounded-lg border border-gray-100 transition"
+                          className="p-1 text-red-400 hover:bg-red-50 rounded-lg border border-gray-100 transition"
                           title="إلغاء التفعيل"
                         >
-                          <Trash2 size={12} />
+                          <Trash2 size={10} />
                         </button>
                       </div>
                     ) : (
                       <button
                         onClick={() => openModal(provider)}
-                        className="w-full flex items-center justify-center gap-1 py-1.5 text-[11px] font-bold text-white bg-primary hover:bg-primary/90 rounded-xl transition shadow-sm"
+                        className="w-full flex items-center justify-center gap-0.5 py-1.5 text-[11px] font-bold text-white bg-primary hover:bg-primary/90 rounded-lg transition shadow-sm"
                       >
                         <Truck size={11} /> ربط الآن
                       </button>
