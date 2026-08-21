@@ -20,20 +20,15 @@ interface DeliveryProvider {
   is_configured: boolean
 }
 
-// دالة معالجة روابط الصور تعمل في كل من التطوير والإنتاج
+// تحويل URL المطلق إلى نسبي (لمرور عبر vite proxy)
 function toProxyUrl(url: string | null): string | null {
   if (!url) return null
-  // في بيئة التطوير (عند تشغيل vite محلياً) نستخدم الـ proxy
-  if (import.meta.env.DEV) {
-    try {
-      const u = new URL(url)
-      return u.pathname + u.search
-    } catch {
-      return url
-    }
+  try {
+    const u = new URL(url)
+    return u.pathname + u.search
+  } catch {
+    return url
   }
-  // في بيئة الإنتاج نستخدم الرابط الأصلي كما هو
-  return url
 }
 
 export default function VendorDeliveryPage() {

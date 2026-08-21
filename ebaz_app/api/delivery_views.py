@@ -33,7 +33,7 @@ def list_available_plugins(request):
             **plugin,
             "db_id": db_obj.pk if db_obj else None,
             "is_active": db_obj.is_active if db_obj else False,
-            "logo_url": request.build_absolute_uri(db_obj.logo.url) if db_obj and db_obj.logo else None,
+            "logo_url": db_obj.logo.url if db_obj and db_obj.logo else None,
         })
     return Response(result)
 
@@ -103,7 +103,7 @@ def vendor_delivery_list(request):
             'provider_id': provider.provider_id,
             'name': provider.name,
             'description': provider.description,
-            'logo_url': request.build_absolute_uri(provider.logo.url) if provider.logo else None,
+            'logo_url': provider.logo.url if provider.logo else None,
             'required_fields': get_all_providers_info(provider.provider_id),
             'is_enabled': setting.is_enabled if setting else False,
             'is_configured': bool(setting and setting.credentials),
