@@ -116,8 +116,8 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'  # لم ملفات Django (admin, unfold,
 # اجعل WhiteNoise يخدم ملفات الواجهة مباشرة من مجلد dist
 WHITENOISE_ROOT = BASE_DIR / 'ebaz-frontend' / 'dist'
 
-# لا نخلط ملفات الواجهة مع ملفات Django
-STATICFILES_DIRS = []
+# ملفات ثابتة تُرفع مع الكود (شعارات شركات التوصيل) — يخدمها WhiteNoise في الإنتاج
+STATICFILES_DIRS = [BASE_DIR / 'assets']
 
 # استخدم الـ Storage المتوافق مع Unfold والذي اقترحته أنت
 STATICFILES_STORAGE = 'whitenoise.storage.WhiteNoiseStaticFilesStorage'

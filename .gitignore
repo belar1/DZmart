@@ -32,6 +32,8 @@ build/
 # Project specific
 media/
 static/
+# مخرجات collectstatic — تُبنى تلقائياً أثناء النشر ولا تُرفع للمستودع
+staticfiles/
 extracted_models/
 shuup-master/
 doc/

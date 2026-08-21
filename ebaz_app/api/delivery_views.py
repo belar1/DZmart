@@ -6,10 +6,23 @@ from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
+from django.conf import settings
 from django.shortcuts import get_object_or_404
 
 from ebaz_app.models import DeliveryProvider, VendorDeliverySetting, Supplier
 from ebaz_app.delivery import get_all_providers, instantiate_provider
+
+
+def _logo_urls_from_registry():
+    """
+    خريطة provider_id → رابط الشعار من الملفات الثابتة (assets/delivery/)
+    الشعارات جزء من الكود وليست ملفات media مرفوعة، لأن مجلد media/
+    غير مرفوع إلى git وبالتالي غير موجود في بيئة الإنتاج.
+    """
+    return {
+        p['id']: f"{settings.STATIC_URL}delivery/{p['logo'].rsplit('/', 1)[-1]}"
+        for p in get_all_providers() if p.get('logo')
+    }
 
 
 # ==============================================================
@@ -25,6 +38,7 @@ def list_available_plugins(request):
     """
     all_plugins = get_all_providers()
     db_providers = {p.provider_id: p for p in DeliveryProvider.objects.all()}
+    static_logos = _logo_urls_from_registry()
 
     result = []
     for plugin in all_plugins:
@@ -33,7 +47,7 @@ def list_available_plugins(request):
             **plugin,
             "db_id": db_obj.pk if db_obj else None,
             "is_active": db_obj.is_active if db_obj else False,
-            "logo_url": db_obj.logo.url if db_obj and db_obj.logo else None,
+            "logo_url": static_logos.get(plugin['id']) or (db_obj.logo.url if db_obj and db_obj.logo else None),
         })
     return Response(result)
 
@@ -89,6 +103,7 @@ def vendor_delivery_list(request):
         return Response({'error': 'لا يوجد حساب بائع'}, status=403)
 
     active_providers = DeliveryProvider.objects.filter(is_active=True)
+    static_logos = _logo_urls_from_registry()
     vendor_settings = {}
     if supplier:
         vendor_settings = {
@@ -103,7 +118,7 @@ def vendor_delivery_list(request):
             'provider_id': provider.provider_id,
             'name': provider.name,
             'description': provider.description,
-            'logo_url': provider.logo.url if provider.logo else None,
+            'logo_url': static_logos.get(provider.provider_id) or (provider.logo.url if provider.logo else None),
             'required_fields': get_all_providers_info(provider.provider_id),
             'is_enabled': setting.is_enabled if setting else False,
             'is_configured': bool(setting and setting.credentials),
