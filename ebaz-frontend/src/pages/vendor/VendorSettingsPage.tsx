@@ -19,18 +19,16 @@ export default function VendorSettingsPage() {
   })
 
   useEffect(() => {
-    if (user?.supplier_id) {
-      api.get(`/shops/${user.supplier_id}/`).then(res => {
-        setForm({
-          name: res.data.name || '',
-          public_name: res.data.public_name || '',
-          description: res.data.description || '',
-          email: res.data.email || '',
-          phone: res.data.phone || '',
-        })
-        setLoading(false)
-      }).catch(() => setLoading(false))
-    }
+    api.get('/vendor/shop/').then(res => {
+      setForm({
+        name: res.data.name || '',
+        public_name: res.data.public_name || '',
+        description: res.data.description || '',
+        email: res.data.email || '',
+        phone: res.data.phone || '',
+      })
+      setLoading(false)
+    }).catch(() => setLoading(false))
   }, [user])
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -38,7 +36,7 @@ export default function VendorSettingsPage() {
     setSaving(true)
     setMessage({ type: '', text: '' })
     try {
-      await api.patch(`/shops/${user?.supplier_id}/`, form)
+      await api.patch('/vendor/shop/', form)
       setMessage({ type: 'success', text: 'تم حفظ الإعدادات بنجاح' })
     } catch (err) {
       setMessage({ type: 'error', text: 'حدث خطأ أثناء حفظ الإعدادات' })

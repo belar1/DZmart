@@ -13,6 +13,7 @@ export default function RegisterPage() {
     last_name: '',
     password: '',
     password2: '',
+    terms_accepted: false,
   })
   const [showPass, setShowPass] = useState(false)
   const [showPass2, setShowPass2] = useState(false)
@@ -37,6 +38,11 @@ export default function RegisterPage() {
       setError('يجب أن تكون كلمة المرور 8 أحرف على الأقل')
       return
     }
+    // Validate terms acceptance
+    if (!form.terms_accepted) {
+      setError('يجب الموافقة على الشروط والأحكام')
+      return
+    }
 
     setLoading(true)
     try {
@@ -46,6 +52,7 @@ export default function RegisterPage() {
         first_name: form.first_name,
         last_name: form.last_name,
         password: form.password,
+        password2: form.password2,
       })
       login(data.user, data.tokens.access, data.tokens.refresh)
       setSuccess(true)
@@ -164,6 +171,19 @@ export default function RegisterPage() {
                   {showPass2 ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
+            </div>
+
+            {/* Terms and Conditions Checkbox */}
+            <div className="flex items-center gap-3 text-right">
+              <input
+                type="checkbox"
+                checked={form.terms_accepted}
+                onChange={e => setForm({...form, terms_accepted: e.target.checked})}
+                className="w-5 h-5 rounded border-gray-300 text-primary focus:ring-primary/20 cursor-pointer"
+              />
+              <label className="text-sm text-gray-600 cursor-pointer">
+                أوافق على <span className="text-primary font-medium hover:underline">الشروط والأحكام</span> وسياسة الخصوصية
+              </label>
             </div>
 
             <button type="submit" disabled={loading}

@@ -20,12 +20,22 @@ interface DeliveryProvider {
   is_configured: boolean
 }
 
-// تحويل URL المطلق إلى نسبي (لمرور عبر vite proxy)
+// Improved URL converter that works in both development and production environments
 function toProxyUrl(url: string | null): string | null {
   if (!url) return null
+  // Return relative URLs as-is
+  if (!url.startsWith('http')) return url
+  
   try {
-    const u = new URL(url)
-    return u.pathname + u.search
+    // In development (localhost), use relative path to work with Vite proxy
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      const u = new URL(url)
+      return u.pathname + u.search
+    } 
+    // In production, return the full URL to load images directly from the server
+    else {
+      return url
+    }
   } catch {
     return url
   }
