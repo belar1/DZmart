@@ -20,22 +20,18 @@ interface DeliveryProvider {
   is_configured: boolean
 }
 
-// Improved URL converter that works in both development and production environments
+// Convert absolute URLs to relative paths, works in both dev and production
+// because Django serves the frontend and media files from the same domain in production
 function toProxyUrl(url: string | null): string | null {
   if (!url) return null
   // Return relative URLs as-is
   if (!url.startsWith('http')) return url
   
   try {
-    // In development (localhost), use relative path to work with Vite proxy
-    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-      const u = new URL(url)
-      return u.pathname + u.search
-    } 
-    // In production, return the full URL to load images directly from the server
-    else {
-      return url
-    }
+    // Always extract and return the pathname + search, works for both environments
+    // because in production, all media is served from the same host
+    const u = new URL(url)
+    return u.pathname + u.search
   } catch {
     return url
   }
