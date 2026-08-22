@@ -102,7 +102,13 @@ class SupplierShopInline(TabularInline):
 
 @admin.register(SupplierShop)
 class SupplierShopAdmin(ModelAdmin):
-    list_display = ['supplier', 'shop', 'is_approved', 'created_on']
+    list_display = ['get_supplier_username', 'shop', 'is_approved', 'created_on']
+    
+    @admin.display(description=_('البائع'), ordering='supplier__user__username')
+    def get_supplier_username(self, obj):
+        if obj.supplier and obj.supplier.user:
+            return obj.supplier.user.username
+        return obj.supplier.name if obj.supplier else '-'
     list_filter = ['is_approved']
     search_fields = ['supplier__name', 'shop__name']
     readonly_fields = ['created_on']
@@ -191,7 +197,13 @@ class SuppliedProductInline(TabularInline):
 
 @admin.register(SuppliedProduct)
 class SuppliedProductAdmin(ModelAdmin):
-    list_display = ['product', 'supplier', 'sku', 'physical_count', 'logical_count', 'selling_price', 'is_active', 'stock_status']
+    list_display = ['product', 'get_supplier_username', 'sku', 'physical_count', 'logical_count', 'selling_price', 'is_active', 'stock_status']
+    
+    @admin.display(description=_('البائع'), ordering='supplier__user__username')
+    def get_supplier_username(self, obj):
+        if obj.supplier and obj.supplier.user:
+            return obj.supplier.user.username
+        return obj.supplier.name if obj.supplier else '-'
     list_filter = ['is_active']
     search_fields = ['product__name', 'supplier__name', 'sku']
     readonly_fields = ['stock_status', 'created_on', 'modified_on']
@@ -289,7 +301,13 @@ class DeliveryProviderAdmin(ModelAdmin):
 
 @admin.register(VendorDeliverySetting)
 class VendorDeliverySettingAdmin(ModelAdmin):
-    list_display = ['supplier', 'provider', 'is_enabled', 'created_on']
+    list_display = ['get_supplier_username', 'provider', 'is_enabled', 'created_on']
+    
+    @admin.display(description=_('البائع'), ordering='supplier__user__username')
+    def get_supplier_username(self, obj):
+        if obj.supplier and obj.supplier.user:
+            return obj.supplier.user.username
+        return obj.supplier.name if obj.supplier else '-'
     list_filter = ['is_enabled', 'provider']
     search_fields = ['supplier__name', 'provider__name']
     readonly_fields = ['created_on', 'modified_on']
