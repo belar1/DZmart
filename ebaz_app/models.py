@@ -103,7 +103,7 @@ class Supplier(models.Model):
         ordering = ['name']
 
     def __str__(self):
-        return self.name
+        return self.user.username if self.user else self.name
 
     @property
     def active_products_count(self):
@@ -172,7 +172,7 @@ class SupplierShop(models.Model):
         unique_together = [('supplier', 'shop')]
 
     def __str__(self):
-        return f"{self.supplier.name} @ {self.shop.name}"
+        return f"{self.supplier} @ {self.shop.name}"
 
 
 # ==================== Product ====================
@@ -344,7 +344,7 @@ class SuppliedProduct(models.Model):
         ordering = ['product__name']
 
     def __str__(self):
-        return f"{self.product.name} ← {self.supplier.name}"
+        return f"{self.product.name} ← {self.supplier}"
 
     @property
     def stock_status(self):
@@ -557,7 +557,7 @@ class VendorDeliverySetting(models.Model):
         unique_together = [('supplier', 'provider')]
 
     def __str__(self):
-        return f"{self.supplier.name} ← {self.provider.name}"
+        return f"{self.supplier} ← {self.provider.name}"
 
 
 class OrderShipment(models.Model):
