@@ -1,7 +1,8 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Store, LayoutDashboard, Package, BarChart3, ShoppingBag, LogOut, Menu, X, Truck, ChevronRight } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from '../../store/authStore'
+import api from '../../lib/api'
 
 const NAV_ITEMS = [
   { label: 'لوحة التحكم', path: '/vendor/dashboard', icon: LayoutDashboard },
@@ -14,9 +15,17 @@ const NAV_ITEMS = [
 
 export default function VendorLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const { user, logout } = useAuth()
+  const { user, logout, setUser } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
+
+  // تحديث حالة الموافقة من الخادم — النسخة المحفوظة محلياً (localStorage)
+  // تُلتقط عند تسجيل الدول وبقيت قديمة حتى بعد موافقة الإدارة
+  useEffect(() => {
+    if (!user) return
+    api.get('/auth/me/').then(res => setUser(res.data)).catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleLogout = () => { logout(); navigate('/') }
 

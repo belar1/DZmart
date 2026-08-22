@@ -6,7 +6,7 @@ API Serializers لمتجر ebaz
 from rest_framework import serializers
 from django.contrib.auth.models import User
 from ebaz_app.models import (
-    Customer, Supplier, Shop,
+    Customer, Supplier, Shop, SupplierShop,
     ProductCategory, Product, ProductImage,
     SuppliedProduct, ShopProduct,
     Order, OrderLine,
@@ -122,6 +122,17 @@ class VendorRegisterSerializer(serializers.Serializer):
             phone=validated_data.get('phone', ''),
             description=validated_data.get('description', ''),
             is_approved=False,
+        )
+        # إنشاء المتجر وربطه بالبائع فوراً عند التسجيل —
+        # حتى يجده المسؤول في الإدارة (بائعو المتاجر) مباشرة دون أن
+        # يضطر البائع لفتح صفحة إعدادات المتجر أولاً
+        shop = Shop.objects.create(
+            name=supplier.name,
+            public_name=supplier.name,
+            description=supplier.description,
+        )
+        SupplierShop.objects.create(
+            supplier=supplier, shop=shop, is_approved=supplier.is_approved,
         )
         return supplier
 

@@ -19,6 +19,7 @@ interface AuthStore {
   refresh_token: string | null
   login: (user: User, access: string, refresh: string) => void
   logout: () => void
+  setUser: (user: User) => void
   isLoggedIn: () => boolean
   isVendor: () => boolean
   isAdmin: () => boolean
@@ -40,6 +41,7 @@ export const useAuth = create<AuthStore>()(
         localStorage.removeItem('refresh_token')
         set({ user: null, access_token: null, refresh_token: null })
       },
+      setUser: (user) => set({ user }),
       isLoggedIn: () => !!get().user,
       isVendor: () => get().user?.role === 'vendor',
       isAdmin: () => get().user?.role === 'admin',
