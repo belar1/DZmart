@@ -50,7 +50,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
                 {user.username?.charAt(0).toUpperCase()}
               </div>
               <div>
-                <div className="font-bold text-gray-900 text-sm">{user.supplier_name || user.username}</div>
+                <div className="font-bold text-gray-900 text-sm">{user.username}</div>
                 <div className={`text-xs font-medium ${user.is_approved ? 'text-green-600' : 'text-orange-500'}`}>
                   {user.is_approved ? '✅ موافق عليه' : '⏳ في انتظار الموافقة'}
                 </div>

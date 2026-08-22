@@ -7,7 +7,6 @@ import { useAuth } from '../../store/authStore'
 export default function VendorSettingsPage() {
   const { user } = useAuth()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState({ type: '', text: '' })
   const [form, setForm] = useState({
@@ -27,8 +26,7 @@ export default function VendorSettingsPage() {
         email: res.data.email || '',
         phone: res.data.phone || '',
       })
-      setLoading(false)
-    }).catch(() => setLoading(false))
+    }).catch(() => {})
   }, [user])
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -45,7 +43,7 @@ export default function VendorSettingsPage() {
     }
   }
 
-  if (loading) return <VendorLayout>جاري التحميل...</VendorLayout>
+
 
   return (
     <VendorLayout>

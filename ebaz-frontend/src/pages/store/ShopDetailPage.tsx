@@ -27,8 +27,7 @@ export default function ShopDetailPage() {
     fetchData()
   }, [id])
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center">جاري التحميل...</div>
-  if (!shop) return <div className="min-h-screen flex items-center justify-center">المتجر غير موجود</div>
+  if (!loading && !shop) return <div className="min-h-screen flex items-center justify-center">المتجر غير موجود</div>
 
   return (
     <>
@@ -40,8 +39,8 @@ export default function ShopDetailPage() {
               <Store size={48} />
             </div>
             <div className="text-center md:text-right flex-1">
-              <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2">{shop.public_name || shop.name}</h1>
-              <p className="text-gray-500 max-w-2xl mb-4">{shop.description}</p>
+              <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2">{shop?.public_name || shop?.name}</h1>
+              <p className="text-gray-500 max-w-2xl mb-4">{shop?.description}</p>
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm text-gray-400">
                 <span className="flex items-center gap-1"><MapPin size={16} /> الجزائر</span>
                 <span className="flex items-center gap-1 font-bold text-green-600 bg-green-50 px-3 py-1 rounded-full">بائع موثوق</span>
@@ -72,7 +71,7 @@ export default function ShopDetailPage() {
                   <div className="mt-auto flex items-center justify-between">
                     <span className="text-primary font-extrabold">{Number(product.default_price_value).toLocaleString()} دج</span>
                     <button 
-                      onClick={() => addItem({ id: product.id, name: product.name, price: product.default_price_value, quantity: 1, vendor_name: shop.name, supplier_id: shop.id })}
+                      onClick={() => addItem({ id: product.id, name: product.name, price: product.default_price_value, quantity: 1, vendor_name: shop?.name, supplier_id: shop?.id })}
                       className="p-2 bg-primary/5 text-primary hover:bg-primary hover:text-white rounded-full transition">
                       <ShoppingCart size={18} />
                     </button>

@@ -38,7 +38,7 @@ export default function VendorDashboard() {
     <VendorLayout>
       {/* Welcome */}
       <div className="mb-8">
-        <h1 className="text-2xl font-extrabold text-gray-900">مرحباً، {user?.supplier_name || user?.username} 👋</h1>
+        <h1 className="text-2xl font-extrabold text-gray-900">مرحباً، {user?.username} 👋</h1>
         <p className="text-gray-500 mt-1">إليك ملخص نشاطك اليوم</p>
         {!user?.is_approved && (
           <div className="mt-4 bg-orange-50 border border-orange-200 rounded-xl p-4 flex items-center gap-3 text-orange-700">
