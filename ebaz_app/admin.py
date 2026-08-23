@@ -12,7 +12,7 @@ from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationFo
 from unfold.forms import ActionForm as UnfoldActionForm
 from .models import (
     Supplier, SupplierShop, Shop, ShopStaff, Product, ProductType,
-    SuppliedProduct, ShopProduct,
+    SuppliedProduct, ShopProduct, ProductCategory,
     DeliveryProvider, VendorDeliverySetting, OrderShipment,
     Advertisement,
 )
@@ -155,6 +155,31 @@ class ProductTypeAdmin(ModelAdmin):
     list_display = ['name', 'description']
     search_fields = ['name', 'description']
     compressed_fields = True
+
+
+@admin.register(ProductCategory)
+class ProductCategoryAdmin(ModelAdmin):
+    list_display = ['image_preview', 'name', 'slug', 'parent']
+    list_display_links = ['image_preview', 'name']
+    list_filter = ['parent']
+    search_fields = ['name', 'slug', 'description']
+    prepopulated_fields = {'slug': ('name',)}
+    compressed_fields = True
+
+    @admin.display(description=_('الصورة'))
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html('<img src="{}" style="height:40px;width:40px;border-radius:8px;object-fit:cover;" />', obj.image.url)
+        return '—'
+
+    fieldsets = (
+        (_('معلومات القسم'), {
+            'fields': ('name', 'slug', 'description', 'parent')
+        }),
+        (_('صورة القسم'), {
+            'fields': ('image',)
+        }),
+    )
 
 
 @admin.register(Product)

@@ -163,6 +163,7 @@ class ShopSerializer(serializers.ModelSerializer):
 # ==================== Product ====================
 
 class ProductCategorySerializer(serializers.ModelSerializer):
+    # رابط نسبي يعمل عبر بروكسي Vite في التطوير وعلى نفس الأصل في الإنتاج
     image_url = serializers.SerializerMethodField()
 
     class Meta:
@@ -170,10 +171,7 @@ class ProductCategorySerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'slug', 'description', 'parent', 'image_url']
 
     def get_image_url(self, obj):
-        request = self.context.get('request')
-        if obj.image and request:
-            return request.build_absolute_uri(obj.image.url)
-        return None
+        return obj.image.url if obj.image else None
 
 
 class ProductImageSerializer(serializers.ModelSerializer):

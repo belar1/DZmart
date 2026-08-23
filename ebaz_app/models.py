@@ -189,7 +189,8 @@ class ProductCategory(models.Model):
     )
     image = models.ImageField(
         upload_to='categories/', null=True, blank=True,
-        verbose_name=_('الصورة')
+        verbose_name=_('الصورة'),
+        help_text=_('يُفضّل مربعة 256×256 بكسل (PNG/JPG) — تُعرض دائرية/مستديرة صغيرة في المتجر')
     )
 
     class Meta:

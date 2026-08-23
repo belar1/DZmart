@@ -49,6 +49,9 @@ export default function Navbar() {
           <Link to="/products" className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary hover:bg-primary/5 rounded-lg transition">
             المنتجات
           </Link>
+          <Link to="/shops" className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary hover:bg-primary/5 rounded-lg transition">
+            المتاجر
+          </Link>
           <Link to="/vendor/register" className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary hover:bg-primary/5 rounded-lg transition">
             ابدأ البيع
           </Link>

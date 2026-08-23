@@ -75,3 +75,12 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 }
+
+/* إخفاء شريط التمرير للسلايدرز الأفقية (سحب بالإصبع على الهاتف) */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
