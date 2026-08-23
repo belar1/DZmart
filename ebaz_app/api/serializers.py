@@ -338,6 +338,7 @@ class OrderLineSerializer(serializers.ModelSerializer):
 class OrderSerializer(serializers.ModelSerializer):
     lines = OrderLineSerializer(many=True, read_only=True)
     customer_name = serializers.CharField(source='customer.__str__', read_only=True)
+    shipment = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -346,9 +347,25 @@ class OrderSerializer(serializers.ModelSerializer):
             'shipping_address', 'shipping_city',
             'shipping_wilaya', 'shipping_phone',
             'total_price', 'customer_notes',
-            'lines', 'created_on', 'modified_on',
+            'lines', 'shipment', 'created_on', 'modified_on',
         ]
         read_only_fields = ['id', 'total_price', 'created_on', 'modified_on']
+
+    def get_shipment(self, obj):
+        """بيانات الشحنة إن وُجدت + هل تدعم شركة التوصيل طباعة الملصق"""
+        shipment = getattr(obj, 'shipment', None)
+        if not shipment:
+            return None
+        from ebaz_app.delivery import get_provider_class
+        cls = get_provider_class(shipment.provider.provider_id)
+        return {
+            'tracking_id': shipment.tracking_id,
+            'provider_id': shipment.provider.provider_id,
+            'provider_name': shipment.provider.name,
+            'delivery_type': shipment.delivery_type,
+            # شركات Ecotrack فقط تملك endpoint للملصق (مثل ZRExpress لا تدعم)
+            'has_label': hasattr(cls, 'get_label'),
+        }
 
 
 # ==================== Advertisement ====================

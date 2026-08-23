@@ -213,3 +213,148 @@ def get_shipping_cost(request):
             })
 
     return Response(results)
+
+
+# ==============================================================
+# 4. للبائع: شحن طلباته وطباعة ملصقات الشحن
+# ==============================================================
+
+def _order_for_vendor(request, order_id):
+    """يجلب الطلب مع التحقق من أن البائع يملك سطراً فيه (أو مسؤول)"""
+    from ebaz_app.models import Order
+
+    order = get_object_or_404(Order, pk=order_id)
+    supplier = _get_supplier(request)
+    if supplier:
+        if not order.lines.filter(supplier=supplier).exists():
+            return None, None
+    elif not request.user.is_staff:
+        return None, None
+    return order, supplier
+
+
+def _wilaya_code_from_name(wilaya_name: str):
+    """استخراج كود الولاية من صيغة المتجر '01 - أدرار' أو رقم مباشر"""
+    if not wilaya_name:
+        return None
+    part = str(wilaya_name).split(' - ')[0].strip()
+    return int(part) if part.isdigit() else None
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def ship_vendor_order(request, order_id):
+    """
+    إرسال الطلب لشركة التوصيل وإنشاء الشحنة
+    Body: {"provider_id": "ecotrack_dhd", "delivery_type": "home"|"desk"}
+    """
+    from ebaz_app.models import OrderShipment, OrderStatus
+
+    order, supplier = _order_for_vendor(request, order_id)
+    if order is None:
+        return Response({'error': 'هذا الطلب لا يحتوي منتجاتك'}, status=403)
+
+    if getattr(order, 'shipment', None):
+        return Response(
+            {'error': 'الطلب مشحون مسبقاً', 'tracking_id': order.shipment.tracking_id},
+            status=400,
+        )
+
+    provider_id = request.data.get('provider_id')
+    delivery_type = request.data.get('delivery_type', 'home')
+    setting_qs = VendorDeliverySetting.objects.filter(
+        provider__provider_id=provider_id or '',
+        is_enabled=True,
+        provider__is_active=True,
+    ).select_related('provider')
+    if supplier:
+        setting_qs = setting_qs.filter(supplier=supplier)
+    setting = setting_qs.first()
+    if not setting:
+        return Response({'error': 'شركة التوصيل غير مفعّلة أو غير مهيأة لحسابك'}, status=400)
+
+    provider_obj = instantiate_provider(provider_id, setting.credentials)
+    if not provider_obj:
+        return Response({'error': 'إضافة غير موجودة في النظام'}, status=400)
+
+    product_names = '، '.join(l.product.name for l in order.lines.all()[:3])
+    wilaya_code = request.data.get('wilaya_id') or _wilaya_code_from_name(order.shipping_wilaya)
+    if not wilaya_code:
+        return Response({'error': 'تعذّر تحديد كود الولاية'}, status=400)
+
+    result = provider_obj.create_shipment({
+        'external_id': order.pk,
+        'client_name': str(order.customer),
+        'phone': order.shipping_phone,
+        'address': order.shipping_address,
+        'commune': order.shipping_city,
+        'wilaya_id': wilaya_code,
+        'total': order.total_price,
+        'note': order.customer_notes,
+        'product_name': product_names,
+        'delivery_type': delivery_type,
+    })
+
+    tracking = result.get('tracking') or ''
+    if not result.get('success') or not tracking:
+        return Response(
+            {'error': 'فشل إنشاء الشحنة لدى شركة التوصيل', 'details': result.get('error')},
+            status=502,
+        )
+
+    shipment = OrderShipment.objects.create(
+        order=order,
+        provider=setting.provider,
+        delivery_type=delivery_type,
+        tracking_id=tracking,
+        raw_response=result.get('raw') or {},
+    )
+    order.status = OrderStatus.SHIPPED
+    order.save(update_fields=['status', 'modified_on'])
+
+    return Response({
+        'success': True,
+        'tracking_id': shipment.tracking_id,
+        'provider_name': setting.provider.name,
+        'has_label': hasattr(type(provider_obj), 'get_label'),
+    })
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def order_shipping_label(request, order_id):
+    """
+    طباعة ملصق الشحن (PDF بصيغة base64) — متاح لشركات Ecotrack فقط
+    """
+    order, _supplier = _order_for_vendor(request, order_id)
+    if order is None:
+        return Response({'error': 'هذا الطلب لا يحتوي منتجاتك'}, status=403)
+
+    shipment = getattr(order, 'shipment', None)
+    if not shipment:
+        return Response({'error': 'لم تُنشأ شحنة لهذا الطلب بعد'}, status=404)
+
+    from ebaz_app.delivery import get_provider_class
+    cls = get_provider_class(shipment.provider.provider_id)
+    if not hasattr(cls, 'get_label'):
+        return Response(
+            {'error': f'{shipment.provider.name} لا تدعم طباعة الملصق عبر API'},
+            status=400,
+        )
+
+    credentials = {}
+    qs = VendorDeliverySetting.objects.filter(provider=shipment.provider)
+    if _get_supplier(request):
+        qs = qs.filter(supplier=_get_supplier(request))
+    setting = qs.first()
+    if setting:
+        credentials = setting.credentials
+
+    provider_obj = instantiate_provider(shipment.provider.provider_id, credentials)
+    if not provider_obj:
+        return Response({'error': 'إضافة غير موجودة في النظام'}, status=400)
+
+    result = provider_obj.get_label(shipment.tracking_id)
+    if not result.get('success'):
+        return Response({'error': 'تعذّر جلب الملصق', 'details': result.get('error')}, status=502)
+    return Response(result)

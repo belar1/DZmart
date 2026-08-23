@@ -300,12 +300,40 @@ class OrderViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if user.is_staff:
             return Order.objects.prefetch_related('lines').all()
-        # العميل يرى طلباته فقط
+        # العميل يرى طلباته، والبائع يرى الطلبات التي تحتوي منتجاته
+        qs = Order.objects.none()
         try:
-            customer = user.customer
-            return Order.objects.filter(customer=customer).prefetch_related('lines')
+            qs |= Order.objects.filter(customer=user.customer)
         except Customer.DoesNotExist:
-            return Order.objects.none()
+            pass
+        try:
+            qs |= Order.objects.filter(lines__supplier=user.supplier)
+        except Supplier.DoesNotExist:
+            pass
+        return qs.prefetch_related('lines')
+
+    def _can_manage_order(self, request, order) -> bool:
+        """تعديل/حذف الطلب للمسؤول أو للبائع الذي يملك سطراً فيه (العميل لا يغيّر حالته)"""
+        if request.user.is_staff:
+            return True
+        try:
+            supplier = request.user.supplier
+        except Supplier.DoesNotExist:
+            return False
+        return order.lines.filter(supplier=supplier).exists()
+
+    def update(self, request, *args, **kwargs):
+        if not self._can_manage_order(request, self.get_object()):
+            return Response({'error': 'غير مسموح بتعديل هذا الطلب'}, status=status.HTTP_403_FORBIDDEN)
+        return super().update(request, *args, **kwargs)
+
+    def partial_update(self, request, *args, **kwargs):
+        return self.update(request, *args, **kwargs)
+
+    def destroy(self, request, *args, **kwargs):
+        if not self._can_manage_order(request, self.get_object()):
+            return Response({'error': 'غير مسموح بحذف هذا الطلب'}, status=status.HTTP_403_FORBIDDEN)
+        return super().destroy(request, *args, **kwargs)
 
     def create(self, request, *args, **kwargs):
         """إنشاء طلب جديد"""
