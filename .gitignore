@@ -37,3 +37,7 @@ staticfiles/
 extracted_models/
 shuup-master/
 doc/
+
+# مجلدات أدوات الذكاء الاصطناعي المحلية
+.trae/
+.zcode/

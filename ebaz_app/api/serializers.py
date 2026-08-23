@@ -356,14 +356,13 @@ class OrderSerializer(serializers.ModelSerializer):
 # ==================== Advertisement ====================
 
 class AdvertisementSerializer(serializers.ModelSerializer):
+    # رابط نسبي (/media/...) — يمر عبر بروكسي Vite في التطوير
+    # وعلى نفس الأصل في الإنتاج، فلا يعتمد على مضيف الطلب
     image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Advertisement
-        fields = ['id', 'title', 'image_url', 'link']
+        fields = ['id', 'title', 'image_url', 'link', 'caption']
 
     def get_image_url(self, obj):
-        request = self.context.get('request')
-        if obj.image and request:
-            return request.build_absolute_uri(obj.image.url)
         return obj.image.url if obj.image else None

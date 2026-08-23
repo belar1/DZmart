@@ -339,10 +339,10 @@ class OrderShipmentAdmin(ModelAdmin):
 
 @admin.register(Advertisement)
 class AdvertisementAdmin(ModelAdmin):
-    list_display = ['image_preview', 'title', 'is_active', 'sort_order', 'start_date', 'end_date']
+    list_display = ['image_preview', 'title', 'caption', 'is_active', 'sort_order', 'start_date', 'end_date']
     list_display_links = ['image_preview', 'title']
     list_filter = ['is_active']
-    search_fields = ['title']
+    search_fields = ['title', 'caption']
     readonly_fields = ['created_on']
     compressed_fields = True
     actions = ['activate_ads', 'deactivate_ads']
@@ -365,7 +365,7 @@ class AdvertisementAdmin(ModelAdmin):
 
     fieldsets = (
         (_('محتوى الإعلان'), {
-            'fields': ('title', 'image', 'link')
+            'fields': ('title', 'image', 'caption', 'link')
         }),
         (_('العرض'), {
             'fields': ('is_active', 'sort_order', 'start_date', 'end_date')

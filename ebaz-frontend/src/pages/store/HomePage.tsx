@@ -27,12 +27,12 @@ export default function HomePage() {
 
   return (
     <div className="bg-gray-50">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary via-blue-600 to-indigo-700 text-white pt-16 pb-24">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1600&q=60')] bg-cover bg-center opacity-10"></div>
-        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gray-50" style={{ clipPath: 'ellipse(55% 100% at 50% 100%)' }}></div>
-        
-        <div className="container mx-auto px-4 relative z-10 flex flex-col md:flex-row items-center gap-12">
+      {/* Hero Section — بطاقة بنفس هندسة سلايدر الإعلانات فوقه */}
+      <section className="container mx-auto px-4 mt-6">
+        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-blue-600 to-indigo-700 text-white rounded-3xl shadow-sm p-8 md:p-14">
+          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1600&q=60')] bg-cover bg-center opacity-10"></div>
+
+          <div className="relative z-10 flex flex-col md:flex-row items-center gap-12">
           <div className="flex-1 space-y-6 text-center md:text-right">
             <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur px-4 py-2 rounded-full text-sm font-medium">
               🇩🇿 المنصة الجزائرية رقم 1 للتجارة الإلكترونية
@@ -74,6 +74,7 @@ export default function HomePage() {
                 <div><div className="font-bold text-sm">دفع آمن</div><div className="text-xs text-gray-500">عند الاستلام فقط</div></div>
               </div>
             </div>
+          </div>
           </div>
         </div>
       </section>

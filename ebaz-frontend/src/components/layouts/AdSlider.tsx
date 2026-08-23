@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Megaphone } from 'lucide-react'
 import api from '../../lib/api'
 
 interface Ad {
@@ -8,6 +8,7 @@ interface Ad {
   title: string
   image_url: string
   link?: string | null
+  caption?: string | null
 }
 
 const AUTO_PLAY_MS = 5000
@@ -16,6 +17,7 @@ export default function AdSlider() {
   const [ads, setAds] = useState<Ad[]>([])
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [broken, setBroken] = useState<Record<number, boolean>>({})
 
   useEffect(() => {
     let mounted = true
@@ -43,85 +45,102 @@ export default function AdSlider() {
   const goPrev = () => setIndex((i) => (i - 1 + ads.length) % ads.length)
   const goNext = () => setIndex((i) => (i + 1) % ads.length)
 
-  const renderImage = (ad: Ad, active: boolean) => {
-    const img = (
+  const renderSlideContent = (ad: Ad, active: boolean) => {
+    if (broken[ad.id]) {
+      // بديل أنيق إذا تعذر تحميل الصورة — لا نُظهر إطاراً أبيض فارغاً
+      return (
+        <div className="w-full h-full bg-gradient-to-br from-primary via-blue-600 to-indigo-700 flex items-center justify-center gap-3 text-white">
+          <Megaphone size={28} className="shrink-0" />
+          <span className="font-bold text-lg">{ad.title || 'إعلان'}</span>
+        </div>
+      )
+    }
+    return (
       <img
         src={ad.image_url}
         alt={ad.title || 'إعلان'}
         loading={active ? 'eager' : 'lazy'}
+        onError={() => setBroken((b) => ({ ...b, [ad.id]: true }))}
         className="w-full h-full object-cover"
         draggable={false}
       />
     )
-    if (!ad.link) return img
+  }
+
+  const renderSlide = (ad: Ad, active: boolean) => {
+    if (!ad.link) return renderSlideContent(ad, active)
     if (ad.link.startsWith('/')) {
       return (
         <Link to={ad.link} className="block w-full h-full">
-          {img}
+          {renderSlideContent(ad, active)}
         </Link>
       )
     }
     return (
       <a href={ad.link} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
-        {img}
+        {renderSlideContent(ad, active)}
       </a>
     )
   }
 
   return (
-    <div className="bg-white border-b border-gray-100">
-      <div className="container mx-auto px-4 pt-4">
-        <div
-          className="relative overflow-hidden rounded-2xl shadow-sm group h-36 sm:h-52 md:h-64 lg:h-72"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-        >
-          {/* الشرائح — تظهر بالتتالي (Crossfade) */}
-          {ads.map((ad, i) => (
-            <div
-              key={ad.id}
-              className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                i === current ? 'opacity-100 z-10' : 'opacity-0 z-0'
-              }`}
+    <div className="container mx-auto px-4 pt-4">
+      <div
+        className="relative overflow-hidden rounded-2xl shadow-sm group h-36 sm:h-52 md:h-64 lg:h-72"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        {/* الشرائح — تظهر بالتتالي (Crossfade) */}
+        {ads.map((ad, i) => (
+          <div
+            key={ad.id}
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+              i === current ? 'opacity-100 z-10' : 'opacity-0 z-0'
+            }`}
+          >
+            {renderSlide(ad, i === current)}
+            {/* شارة نصية ترويجية اختيارية فوق الصورة */}
+            {i === current && ad.caption && (
+              <span className="absolute top-4 right-4 z-20 max-w-[80%] bg-black/50 backdrop-blur text-white px-4 py-2 rounded-full text-sm md:text-base font-bold shadow-lg">
+                {ad.caption}
+              </span>
+            )}
+          </div>
+        ))}
+
+        {/* أزرار التنقل */}
+        {ads.length > 1 && (
+          <>
+            <button
+              onClick={goNext}
+              aria-label="الإعلان التالي"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/30 text-white opacity-0 group-hover:opacity-100 hover:bg-black/50 transition"
             >
-              {renderImage(ad, i === current)}
+              <ChevronRight size={22} />
+            </button>
+            <button
+              onClick={goPrev}
+              aria-label="الإعلان السابق"
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/30 text-white opacity-0 group-hover:opacity-100 hover:bg-black/50 transition"
+            >
+              <ChevronLeft size={22} />
+            </button>
+
+            {/* مؤشرات الشرائح */}
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+              {ads.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setIndex(i)}
+                  aria-label={`الشريحة ${i + 1}`}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    i === current ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'
+                  }`}
+                />
+              ))}
             </div>
-          ))}
-
-          {/* أزرار التنقل */}
-          {ads.length > 1 && (
-            <>
-              <button
-                onClick={goNext}
-                aria-label="الإعلان التالي"
-                className="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/30 text-white opacity-0 group-hover:opacity-100 hover:bg-black/50 transition"
-              >
-                <ChevronRight size={22} />
-              </button>
-              <button
-                onClick={goPrev}
-                aria-label="الإعلان السابق"
-                className="absolute left-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/30 text-white opacity-0 group-hover:opacity-100 hover:bg-black/50 transition"
-              >
-                <ChevronLeft size={22} />
-              </button>
-
-              {/* مؤشرات الشرائح */}
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
-                {ads.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setIndex(i)}
-                    aria-label={`الشريحة ${i + 1}`}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      i === current ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'
-                    }`}
-                  />
-                ))}
-              </div>
-            </>
-          )}
-        </div>
+          </>
+        )}
       </div>
     </div>
   )
