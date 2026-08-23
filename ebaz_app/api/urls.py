@@ -15,6 +15,7 @@ from ebaz_app.api.views import (
     SuppliedProductViewSet,
     OrderViewSet,
     VendorShopView,
+    AdvertisementViewSet,
 )
 from ebaz_app.api.auth_views import (
     RegisterView,
@@ -39,6 +40,7 @@ router.register(r'categories', ProductCategoryViewSet, basename='category')
 router.register(r'products', ProductViewSet, basename='product')
 router.register(r'supplied-products', SuppliedProductViewSet, basename='suppliedproduct')
 router.register(r'orders', OrderViewSet, basename='order')
+router.register(r'ads', AdvertisementViewSet, basename='ad')
 
 urlpatterns = [
     # مسارات Auth

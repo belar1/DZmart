@@ -602,3 +602,58 @@ class OrderShipment(models.Model):
 
     def __str__(self):
         return f"شحنة #{self.tracking_id or self.pk} — طلب #{self.order_id}"
+
+
+# ==================== Advertisement ====================
+
+class Advertisement(models.Model):
+    """إعلان يُعرض كسلايدر صور تحت رأس المتجر"""
+    title = models.CharField(
+        max_length=128, blank=True,
+        verbose_name=_('العنوان'),
+        help_text=_('اسم داخلي للتعرّف على الإعلان (لا يُعرض للزوار)')
+    )
+    image = models.ImageField(upload_to='ads/', verbose_name=_('الصورة'))
+    link = models.CharField(
+        max_length=255, blank=True,
+        verbose_name=_('رابط عند النقر'),
+        help_text=_('اختياري — مثال: /products أو https://example.com')
+    )
+    is_active = models.BooleanField(
+        default=True, verbose_name=_('نشط'),
+        help_text=_('إذا لم يوجد أي إعلان نشط يختفي السلايدر من الواجهة')
+    )
+    sort_order = models.PositiveIntegerField(default=0, verbose_name=_('ترتيب العرض'))
+    start_date = models.DateTimeField(null=True, blank=True, verbose_name=_('تاريخ البدء'))
+    end_date = models.DateTimeField(null=True, blank=True, verbose_name=_('تاريخ الانتهاء'))
+    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
+
+    class Meta:
+        verbose_name = _('إعلان')
+        verbose_name_plural = _('إعلانات')
+        ordering = ['sort_order', 'id']
+
+    def __str__(self):
+        return self.title or f"إعلان #{self.pk}"
+
+    @property
+    def is_currently_active(self):
+        """نشط ضمن فترة العرض المحددة إن وُجدت"""
+        if not self.is_active:
+            return False
+        now = timezone.now()
+        if self.start_date and now < self.start_date:
+            return False
+        if self.end_date and now > self.end_date:
+            return False
+        return True
+
+    @classmethod
+    def active_ads(cls):
+        """الإعلانات المعروضة حالياً في السلايدر"""
+        now = timezone.now()
+        return cls.objects.filter(
+            models.Q(start_date__isnull=True) | models.Q(start_date__lte=now),
+            models.Q(end_date__isnull=True) | models.Q(end_date__gte=now),
+            is_active=True,
+        )

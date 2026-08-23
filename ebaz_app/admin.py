@@ -4,6 +4,7 @@
 """
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
+from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin, GroupAdmin as BaseGroupAdmin
@@ -13,6 +14,7 @@ from .models import (
     Supplier, SupplierShop, Shop, ShopStaff, Product, ProductType,
     SuppliedProduct, ShopProduct,
     DeliveryProvider, VendorDeliverySetting, OrderShipment,
+    Advertisement,
 )
 
 
@@ -328,6 +330,48 @@ class OrderShipmentAdmin(ModelAdmin):
         }),
         (_('استجابة API'), {
             'fields': ('raw_response',),
+            'classes': ('collapse',)
+        }),
+    )
+
+
+# ==================== Advertisements Admin ====================
+
+@admin.register(Advertisement)
+class AdvertisementAdmin(ModelAdmin):
+    list_display = ['image_preview', 'title', 'is_active', 'sort_order', 'start_date', 'end_date']
+    list_display_links = ['image_preview', 'title']
+    list_filter = ['is_active']
+    search_fields = ['title']
+    readonly_fields = ['created_on']
+    compressed_fields = True
+    actions = ['activate_ads', 'deactivate_ads']
+
+    @admin.display(description=_('الصورة'))
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html('<img src="{}" style="height:44px;width:auto;border-radius:8px;object-fit:cover;" />', obj.image.url)
+        return '—'
+
+    @admin.action(description=_('تفعيل الإعلانات المحددة'))
+    def activate_ads(self, request, queryset):
+        updated = queryset.update(is_active=True)
+        self.message_user(request, _('تم تفعيل %d إعلان بنجاح.') % updated)
+
+    @admin.action(description=_('إيقاف الإعلانات المحددة (تختفي من الواجهة)'))
+    def deactivate_ads(self, request, queryset):
+        updated = queryset.update(is_active=False)
+        self.message_user(request, _('تم إيقاف %d إعلان بنجاح.') % updated)
+
+    fieldsets = (
+        (_('محتوى الإعلان'), {
+            'fields': ('title', 'image', 'link')
+        }),
+        (_('العرض'), {
+            'fields': ('is_active', 'sort_order', 'start_date', 'end_date')
+        }),
+        (_('تواريخ'), {
+            'fields': ('created_on',),
             'classes': ('collapse',)
         }),
     )

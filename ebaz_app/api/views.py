@@ -16,6 +16,7 @@ from ebaz_app.models import (
     ProductCategory, Product, ProductImage,
     SuppliedProduct, ShopProduct,
     Order, OrderLine, Customer,
+    Advertisement,
 )
 from ebaz_app.api.serializers import (
     SupplierSerializer,
@@ -30,6 +31,7 @@ from ebaz_app.api.serializers import (
     OrderSerializer,
     OrderCreateSerializer,
     CustomerSerializer,
+    AdvertisementSerializer,
 )
 
 
@@ -100,6 +102,19 @@ class ShopViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Shop.objects.filter(status=1)
     serializer_class = ShopSerializer
     permission_classes = [AllowAny]
+
+
+# ==================== Advertisement ====================
+
+class AdvertisementViewSet(viewsets.ReadOnlyModelViewSet):
+    """الإعلانات النشطة لسلايدر الواجهة — قراءة عامة، بدون ترقيم صفحات"""
+    serializer_class = AdvertisementSerializer
+    permission_classes = [AllowAny]
+    pagination_class = None
+    http_method_names = ['get', 'head', 'options']
+
+    def get_queryset(self):
+        return Advertisement.active_ads()
 
 
 class VendorShopView(APIView):

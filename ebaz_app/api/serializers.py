@@ -10,6 +10,7 @@ from ebaz_app.models import (
     ProductCategory, Product, ProductImage,
     SuppliedProduct, ShopProduct,
     Order, OrderLine,
+    Advertisement,
 )
 
 
@@ -350,3 +351,19 @@ class OrderSerializer(serializers.ModelSerializer):
             'lines', 'created_on', 'modified_on',
         ]
         read_only_fields = ['id', 'total_price', 'created_on', 'modified_on']
+
+
+# ==================== Advertisement ====================
+
+class AdvertisementSerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Advertisement
+        fields = ['id', 'title', 'image_url', 'link']
+
+    def get_image_url(self, obj):
+        request = self.context.get('request')
+        if obj.image and request:
+            return request.build_absolute_uri(obj.image.url)
+        return obj.image.url if obj.image else None
