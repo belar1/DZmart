@@ -12,9 +12,22 @@ interface Ad {
 }
 
 const AUTO_PLAY_MS = 5000
+const CACHE_KEY = 'ebaz_ads_cache_v1'
+
+function readCache(): Ad[] {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
 
 export default function AdSlider() {
-  const [ads, setAds] = useState<Ad[]>([])
+  // نعرض الإعلانات فوراً من الكاش المحلي إن وُجدت — لا وميض انتظار
+  const [ads, setAds] = useState<Ad[]>(readCache)
+  const [loading, setLoading] = useState(() => readCache().length === 0)
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [broken, setBroken] = useState<Record<number, boolean>>({})
@@ -24,9 +37,19 @@ export default function AdSlider() {
     api
       .get<Ad[]>('/ads/')
       .then((res) => {
-        if (mounted && Array.isArray(res.data)) setAds(res.data)
+        if (!mounted || !Array.isArray(res.data)) return
+        setAds(res.data)
+        try {
+          if (res.data.length) localStorage.setItem(CACHE_KEY, JSON.stringify(res.data))
+          else localStorage.removeItem(CACHE_KEY)
+        } catch {
+          /* تجاهل امتلاء التخزين */
+        }
       })
       .catch(() => {})
+      .finally(() => {
+        if (mounted) setLoading(false)
+      })
     return () => {
       mounted = false
     }
@@ -39,7 +62,15 @@ export default function AdSlider() {
   }, [ads.length, paused])
 
   // لا يوجد أي إعلان نشط → يختفي السلايدر وتظهر الواجهة بشكل عادي
-  if (!ads.length) return null
+  if (!ads.length) {
+    // أثناء التحميل الأول: هيكل مؤقت بنفس الحجم بدل قفزة المحتوى المفاجئة
+    if (loading) {
+      return (
+        <div className="relative overflow-hidden rounded-2xl bg-white/10 animate-pulse h-28 sm:h-40 md:h-48 lg:h-56" aria-hidden="true" />
+      )
+    }
+    return null
+  }
 
   const current = index % ads.length
   const goPrev = () => setIndex((i) => (i - 1 + ads.length) % ads.length)
@@ -84,12 +115,11 @@ export default function AdSlider() {
   }
 
   return (
-    <div className="container mx-auto px-4 pt-4">
-      <div
-        className="relative overflow-hidden rounded-2xl shadow-sm group h-36 sm:h-52 md:h-64 lg:h-72"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-      >
+    <div
+      className="relative overflow-hidden rounded-2xl shadow-lg group h-28 sm:h-40 md:h-48 lg:h-56"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
         {/* الشرائح — تظهر بالتتالي (Crossfade) */}
         {ads.map((ad, i) => (
           <div
@@ -141,7 +171,6 @@ export default function AdSlider() {
             </div>
           </>
         )}
-      </div>
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { ShoppingCart, Store, ChevronLeft, Star, Truck, ShieldCheck, Headphones,
 import { useCart } from '../../store/cartStore'
 import api from '../../lib/api'
 import MobileAutoSlider from '../../components/ui/MobileAutoSlider'
+import AdSlider from '../../components/layouts/AdSlider'
 
 interface CategoryItem {
   id: number
@@ -42,79 +43,64 @@ export default function HomePage() {
 
   return (
     <div className="bg-gray-50">
-      {/* Hero Section — بطاقة متناسقة مع السلايدر، مضغوطة واحترافية على الهاتف */}
+      {/* Hero Section — بطاقة تحتوي سلايدر الإعلانات في أعلاها */}
       <section className="container mx-auto px-4 mt-4 md:mt-6">
-        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-blue-600 to-indigo-700 text-white rounded-3xl shadow-sm p-5 sm:p-8 md:p-14">
+        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-blue-600 to-indigo-700 text-white rounded-3xl shadow-sm p-4 sm:p-6 md:p-10">
           <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1600&q=60')] bg-cover bg-center opacity-10"></div>
-          {/* توهّج زخرفي يمنح عمقاً بدل الصورة الكبيرة على الهاتف */}
+          {/* توهّج زخرفي يمنح عمقاً للبطاقة */}
           <div className="absolute -top-24 -left-24 w-72 h-72 bg-yellow-300/20 rounded-full blur-3xl"></div>
           <div className="absolute -bottom-28 -right-16 w-80 h-80 bg-cyan-300/10 rounded-full blur-3xl"></div>
 
-          <div className="relative z-10 flex flex-col md:flex-row items-center gap-8 md:gap-12">
-          <div className="flex-1 space-y-4 md:space-y-6 text-center md:text-right w-full">
-            <h1 className="text-3xl sm:text-4xl md:text-6xl font-extrabold leading-tight tracking-tight">
-              تسوق ذكي <br />
-              <span className="text-yellow-300">ادفع عند الاستلام</span>
-            </h1>
-            <p className="text-blue-100 text-sm sm:text-base md:text-lg max-w-lg mx-auto md:mx-0">
-              آلاف المنتجات من بائعين محليين موثوقين، بأسعار مناسبة ورحلة تسوق آمنة 100%.
-            </p>
-            <div className="flex items-stretch justify-center md:justify-start gap-3 pt-1">
-              <Link to="/products" className="flex-1 md:flex-none justify-center bg-white text-primary hover:bg-yellow-300 hover:text-gray-900 px-5 py-3 md:px-8 md:py-4 rounded-full font-bold text-sm md:text-lg shadow-xl transition-all hover:-translate-y-1 flex items-center gap-2">
-                تسوق الآن <ArrowRight size={18} />
-              </Link>
-              <Link to="/vendor/register" className="flex-1 md:flex-none justify-center border-2 border-white/50 hover:border-white text-white px-5 py-3 md:px-8 md:py-4 rounded-full font-bold text-sm md:text-lg transition-all hover:-translate-y-1 flex items-center gap-2">
-                <Store size={18} /> افتح متجرك
-              </Link>
-            </div>
-          </div>
-          {/* الصورة الجانبية — من الشاشات المتوسطة فأعلى فقط ليبقى الهاتف مضغوطاً */}
-          <div className="hidden md:flex flex-1 justify-center">
-            <div className="relative">
-              <div className="absolute inset-0 bg-yellow-300/20 blur-3xl rounded-full scale-150"></div>
-              <img
-                src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=600&q=80"
-                alt="Shopping"
-                className="relative z-10 rounded-3xl shadow-2xl border-4 border-white/30 w-full max-w-xs object-cover h-64 lg:h-72"
-              />
-              {/* Floating card */}
-              <div className="absolute -bottom-4 -right-4 bg-white text-gray-800 rounded-2xl shadow-xl p-4 flex items-center gap-3 z-20">
-                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">✅</div>
-                <div><div className="font-bold text-sm">دفع آمن</div><div className="text-xs text-gray-500">عند الاستلام فقط</div></div>
+          <div className="relative z-10 space-y-3 md:space-y-6">
+            {/* سلايدر الإعلانات — مدمج داخل البطاقة */}
+            <AdSlider />
+
+            <div className="text-center max-w-2xl mx-auto space-y-2 md:space-y-4">
+              <h1 className="text-xl sm:text-2xl md:text-5xl font-extrabold leading-snug tracking-tight">
+                تسوق ذكي، <span className="text-yellow-300">ادفع عند الاستلام</span>
+              </h1>
+              <p className="text-blue-100 text-xs sm:text-sm md:text-lg">
+                آلاف المنتجات من بائعين محليين موثوقين، بأسعار مناسبة ورحلة تسوق آمنة 100%.
+              </p>
+              <div className="flex items-stretch justify-center gap-2.5 md:gap-3">
+                <Link to="/products" className="flex-1 sm:flex-none justify-center bg-white text-primary hover:bg-yellow-300 hover:text-gray-900 px-4 py-2.5 md:px-8 md:py-3.5 rounded-full font-bold text-xs md:text-lg shadow-xl transition-all hover:-translate-y-1 flex items-center gap-2">
+                  تسوق الآن <ArrowRight size={16} />
+                </Link>
+                <Link to="/vendor/register" className="flex-1 sm:flex-none justify-center border-2 border-white/50 hover:border-white text-white px-4 py-2.5 md:px-8 md:py-3.5 rounded-full font-bold text-xs md:text-lg transition-all hover:-translate-y-1 flex items-center gap-2">
+                  <Store size={16} /> افتح متجرك
+                </Link>
               </div>
             </div>
-          </div>
+
+            {/* شريط المميزات — صفّ واحد مدمج داخل البطاقة */}
+            <div className="grid grid-cols-4 gap-1.5 md:gap-3">
+              {[
+                { icon: Truck, title: 'توصيل سريع', desc: 'لجميع ولايات الجزائر' },
+                { icon: ShieldCheck, title: 'دفع آمن', desc: 'ادفع عند الاستلام' },
+                { icon: Star, title: 'بائعون موثوقون', desc: 'تم التحقق منهم' },
+                { icon: Headphones, title: 'دعم 24/7', desc: 'نحن هنا لمساعدتك' },
+              ].map(({ icon: Icon, title, desc }) => (
+                <div key={title} className="flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl md:rounded-2xl px-1 py-2.5 md:px-4 md:py-3.5 transition-colors hover:bg-white/15">
+                  <div className="w-7 h-7 md:w-10 md:h-10 rounded-full bg-yellow-300/20 flex items-center justify-center shrink-0">
+                    <Icon size={13} className="md:hidden text-yellow-300" />
+                    <Icon size={18} className="hidden md:block text-yellow-300" />
+                  </div>
+                  <div className="text-center md:text-right">
+                    <div className="font-bold text-[10px] md:text-sm leading-tight">{title}</div>
+                    <div className="hidden md:block text-blue-100 text-xs mt-0.5">{desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Features Bar — سلايدر تلقائي صغير على الهاتف، شبكة على الحاسوب */}
-      <section className="bg-white border-b border-gray-100 py-3 md:py-6 overflow-hidden">
-        <div className="container mx-auto px-4">
-          <MobileAutoSlider intervalMs={2400} className="md:grid md:grid-cols-4 gap-2.5 md:gap-6 -mx-4 px-4 md:mx-0 md:px-0">
-            {[
-              { icon: Truck, title: 'توصيل سريع', desc: 'لجميع ولايات الجزائر' },
-              { icon: ShieldCheck, title: 'دفع آمن', desc: 'ادفع عند الاستلام' },
-              { icon: Star, title: 'بائعون موثوقون', desc: 'تم التحقق منهم' },
-              { icon: Headphones, title: 'دعم 24/7', desc: 'نحن هنا لمساعدتك' },
-            ].map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="snap-start shrink-0 w-[62%] sm:w-[40%] md:w-auto bg-gray-50 border border-gray-100 rounded-xl p-2.5 md:p-0 md:bg-transparent md:border-0 flex items-center gap-2.5">
-                <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
-                  <Icon size={15} className="text-primary" />
-                </div>
-                <div>
-                  <div className="font-semibold text-xs text-gray-800 leading-tight">{title}</div>
-                  <div className="text-[11px] text-gray-500">{desc}</div>
-                </div>
-              </div>
-            ))}
-          </MobileAutoSlider>
-        </div>
-      </section>
+      {/* Features Bar — نُقل داخل بطاقة الـ Hero أعلاه */}
 
       {/* Categories — من لوحة الإدارة، سلايدر تلقائي على جميع المقاسات */}
       {categories.length > 0 && (
-        <section className="py-10 md:py-14 bg-white overflow-hidden">
+        <section className="pt-8 md:pt-12 pb-5 md:pb-8 bg-white overflow-hidden">
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between mb-6 md:mb-8">
               <div>
@@ -147,7 +133,7 @@ export default function HomePage() {
       {/* Featured Shops — حُذف القسم؛ المتاجر متاحة عبر رابط "المتاجر" في الهيدر وصفحة /shops */}
 
       {/* Products Grid */}
-      <section className="py-14 bg-gray-50">
+      <section className="pt-6 md:pt-8 pb-12 md:py-14 bg-gray-50">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
             <div>
