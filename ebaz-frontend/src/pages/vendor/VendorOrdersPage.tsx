@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle, Clock, Package, XCircle, Eye, ChevronDown, Printer, Truck, Loader2 } from 'lucide-react'
+import { CheckCircle, Clock, Package, XCircle, Eye, ChevronDown, Printer, Truck, Loader2, RotateCcw, RefreshCcw } from 'lucide-react'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 
@@ -43,15 +43,19 @@ const STATUS_MAP = {
   confirmed: { label: 'مؤكد', color: 'bg-blue-100 text-blue-700 border-blue-200', icon: CheckCircle },
   shipped: { label: 'تم الشحن', color: 'bg-purple-100 text-purple-700 border-purple-200', icon: Package },
   delivered: { label: 'تم التسليم', color: 'bg-green-100 text-green-700 border-green-200', icon: CheckCircle },
+  returned: { label: 'مرتجع', color: 'bg-orange-100 text-orange-700 border-orange-200', icon: RotateCcw },
   cancelled: { label: 'ملغي', color: 'bg-red-100 text-red-700 border-red-200', icon: XCircle },
 } as const
 
 const TRANSITIONS: Record<string, string[]> = {
   pending: ['confirmed', 'cancelled'],
-  confirmed: ['shipped', 'cancelled'],
-  shipped: ['delivered'],
+  // «تم الشحن» لا تُختار يدوياً — تأتي حصراً من زر «شحن» الذي ينشئ الشحنة برقم تتبع
+  confirmed: ['cancelled'],
+  shipped: ['delivered', 'returned'],
   delivered: [],
-  cancelled: [],
+  // العميل قد يلغي ثم يتراجع — البائع يعيد التأكيد بعد الاتصال به
+  cancelled: ['confirmed'],
+  returned: [],
 }
 
 function formatDate(iso: string) {
@@ -70,6 +74,43 @@ export default function VendorOrdersPage() {
   const [shipProvider, setShipProvider] = useState('')
   const [shipType, setShipType] = useState<'home' | 'desk'>('home')
   const [busy, setBusy] = useState(false)
+  // قائمة تغيير الحالة — موضع ثابت على الشاشة كي لا تقصّها حاوية الجدول
+  const [statusMenu, setStatusMenu] = useState<{ id: number; top: number; left: number } | null>(null)
+  const [syncingId, setSyncingId] = useState(0)
+
+  // تحديث حالة طلب مشحون من شركة التوصيل (تسليم / إرجاع)
+  const syncOrder = async (id: number) => {
+    setSyncingId(id)
+    try {
+      const { data } = await api.post(`/vendor/orders/${id}/sync/`)
+      setOrders(orders.map(o => o.id === id ? { ...o, status: data.order_status } : o))
+      if (detailOrder?.id === id) setDetailOrder({ ...detailOrder, status: data.order_status })
+      setMessage(data.changed
+        ? { type: 'success', text: `تحديث الطلب #${id}: ${STATUS_MAP[data.order_status as keyof typeof STATUS_MAP]?.label || data.order_status}` }
+        : { type: 'success', text: `الطلب #${id} ما زال في الطريق لدى الشركة` })
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err.response?.data?.error || 'تعذّرت المزامنة' })
+    } finally {
+      setSyncingId(0)
+    }
+  }
+
+  // مزامنة كل الشحنات الجارية دفعة واحدة
+  const syncAll = async () => {
+    setBusy(true)
+    try {
+      const { data } = await api.post('/vendor/orders/sync-all/')
+      setMessage({
+        type: 'success',
+        text: `تمت مزامنة ${data.checked} شحنة — تم التسليم: ${data.delivered || 0}، مرتجع: ${data.returned || 0}${data.failed ? `، فشل: ${data.failed}` : ''}`,
+      })
+      loadOrders()
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err.response?.data?.error || 'تعذّرت مزامنة الشحنات' })
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const loadOrders = () => {
     setLoading(true)
@@ -94,11 +135,15 @@ export default function VendorOrdersPage() {
 
   const changeStatus = async (id: number, newStatus: string) => {
     try {
-      await api.patch(`/orders/${id}/`, { status: newStatus })
+      // نقطة change-status المخصصة — PATCH الكامل يطلب حقول العنوان كلها ويرفض
+      await api.post(`/orders/${id}/change-status/`, { status: newStatus })
       setOrders(orders.map((o) => (o.id === id ? { ...o, status: newStatus } : o)))
       if (detailOrder?.id === id) setDetailOrder({ ...detailOrder, status: newStatus })
-    } catch {
-      setMessage({ type: 'error', text: 'تعذّر تغيير حالة الطلب' })
+    } catch (err: any) {
+      setMessage({
+        type: 'error',
+        text: err.response?.data?.error || err.response?.data?.detail || 'تعذّر تغيير حالة الطلب',
+      })
     }
   }
 
@@ -166,13 +211,14 @@ export default function VendorOrdersPage() {
       )}
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-2 mb-5">
+      <div className="flex flex-wrap items-center gap-2 mb-5">
         {[
           { key: 'all', label: 'الكل' },
           { key: 'pending', label: 'في الانتظار' },
           { key: 'confirmed', label: 'مؤكد' },
           { key: 'shipped', label: 'تم الشحن' },
           { key: 'delivered', label: 'تم التسليم' },
+          { key: 'returned', label: 'مرتجع' },
           { key: 'cancelled', label: 'ملغي' },
         ].map(f => (
           <button key={f.key} onClick={() => setActiveFilter(f.key)}
@@ -180,6 +226,14 @@ export default function VendorOrdersPage() {
             {f.label} ({f.key === 'all' ? orders.length : orders.filter(o => o.status === f.key).length})
           </button>
         ))}
+        <button onClick={syncAll}
+          disabled={busy || !orders.some(o => o.status === 'shipped' && o.shipment)}
+          title={orders.some(o => o.status === 'shipped' && o.shipment)
+            ? 'جلب آخر الحالات من شركة التوصيل (تسليم / إرجاع)'
+            : 'لا توجد شحنات جارية — اضغط «شحن» على طلب مؤكد أولاً'}
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white border border-primary/40 text-primary hover:bg-primary hover:text-white transition disabled:opacity-50 disabled:cursor-not-allowed mr-auto">
+          <RefreshCcw size={14} className={busy ? 'animate-spin' : ''} /> مزامنة الشحنات
+        </button>
       </div>
 
       {/* Table */}
@@ -229,6 +283,13 @@ export default function VendorOrdersPage() {
                             <div className="font-mono text-xs text-gray-700" title={order.shipment.provider_name}>
                               {order.shipment.tracking_id}
                             </div>
+                            {order.status === 'shipped' && (
+                              <button onClick={() => syncOrder(order.id)} disabled={syncingId === order.id}
+                                title="تحديث الحالة من شركة التوصيل"
+                                className="flex items-center gap-1 px-2 py-1 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg text-xs font-medium transition disabled:opacity-50">
+                                <RefreshCcw size={12} className={syncingId === order.id ? 'animate-spin' : ''} /> مزامنة
+                              </button>
+                            )}
                             {order.shipment.has_label && (
                               <button onClick={() => printLabel(order)} disabled={busy}
                                 className="flex items-center gap-1 px-2 py-1 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg text-xs font-medium transition disabled:opacity-50">
@@ -254,21 +315,18 @@ export default function VendorOrdersPage() {
                             <Eye size={16} />
                           </button>
                           {transitions.length > 0 && (
-                            <div className="relative group">
-                              <button className="flex items-center gap-1 px-2 py-1 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg text-xs font-medium transition">
-                                تغيير <ChevronDown size={12} />
-                              </button>
-                              <div className="absolute left-0 mt-1 bg-white rounded-xl shadow-xl border border-gray-100 z-10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all min-w-[130px]">
-                                {transitions.map(t => {
-                                  const ts = STATUS_MAP[t as keyof typeof STATUS_MAP]
-                                  return (
-                                    <button key={t} onClick={() => changeStatus(order.id, t)} className={`block w-full text-right px-3 py-2 text-xs font-medium hover:bg-gray-50 transition ${ts.color.split(' ')[1]}`}>
-                                      {ts.label}
-                                    </button>
-                                  )
-                                })}
-                              </div>
-                            </div>
+                            <button
+                              onClick={(e) => {
+                                const r = e.currentTarget.getBoundingClientRect()
+                                setStatusMenu({
+                                  id: order.id,
+                                  top: r.bottom + 6,
+                                  left: Math.max(8, Math.min(r.left - 50, window.innerWidth - 170)),
+                                })
+                              }}
+                              className="flex items-center gap-1 px-2 py-1 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-600 rounded-lg text-xs font-medium transition">
+                              تغيير <ChevronDown size={12} />
+                            </button>
                           )}
                         </div>
                       </td>
@@ -286,6 +344,32 @@ export default function VendorOrdersPage() {
           </table>
         </div>
       </div>
+
+      {/* قائمة تغيير حالة الطلب — فوق كل المحتويات */}
+      {statusMenu && (() => {
+        const ord = orders.find(o => o.id === statusMenu.id)
+        if (!ord) return null
+        const transitions = TRANSITIONS[ord.status] || []
+        return (
+          <>
+            <div className="fixed inset-0 z-[60]" onClick={() => setStatusMenu(null)} />
+            <div className="fixed z-[70] min-w-[150px] bg-white rounded-xl shadow-2xl border border-gray-100 py-1 overflow-hidden"
+              style={{ top: statusMenu.top, left: statusMenu.left }}>
+              <div className="px-3 pt-1.5 pb-1 text-[10px] text-gray-400">تغيير الحالة إلى:</div>
+              {transitions.map(t => {
+                const ts = STATUS_MAP[t as keyof typeof STATUS_MAP]
+                return (
+                  <button key={t}
+                    onClick={() => { changeStatus(ord.id, t); setStatusMenu(null) }}
+                    className={`block w-full text-right px-3 py-2.5 text-xs font-bold hover:bg-gray-50 active:bg-gray-100 transition ${ts.color.split(' ')[1]}`}>
+                    {ts.label}
+                  </button>
+                )
+              })}
+            </div>
+          </>
+        )
+      })()}
 
       {/* Detail Modal */}
       {detailOrder && (

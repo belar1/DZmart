@@ -46,6 +46,7 @@ class OrderStatus(models.TextChoices):
     CONFIRMED = 'confirmed', _('مؤكد')
     SHIPPED = 'shipped', _('تم الشحن')
     DELIVERED = 'delivered', _('تم التسليم')
+    RETURNED = 'returned', _('مرتجع')
     CANCELLED = 'cancelled', _('ملغي')
 
 

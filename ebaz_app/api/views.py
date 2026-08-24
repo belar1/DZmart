@@ -403,8 +403,10 @@ class OrderViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'], url_path='change-status')
     def change_status(self, request, pk=None):
-        """تغيير حالة الطلب (مسؤول أو بائع)"""
+        """تغيير حالة الطلب (مسؤول أو بائع يملك سطراً فيه)"""
         order = self.get_object()
+        if not self._can_manage_order(request, order):
+            return Response({'error': 'غير مسموح بتغيير حالة هذا الطلب'}, status=status.HTTP_403_FORBIDDEN)
         new_status = request.data.get('status')
         valid = [s[0] for s in Order.STATUS_CHOICES]
         if new_status not in valid:
@@ -412,6 +414,23 @@ class OrderViewSet(viewsets.ModelViewSet):
                 {'error': f'حالة غير صالحة. الحالات المتاحة: {valid}'},
                 status=status.HTTP_400_BAD_REQUEST
             )
+        # انتقالات منطقية متسلسلة — المسؤول وحده يستثنى منها
+        if not request.user.is_staff:
+            allowed = {
+                'pending': ['confirmed', 'cancelled'],
+                # «تم الشحن» تأتي حصراً من زر الشحن الذي ينشئ شحنة برقم تتبع لدى الشركة
+                'confirmed': ['cancelled'],
+                'shipped': ['delivered', 'returned'],
+                'delivered': [],
+                # العميل قد يلغي ثم يتراجع — البائع يعيد التأكيد بعد الاتصال به
+                'cancelled': ['confirmed'],
+                'returned': [],
+            }.get(order.status, [])
+            if new_status not in allowed:
+                return Response(
+                    {'error': f'لا يمكن الانتقال من «{order.status}» إلى «{new_status}»'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
         order.status = new_status
         order.save(update_fields=['status', 'modified_on'])
         serializer = self.get_serializer(order)

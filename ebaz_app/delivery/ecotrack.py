@@ -58,7 +58,53 @@ class BaseEcotrackProvider(BaseDeliveryProvider):
             return {"success": False, "tracking": "", "error": str(e)}
 
     def track_shipment(self, tracking_id: str) -> dict:
-        return {"success": False, "status": "unknown", "error": "Endpoint not specified in documentation"}
+        """
+        جلب آخر حالة للطرد من Ecotrack وترجمتها إلى حالات Ebaz.
+        التوثيق: GET /api/v1/get/tracking/info?tracking=
+        الأنشطة: livred/encaissed/payed = تسليم — return_asked/return_in_transit/Return_received = إرجاع
+        """
+        base_url = self._get_base_url()
+        if not base_url:
+            return {"success": False, "status": "unknown", "error": "URL is missing"}
+        try:
+            resp = requests.get(
+                f"{base_url}/api/v1/get/tracking/info",
+                params={"tracking": tracking_id},
+                headers=self._headers(),
+                timeout=10,
+            )
+            data = resp.json()
+            if resp.status_code != 200:
+                return {"success": False, "status": "unknown", "error": str(data)}
+            return {
+                "success": True,
+                "status": self.map_carrier_status(data),
+                "carrier_activity": str(data.get("activity") or data.get("status") or ""),
+                "raw": data,
+            }
+        except Exception as e:
+            return {"success": False, "status": "unknown", "error": str(e)}
+
+    @staticmethod
+    def map_carrier_status(data: dict) -> str:
+        """
+        ترجمة حالة Ecotrack إلى حالات Ebaz.
+        activity مفاتيح إنجليزية من التوثيق، وstatus نص فرنسي كاحتياط
+        لأن بعض منصات Ecotrack تملأ واحداً منهما فقط.
+        """
+        activity = str(data.get("activity") or "").strip().lower()
+        status_text = str(data.get("status") or "").strip().lower()
+        if activity in ("livred", "encaissed", "payed"):
+            return "delivered"
+        if activity.startswith("return"):
+            return "returned"
+        # حالات ما بعد التسليم المالي تبدأ بكلمة Livre/Paiement — أما «En livraison» فتعني في الطريق
+        if status_text.startswith(("livre", "livré", "paiement")):
+            return "delivered"
+        if "retour" in status_text:
+            return "returned"
+        # باقي الأنشطة تعني أن الطرد ما زال في الطريق
+        return "shipped"
 
     def get_label(self, tracking_id: str) -> dict:
         base_url = self._get_base_url()

@@ -376,3 +376,92 @@ def order_shipping_label(request, order_id):
     if not result.get('success'):
         return Response({'error': 'تعذّر جلب الملصق', 'details': result.get('error')}, status=502)
     return Response(result)
+
+
+def _carrier_provider_for(request, shipment):
+    """ينشئ كائن شركة التوصيل من إعدادات البائع لمزامنة الحالة"""
+    from ebaz_app.delivery import get_provider_class
+    qs = VendorDeliverySetting.objects.filter(provider=shipment.provider, is_enabled=True)
+    supplier = _get_supplier(request)
+    if supplier:
+        qs = qs.filter(supplier=supplier)
+    setting = qs.first()
+    credentials = setting.credentials if setting else {}
+    cls = get_provider_class(shipment.provider.provider_id)
+    if not cls or not hasattr(cls, 'track_shipment'):
+        return None
+    return instantiate_provider(shipment.provider.provider_id, credentials)
+
+
+def _apply_carrier_status(order, result):
+    """يحدّث حالة الطلب من حالة الشركة إن كانت نهائية (تسليم/إرجاع) — يرجع (تغيّر؟)"""
+    new_status = result.get('status')
+    if new_status in ('delivered', 'returned') and new_status != order.status:
+        order.status = new_status
+        order.save(update_fields=['status', 'modified_on'])
+        return True
+    return False
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def sync_order_carrier_status(request, order_id):
+    """مزامنة حالة طلب واحد من شركة التوصيل (تسليم / إرجاع)"""
+    order, _supplier = _order_for_vendor(request, order_id)
+    if order is None:
+        return Response({'error': 'هذا الطلب لا يحتوي منتجاتك'}, status=403)
+    shipment = getattr(order, 'shipment', None)
+    if not shipment:
+        return Response({'error': 'لم تُنشأ شحنة لهذا الطلب بعد'}, status=404)
+
+    provider_obj = _carrier_provider_for(request, shipment)
+    if not provider_obj:
+        return Response({'error': f'{shipment.provider.name} لا تدعم التتبع عبر API'}, status=400)
+
+    result = provider_obj.track_shipment(shipment.tracking_id)
+    if not result.get('success'):
+        return Response({'error': 'فشل جلب الحالة من الشركة', 'details': result.get('error')}, status=502)
+
+    changed = _apply_carrier_status(order, result)
+    return Response({
+        'success': True,
+        'order_status': order.status,
+        'carrier_activity': result.get('carrier_activity', ''),
+        'changed': changed,
+    })
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def sync_all_orders_carrier_statuses(request):
+    """
+    مزامنة كل طلبات البائع المشحونة التي ما زالت في الطريق.
+    يجلب حالتها من شركة التوصيل ويحدّث المسلَّم والمرتجع تلقائياً.
+    """
+    from ebaz_app.models import Order
+
+    supplier = _get_supplier(request)
+    qs = Order.objects.filter(status='shipped', shipment__isnull=False).distinct()
+    if supplier:
+        qs = qs.filter(lines__supplier=supplier)
+    elif not request.user.is_staff:
+        return Response({'error': 'لستَ بائعاً'}, status=403)
+
+    results = {'checked': 0, 'updated': 0, 'delivered': 0, 'returned': 0, 'failed': 0}
+    for order in qs.select_related('shipment', 'shipment__provider'):
+        provider_obj = _carrier_provider_for(request, order.shipment)
+        if not provider_obj:
+            continue
+        results['checked'] += 1
+        try:
+            result = provider_obj.track_shipment(order.shipment.tracking_id)
+        except Exception:
+            results['failed'] += 1
+            continue
+        if not result.get('success'):
+            results['failed'] += 1
+            continue
+        if _apply_carrier_status(order, result):
+            results['updated'] += 1
+            results[result['status']] = results.get(result['status'], 0) + 1
+    return Response({'success': True, **results})

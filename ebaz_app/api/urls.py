@@ -32,6 +32,8 @@ from ebaz_app.api.delivery_views import (
     get_shipping_cost,
     ship_vendor_order,
     order_shipping_label,
+    sync_order_carrier_status,
+    sync_all_orders_carrier_statuses,
 )
 
 # إنشاء الموجه (Router)
@@ -62,8 +64,10 @@ urlpatterns = [
     path('vendor/delivery/<str:provider_id>/delete/', vendor_delivery_delete, name='vendor-delivery-delete'),
 
     # شحن طلبات البائع وطباعة الملصقات
+    path('vendor/orders/sync-all/', sync_all_orders_carrier_statuses, name='vendor-orders-sync-all'),
     path('vendor/orders/<int:order_id>/ship/', ship_vendor_order, name='vendor-order-ship'),
     path('vendor/orders/<int:order_id>/label/', order_shipping_label, name='vendor-order-label'),
+    path('vendor/orders/<int:order_id>/sync/', sync_order_carrier_status, name='vendor-order-sync'),
 
     # إعدادات متجر البائع الحالي
     path('vendor/shop/', VendorShopView.as_view(), name='vendor-shop'),
