@@ -102,9 +102,14 @@ export default function Navbar() {
               </div>
             </div>
           ) : (
-            <Link to="/login" className="flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-primary text-white rounded-full hover:bg-primary/90 shadow-sm transition">
-              <User size={16} /> دخول
-            </Link>
+            <>
+              <Link to="/login" className="hidden sm:flex items-center gap-2 px-4 py-2 text-sm font-semibold text-primary border border-primary/40 rounded-full hover:bg-primary/5 transition">
+                <User size={16} /> دخول
+              </Link>
+              <Link to="/register" className="flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-primary text-white rounded-full hover:bg-primary/90 shadow-sm transition">
+                <User size={16} /> حساب جديد
+              </Link>
+            </>
           )}
 
           {/* Mobile menu button */}
@@ -142,7 +147,11 @@ export default function Navbar() {
             </>
           )}
           {!isLoggedIn() && (
-            <Link to="/vendor/register" onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-gray-700 font-medium hover:text-primary rounded-lg">كن بائعاً</Link>
+            <>
+              <Link to="/login" onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-gray-700 font-medium hover:text-primary rounded-lg">دخول</Link>
+              <Link to="/register" onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-primary font-bold hover:bg-primary/5 rounded-lg">حساب جديد</Link>
+              <Link to="/vendor/register" onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-gray-700 font-medium hover:text-primary rounded-lg">كن بائعاً</Link>
+            </>
           )}
         </div>
       )}
