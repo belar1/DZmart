@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ShoppingCart, Search, Star, Store, SlidersHorizontal, X, ChevronDown } from 'lucide-react'
+import { ShoppingCart, Search, Star, Store, SlidersHorizontal, X, ChevronDown, Check } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
+import api from '../../lib/api'
 
 const ALL_PRODUCTS = [
   { id: 1, name: 'سماعة بلوتوث Pro Max', price: 4500, category: 'إلكترونيات', rating: 4.8, reviews: 128, vendor: 'متجر التقنية', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80', supplier_id: 1 },
@@ -18,11 +19,10 @@ const ALL_PRODUCTS = [
   { id: 12, name: 'لعبة تعليمية للأطفال', price: 1500, category: 'ألعاب', rating: 4.8, reviews: 203, vendor: 'عالم الطفولة', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80', supplier_id: 8 },
 ]
 
-const CATEGORIES = ['الكل', 'إلكترونيات', 'أزياء', 'منزل وديكور', 'صحة وجمال', 'رياضة', 'ألعاب', 'حقائب', 'إكسسوارات']
 const SORT_OPTIONS = [
   { value: 'newest', label: 'الأحدث' },
-  { value: 'price_asc', label: 'السعر: الأقل أولاً' },
-  { value: 'price_desc', label: 'السعر: الأعلى أولاً' },
+  { value: 'price_asc', label: 'الأرخص أولاً' },
+  { value: 'price_desc', label: 'الأغلى أولاً' },
   { value: 'rating', label: 'الأعلى تقييماً' },
 ]
 
@@ -33,11 +33,25 @@ export default function ProductsPage() {
   const [sortBy, setSortBy] = useState('newest')
   const [priceRange, setPriceRange] = useState([0, 100000])
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [sortOpen, setSortOpen] = useState(false)
+  // الأقسام من لوحة الإدارة — 'الكل' ثابتة في الأعلى
+  const [categories, setCategories] = useState<string[]>(['الكل'])
   const { addItem } = useCart()
 
   useEffect(() => {
     setSelectedCategory(searchParams.get('category') || 'الكل');
   }, [searchParams]);
+
+  useEffect(() => {
+    api.get('/categories/')
+      .then((res) => {
+        const list = Array.isArray(res.data) ? res.data : res.data?.results
+        if (Array.isArray(list)) {
+          setCategories(['الكل', ...list.map((c: { name: string }) => c.name)])
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   let filtered = ALL_PRODUCTS
     .filter(p => selectedCategory === 'الكل' || p.category === selectedCategory)
@@ -47,6 +61,34 @@ export default function ProductsPage() {
   if (sortBy === 'price_asc') filtered = [...filtered].sort((a, b) => a.price - b.price)
   if (sortBy === 'price_desc') filtered = [...filtered].sort((a, b) => b.price - a.price)
   if (sortBy === 'rating') filtered = [...filtered].sort((a, b) => b.rating - a.rating)
+
+  // عناصر التصفية المشتركة بين الشريط الجانبي (حاسوب) واللوحة السفلية (هاتف)
+  const filterControls = (
+    <>
+      <div className="mb-6">
+        <h4 className="text-sm font-semibold text-gray-700 mb-3">الأقسام</h4>
+        <div className="space-y-1">
+          {categories.map(cat => (
+            <button key={cat} onClick={() => setSelectedCategory(cat)}
+              className={`w-full text-right px-3 py-2 rounded-lg text-sm transition ${selectedCategory === cat ? 'bg-primary text-white font-semibold' : 'text-gray-600 hover:bg-gray-50'}`}>
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h4 className="text-sm font-semibold text-gray-700 mb-3">نطاق السعر</h4>
+        <div className="text-xs text-gray-500 mb-2 flex justify-between">
+          <span>{priceRange[0].toLocaleString()} دج</span>
+          <span>{priceRange[1].toLocaleString()} دج</span>
+        </div>
+        <input type="range" min={0} max={100000} step={500} value={priceRange[1]}
+          onChange={e => setPriceRange([priceRange[0], +e.target.value])}
+          className="w-full accent-primary" />
+      </div>
+    </>
+  )
 
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
@@ -74,47 +116,44 @@ export default function ProductsPage() {
         <aside className="hidden md:block w-64 shrink-0">
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sticky top-24">
             <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2"><SlidersHorizontal size={18} /> التصفية</h3>
-            
-            <div className="mb-6">
-              <h4 className="text-sm font-semibold text-gray-700 mb-3">الأقسام</h4>
-              <div className="space-y-1">
-                {CATEGORIES.map(cat => (
-                  <button key={cat} onClick={() => setSelectedCategory(cat)}
-                    className={`w-full text-right px-3 py-2 rounded-lg text-sm transition ${selectedCategory === cat ? 'bg-primary text-white font-semibold' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <h4 className="text-sm font-semibold text-gray-700 mb-3">نطاق السعر</h4>
-              <div className="text-xs text-gray-500 mb-2 flex justify-between">
-                <span>{priceRange[0].toLocaleString()} دج</span>
-                <span>{priceRange[1].toLocaleString()} دج</span>
-              </div>
-              <input type="range" min={0} max={100000} step={500} value={priceRange[1]}
-                onChange={e => setPriceRange([priceRange[0], +e.target.value])}
-                className="w-full accent-primary" />
-            </div>
+            {filterControls}
           </div>
         </aside>
 
         {/* Main */}
         <main className="flex-1">
           {/* Sort & Filter Bar */}
-          <div className="flex items-center justify-between mb-6 bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-            <span className="text-sm text-gray-500">{filtered.length} منتج</span>
-            <div className="flex items-center gap-3">
-              <button onClick={() => setFiltersOpen(!filtersOpen)} className="md:hidden flex items-center gap-1 text-sm font-medium text-gray-600 border border-gray-200 px-3 py-1.5 rounded-lg hover:border-primary hover:text-primary transition">
-                <SlidersHorizontal size={16} /> تصفية
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-6 bg-white p-3 md:p-4 rounded-xl border border-gray-100 shadow-sm">
+            <span className="text-sm text-gray-500 shrink-0">{filtered.length} منتج</span>
+            <div className="flex items-center gap-2">
+              <button onClick={() => setFiltersOpen(true)} className="md:hidden relative flex items-center gap-1.5 text-sm font-medium text-gray-700 bg-gray-100 active:bg-gray-200 px-4 py-2 rounded-full transition">
+                <SlidersHorizontal size={15} /> تصفية
+                {selectedCategory !== 'الكل' && <span className="absolute -top-1 -left-1 w-2.5 h-2.5 bg-primary rounded-full" title={selectedCategory} />}
               </button>
-              <div className="flex items-center gap-1 border border-gray-200 rounded-lg px-3 py-1.5">
-                <span className="text-sm text-gray-500">ترتيب:</span>
-                <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="text-sm font-medium text-gray-700 outline-none bg-transparent cursor-pointer">
-                  {SORT_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-                </select>
-                <ChevronDown size={14} className="text-gray-400" />
+              <div className="relative">
+                <button type="button" onClick={() => setSortOpen(!sortOpen)}
+                  className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-gray-700 transition ${sortOpen ? 'bg-gray-200' : 'bg-gray-100 hover:bg-gray-200'}`}>
+                  <span className="text-gray-500 hidden md:inline">ترتيب:</span>
+                  {SORT_OPTIONS.find(o => o.value === sortBy)?.label}
+                  <ChevronDown size={14} className={`text-gray-400 transition-transform ${sortOpen ? 'rotate-180' : ''}`} />
+                </button>
+                {sortOpen && (
+                  <>
+                    {/* طبقة شفافة تغلق القائمة عند النقر خارجها */}
+                    <div className="fixed inset-0 z-40" onClick={() => setSortOpen(false)} />
+                    <div className="absolute left-0 top-full mt-2 z-50 min-w-[170px] bg-white border border-gray-100 rounded-2xl shadow-xl overflow-hidden py-1">
+                      {SORT_OPTIONS.map(opt => (
+                        <button key={opt.value} onClick={() => { setSortBy(opt.value); setSortOpen(false) }}
+                          className={`w-full flex items-center justify-between px-4 py-2.5 text-sm text-right transition ${
+                            sortBy === opt.value ? 'bg-primary/5 text-primary font-bold' : 'text-gray-700 hover:bg-gray-50'
+                          }`}>
+                          {opt.label}
+                          {sortBy === opt.value && <Check size={15} className="text-primary" />}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -122,7 +161,7 @@ export default function ProductsPage() {
           {filtered.length === 0 ? (
             <div className="text-center py-24 text-gray-400">
               <Search size={48} className="mx-auto mb-4 opacity-30" />
-              <p className="text-xl font-medium">لا توجد منتجات تطابق بحثك</p>
+              <p className="text-xl font-medium">لا توجد منتجات تطابق بحثك أو القسم المحدد</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -161,6 +200,32 @@ export default function ProductsPage() {
           )}
         </main>
       </div>
+
+      {/* لوحة التصفية السفلية — للهاتف فقط */}
+      {filtersOpen && (
+        <div className="fixed inset-0 z-50 md:hidden" onClick={() => setFiltersOpen(false)}>
+          <div className="absolute inset-0 bg-black/50" />
+          <div className="absolute bottom-0 inset-x-0 bg-white rounded-t-3xl max-h-[80vh] overflow-y-auto shadow-2xl"
+            onClick={e => e.stopPropagation()}>
+            <div className="sticky top-0 bg-white px-5 pt-4 pb-3 border-b border-gray-100 flex items-center justify-between rounded-t-3xl">
+              <h3 className="font-bold text-gray-900 flex items-center gap-2">
+                <SlidersHorizontal size={18} /> التصفية
+              </h3>
+              <button onClick={() => setFiltersOpen(false)} aria-label="إغلاق"
+                className="p-2 hover:bg-gray-100 rounded-xl transition">
+                <X size={20} />
+              </button>
+            </div>
+            <div className="p-5">{filterControls}</div>
+            <div className="sticky bottom-0 bg-white p-4 border-t border-gray-100">
+              <button onClick={() => setFiltersOpen(false)}
+                className="w-full bg-primary text-white py-3 rounded-xl font-bold text-sm transition active:scale-[0.98]">
+                عرض النتائج ({filtered.length})
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

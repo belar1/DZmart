@@ -32,13 +32,23 @@ export default function VendorProductsPage() {
     name: '',
     sku: '',
     price: '',
-    stock: '10'
+    stock: '10',
+    category: ''
   })
+
+  const [categories, setCategories] = useState<{ id: number; name: string }[]>([])
 
   const [variations, setVariations] = useState<{name: string, sku: string, price: string, stock: string, color: string, size: string}[]>([])
 
   useEffect(() => {
     fetchProducts()
+    // التصنيفات من لوحة الإدارة
+    api.get('/categories/')
+      .then((res) => {
+        const list = Array.isArray(res.data) ? res.data : res.data?.results
+        if (Array.isArray(list)) setCategories(list)
+      })
+      .catch(() => {})
   }, [])
 
   const fetchProducts = async () => {
@@ -54,7 +64,7 @@ export default function VendorProductsPage() {
   }
 
   const handleOpenModal = () => {
-    setForm({ name: '', sku: '', price: '', stock: '10' })
+    setForm({ name: '', sku: '', price: '', stock: '10', category: '' })
     setIsVariable(false)
     setVariations([])
     setImagePreview(null)
@@ -93,6 +103,7 @@ export default function VendorProductsPage() {
           name: form.name,
           sku: form.sku,
           slug: form.sku.toLowerCase() + '-' + Date.now(),
+          category: form.category ? Number(form.category) : null,
           mode: 1 // NORMAL
         })
         
@@ -114,6 +125,7 @@ export default function VendorProductsPage() {
           name: form.name,
           sku: form.sku,
           slug: form.sku.toLowerCase() + '-' + Date.now(),
+          category: form.category ? Number(form.category) : null,
           mode: 2 // VARIATION_PARENT
         })
 
@@ -310,6 +322,16 @@ export default function VendorProductsPage() {
                   <label className="text-sm font-medium text-gray-700 mb-1 block">رمز SKU العام *</label>
                   <input required value={form.sku} onChange={e => setForm({...form, sku: e.target.value})}
                     className="w-full border border-gray-200 rounded-xl px-4 py-2.5 outline-none focus:border-primary text-sm font-mono bg-gray-50 focus:bg-white transition" placeholder="NIKE-001" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1 block">التصنيف *</label>
+                  <select required value={form.category} onChange={e => setForm({...form, category: e.target.value})}
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 outline-none focus:border-primary text-sm bg-gray-50 focus:bg-white transition">
+                    <option value="" disabled>اختر التصنيف</option>
+                    {categories.map(c => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 

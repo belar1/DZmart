@@ -12,9 +12,16 @@ export default function CheckoutPage() {
     first_name: '', last_name: '', phone: '', email: '',
     address: '', wilaya: '', city: '', notes: '', delivery_type: 'home'
   })
+  const [phoneError, setPhoneError] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    // صيغة شركات التوصيل (Ecotrack / Procolis): 10 أرقام محلية تبدأ بـ 05/06/07 — بدون +213
+    if (!/^0[5-7]\d{8}$/.test(form.phone)) {
+      setPhoneError('رقم غير صحيح — أدخل 10 أرقام تبدأ بـ 05 أو 06 أو 07')
+      return
+    }
+    setPhoneError('')
     setLoading(true)
     await new Promise(r => setTimeout(r, 1500))
     setLoading(false)
@@ -93,8 +100,15 @@ export default function CheckoutPage() {
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-700 mb-1 block">رقم الهاتف</label>
-                    <input required type="tel" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})}
-                      className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm" placeholder="05XXXXXXXX" />
+                    <input required type="tel" inputMode="numeric" value={form.phone}
+                      onChange={e => setForm({...form, phone: e.target.value.replace(/\D/g, '').slice(0, 10)})}
+                      className={`w-full border rounded-xl px-4 py-3 outline-none focus:ring-2 transition text-sm ${phoneError ? 'border-red-400 focus:border-red-500 focus:ring-red-100' : 'border-gray-200 focus:border-primary focus:ring-primary/20'}`}
+                      placeholder="0662123456" />
+                    {phoneError ? (
+                      <p className="text-xs text-red-600 mt-1">{phoneError}</p>
+                    ) : (
+                      <p className="text-xs text-gray-400 mt-1">10 أرقام تبدأ بـ 0 — بدون +213 (شركات التوصيل تقبل الأرقام فقط)</p>
+                    )}
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-700 mb-1 block">البريد الإلكتروني (اختياري)</label>

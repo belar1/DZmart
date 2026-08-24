@@ -2,6 +2,8 @@
 """
 API views لنظام شركات التوصيل
 """
+import re
+
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
@@ -11,6 +13,22 @@ from django.shortcuts import get_object_or_404
 
 from ebaz_app.models import DeliveryProvider, VendorDeliverySetting, Supplier
 from ebaz_app.delivery import get_all_providers, instantiate_provider
+
+
+def _normalize_dz_phone(raw) -> str:
+    """
+    توحيد رقم الهاتف الجزائري إلى الصيغة المطلوبة لدى شركات التوصيل
+    (Ecotrack / Procolis): أرقام فقط، 10 خانات تبدأ بـ 0 — بدون +213.
+    أمثلة: +213662123456 أو 00213662123456 أو 662123456 → 0662123456
+    """
+    digits = re.sub(r'\D', '', str(raw or ''))
+    if digits.startswith('00213'):
+        digits = digits[5:]
+    elif digits.startswith('213'):
+        digits = digits[3:]
+    if len(digits) == 9:
+        digits = '0' + digits
+    return digits
 
 
 def _logo_urls_from_registry():
@@ -285,7 +303,7 @@ def ship_vendor_order(request, order_id):
     result = provider_obj.create_shipment({
         'external_id': order.pk,
         'client_name': str(order.customer),
-        'phone': order.shipping_phone,
+        'phone': _normalize_dz_phone(order.shipping_phone),
         'address': order.shipping_address,
         'commune': order.shipping_city,
         'wilaya_id': wilaya_code,
