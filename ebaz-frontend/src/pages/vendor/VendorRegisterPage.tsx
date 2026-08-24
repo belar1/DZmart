@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, Navigate } from 'react-router-dom'
 import { Store, User, Lock, Eye, EyeOff, Mail, AlertCircle, CheckCircle, Globe } from 'lucide-react'
 import { useAuth } from '../../store/authStore'
 import api from '../../lib/api'
@@ -14,6 +14,9 @@ function slugify(text: string) {
 }
 
 export default function VendorRegisterPage() {
+  const { isLoggedIn } = useAuth()
+  if (isLoggedIn()) return <Navigate to="/vendor/dashboard" replace />
+
   const [form, setForm] = useState({
     username: '',
     email: '',

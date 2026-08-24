@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, Navigate } from 'react-router-dom'
 import { Store, User, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react'
 import { useAuth } from '../../store/authStore'
 import api from '../../lib/api'
@@ -9,8 +9,11 @@ export default function VendorLoginPage() {
   const [showPass, setShowPass] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const { login } = useAuth()
+  const { login, isLoggedIn } = useAuth()
   const navigate = useNavigate()
+
+  // المسجل دخوله لا يرى نموذج الدخول — يُحوَّل للوحة مباشرة
+  if (isLoggedIn()) return <Navigate to="/vendor/dashboard" replace />
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -45,8 +48,8 @@ export default function VendorLoginPage() {
         </div>
 
         <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
-          <h1 className="text-2xl font-extrabold text-gray-900 mb-2">تسجيل دخول البائع</h1>
-          <p className="text-gray-400 text-sm mb-8">ادخل بيانات حسابك للوصول إلى لوحة التحكم</p>
+          <h1 className="text-2xl font-extrabold text-gray-900 mb-2">تسجيل الدخول إلى لوحة التحكم</h1>
+          <p className="text-gray-400 text-sm mb-8">للبائعين وإدارة المنصة</p>
 
           {error && (
             <div className="flex items-center gap-2 bg-red-50 text-red-600 border border-red-100 px-4 py-3 rounded-xl mb-5 text-sm">

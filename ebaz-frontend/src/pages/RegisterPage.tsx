@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, Navigate } from 'react-router-dom'
 import { Store, User, Lock, Eye, EyeOff, Mail, AlertCircle, CheckCircle } from 'lucide-react'
 import { useAuth } from '../store/authStore'
 import api from '../lib/api'
 
 // Customer registration page component
 export default function RegisterPage() {
+  const { isLoggedIn } = useAuth()
+  if (isLoggedIn()) return <Navigate to="/" replace />
+
   const [form, setForm] = useState({
     username: '',
     email: '',
