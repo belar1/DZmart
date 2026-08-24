@@ -166,11 +166,7 @@ export default function Navbar() {
             </>
           )}
           {!isLoggedIn() && (
-            <>
-              <Link to="/login" onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-gray-700 font-medium hover:text-primary rounded-lg">دخول</Link>
-              <Link to="/register" onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-primary font-bold hover:bg-primary/5 rounded-lg">حساب جديد</Link>
-              <Link to="/vendor/register" onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-gray-700 font-medium hover:text-primary rounded-lg">كن بائعاً</Link>
-            </>
+            <Link to="/vendor/register" onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-gray-700 font-medium hover:text-primary rounded-lg">كن بائعاً</Link>
           )}
         </div>
       )}
