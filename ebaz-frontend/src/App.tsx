@@ -4,13 +4,27 @@ import { useEffect } from 'react'
 // Scroll to top component that resets scroll position on route changes
 function ScrollToTop() {
   const { pathname, search } = useLocation()
-  
+
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname, search])
-  
+
   return null
 }
+
+// إرسال مشاهدة صفحة إلى Google Analytics عند كل تغيير مسار
+function PageViewTracker() {
+  const { pathname, search } = useLocation()
+
+  useEffect(() => {
+    trackPageView(pathname + search)
+  }, [pathname, search])
+
+  return null
+}
+
+initAnalytics()
+
 import StoreLayout from './components/layouts/StoreLayout'
 import HomePage from './pages/store/HomePage'
 import ProductsPage from './pages/store/ProductsPage'
@@ -32,6 +46,7 @@ import VendorDeliveryPage from './pages/vendor/VendorDeliveryPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import { useAuth } from './store/authStore'
+import { initAnalytics, trackPageView } from './lib/analytics'
 
 function ProtectedVendorRoute({ children }: { children: React.ReactNode }) {
   const { isLoggedIn, isVendor, isAdmin } = useAuth()
@@ -44,6 +59,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <PageViewTracker />
       <Routes>
         {/* Store Routes */}
         <Route element={<StoreLayout />}>
