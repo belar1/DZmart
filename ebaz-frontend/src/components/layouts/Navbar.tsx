@@ -6,6 +6,7 @@ import { useAuth } from '../../store/authStore'
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const { count } = useCart()
   const { user, logout, isLoggedIn } = useAuth()
@@ -103,13 +104,31 @@ export default function Navbar() {
             </div>
           ) : (
             <>
-              <Link to="/login" className="hidden sm:flex items-center gap-2 px-4 py-2 text-sm font-semibold text-primary border border-primary/40 rounded-full hover:bg-primary/5 transition">
-                <User size={16} /> دخول
+              <Link to="/login" className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 text-[13px] font-semibold text-primary border border-primary/40 rounded-full hover:bg-primary/5 transition">
+                <User size={15} /> دخول
               </Link>
-              <Link to="/register" className="flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-primary text-white rounded-full hover:bg-primary/90 shadow-sm transition">
-                <User size={16} /> حساب جديد
+              <Link to="/register" className="flex items-center gap-2 px-3.5 py-1.5 text-[13px] font-semibold bg-primary text-white rounded-full hover:bg-primary/90 shadow-sm transition">
+                <User size={15} /> حساب جديد
               </Link>
             </>
+          )}
+
+          {/* هاتف: أيقونة المستخدم تسدل الدخول والتسجيل */}
+          {!isLoggedIn() && (
+            <div className="relative sm:hidden">
+              <button onClick={() => setUserMenuOpen(!userMenuOpen)} className="p-2 text-gray-600 hover:text-primary transition">
+                <User size={20} />
+              </button>
+              {userMenuOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
+                  <div className="absolute left-0 top-full mt-2 z-50 w-36 bg-white rounded-xl shadow-xl border border-gray-100 py-1">
+                    <Link to="/login" onClick={() => setUserMenuOpen(false)} className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition">تسجيل الدخول</Link>
+                    <Link to="/register" onClick={() => setUserMenuOpen(false)} className="block px-4 py-2.5 text-sm text-primary font-bold hover:bg-primary/5 transition">حساب جديد</Link>
+                  </div>
+                </>
+              )}
+            </div>
           )}
 
           {/* Mobile menu button */}
