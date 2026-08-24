@@ -104,10 +104,10 @@ export default function Navbar() {
             </div>
           ) : (
             <>
-              <Link to="/login" className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 text-[13px] font-semibold text-primary border border-primary/40 rounded-full hover:bg-primary/5 transition">
+              <Link to="/login" className="hidden md:flex items-center gap-2 px-3.5 py-1.5 text-[13px] font-semibold text-primary border border-primary/40 rounded-full hover:bg-primary/5 transition">
                 <User size={15} /> دخول
               </Link>
-              <Link to="/register" className="flex items-center gap-2 px-3.5 py-1.5 text-[13px] font-semibold bg-primary text-white rounded-full hover:bg-primary/90 shadow-sm transition">
+              <Link to="/register" className="hidden md:flex items-center gap-2 px-3.5 py-1.5 text-[13px] font-semibold bg-primary text-white rounded-full hover:bg-primary/90 shadow-sm transition">
                 <User size={15} /> حساب جديد
               </Link>
             </>
@@ -115,7 +115,7 @@ export default function Navbar() {
 
           {/* هاتف: أيقونة المستخدم تسدل الدخول والتسجيل */}
           {!isLoggedIn() && (
-            <div className="relative sm:hidden">
+            <div className="relative md:hidden">
               <button onClick={() => setUserMenuOpen(!userMenuOpen)} className="p-2 text-gray-600 hover:text-primary transition">
                 <User size={20} />
               </button>
