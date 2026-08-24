@@ -748,3 +748,36 @@ class Advertisement(models.Model):
             models.Q(end_date__isnull=True) | models.Q(end_date__gte=now),
             is_active=True,
         )
+
+# ==================== المراسلات (الإدارة ↔ البائعون) ====================
+
+class Message(models.Model):
+    """رسالة بين الإدارة والبائع — كل رسالة لها مرسل ومستلم محدد،
+    والإرسال الجماعي ينشئ نسخة لكل بائع كي يكون تتبع القراءة فردياً"""
+    sender = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='sent_messages',
+        verbose_name=_('المرسل')
+    )
+    recipient = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='received_messages',
+        verbose_name=_('المستلم')
+    )
+    body = models.TextField(verbose_name=_('نص الرسالة'))
+    read_at = models.DateTimeField(
+        null=True, blank=True, verbose_name=_('وقت القراءة')
+    )
+    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإرسال'))
+
+    class Meta:
+        verbose_name = _('رسالة')
+        verbose_name_plural = _('الرسائل')
+        ordering = ['created_on']
+
+    def __str__(self):
+        return f'{self.sender.username} → {self.recipient.username}: {self.body[:30]}'
+
+    def mark_read(self):
+        if self.read_at is None:
+            from django.utils import timezone
+            self.read_at = timezone.now()
+            self.save(update_fields=['read_at'])

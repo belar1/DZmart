@@ -35,6 +35,12 @@ from ebaz_app.api.delivery_views import (
     sync_order_carrier_status,
     sync_all_orders_carrier_statuses,
 )
+from ebaz_app.api.message_views import (
+    message_thread,
+    conversations_list,
+    unread_count,
+    send_message,
+)
 
 # إنشاء الموجه (Router)
 router = DefaultRouter()
@@ -68,6 +74,12 @@ urlpatterns = [
     path('vendor/orders/<int:order_id>/ship/', ship_vendor_order, name='vendor-order-ship'),
     path('vendor/orders/<int:order_id>/label/', order_shipping_label, name='vendor-order-label'),
     path('vendor/orders/<int:order_id>/sync/', sync_order_carrier_status, name='vendor-order-sync'),
+
+    # المراسلة بين الإدارة والبائعين
+    path('messages/thread/', message_thread, name='message-thread'),
+    path('messages/conversations/', conversations_list, name='message-conversations'),
+    path('messages/unread-count/', unread_count, name='message-unread-count'),
+    path('messages/', send_message, name='message-send'),
 
     # إعدادات متجر البائع الحالي
     path('vendor/shop/', VendorShopView.as_view(), name='vendor-shop'),

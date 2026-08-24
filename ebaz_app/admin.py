@@ -14,7 +14,7 @@ from .models import (
     Supplier, SupplierShop, Shop, ShopStaff, Product, ProductType,
     SuppliedProduct, ShopProduct, ProductCategory,
     DeliveryProvider, VendorDeliverySetting, OrderShipment,
-    Advertisement,
+    Advertisement, Message,
 )
 
 
@@ -400,3 +400,20 @@ class AdvertisementAdmin(ModelAdmin):
             'classes': ('collapse',)
         }),
     )
+
+@admin.register(Message)
+class MessageAdmin(ModelAdmin):
+    """الرسائل — الإدارة ترى كل المراسلات وتستطيع مراسلة بائع من هنا"""
+    list_display = ('sender', 'recipient', 'body_preview', 'is_read_display', 'created_on')
+    list_filter = ('read_at', 'created_on')
+    search_fields = ('body', 'sender__username', 'recipient__username')
+    ordering = ('-created_on',)
+    readonly_fields = ('created_on',)
+
+    @admin.display(description=_('نص الرسالة'))
+    def body_preview(self, obj):
+        return obj.body[:60]
+
+    @admin.display(description=_('الحالة'), boolean=True)
+    def is_read_display(self, obj):
+        return obj.read_at is not None

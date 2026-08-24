@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Store, LayoutDashboard, Package, BarChart3, ShoppingBag, LogOut, Menu, X, Truck, ChevronRight } from 'lucide-react'
+import { Store, LayoutDashboard, Package, BarChart3, ShoppingBag, LogOut, Menu, X, Truck, ChevronRight, MessageSquare } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useAuth } from '../../store/authStore'
 import api from '../../lib/api'
@@ -9,12 +9,14 @@ const NAV_ITEMS = [
   { label: 'منتجاتي', path: '/vendor/products', icon: Package },
   { label: 'المخزون', path: '/vendor/inventory', icon: BarChart3 },
   { label: 'الطلبات', path: '/vendor/orders', icon: ShoppingBag },
+  { label: 'الرسائل', path: '/vendor/messages', icon: MessageSquare },
   { label: 'شركات التوصيل', path: '/vendor/delivery', icon: Truck },
   { label: 'الإعدادات', path: '/vendor/settings', icon: Store },
 ]
 
 export default function VendorLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [unread, setUnread] = useState(0)
   const { user, logout, setUser } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
@@ -26,6 +28,19 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     api.get('/auth/me/').then(res => setUser(res.data)).catch(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // شارة الرسائل غير المقروءة — تحديث دوري خفيف
+  useEffect(() => {
+    if (!user) return
+    let stop = false
+    const load = () => api.get('/messages/unread-count/')
+      .then(res => { if (!stop) setUnread(res.data.unread || 0) })
+      .catch(() => {})
+    load()
+    const timer = setInterval(load, 30000)
+    return () => { stop = true; clearInterval(timer) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.username])
 
   const handleLogout = () => { logout(); navigate('/') }
 
@@ -62,10 +77,15 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
         {/* Nav */}
         <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
           {NAV_ITEMS.map(({ label, path, icon: Icon }) => (
-            <Link key={path} to={path} onClick={() => setSidebarOpen(false)}
+            <Link key={path} to={path} onClick={() => { setSidebarOpen(false); if (path === '/vendor/messages') setUnread(0) }}
               className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all ${location.pathname === path ? 'bg-primary text-white shadow-md' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}>
               <Icon size={18} />
               {label}
+              {path === '/vendor/messages' && unread > 0 && (
+                <span className="mr-auto bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+                  {unread}
+                </span>
+              )}
             </Link>
           ))}
         </nav>
