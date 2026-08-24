@@ -25,6 +25,23 @@ class BaseEcotrackProvider(BaseDeliveryProvider):
         }
 
     def get_shipping_cost(self, wilaya_id: int, delivery_type: str) -> float | None:
+        """
+        تعريفة التوصيل من حساب البائع لدى Ecotrack.
+        التوثيق: GET /api/v1/get/fees — لكل ولاية tarif (منزلي) وtarif_stopdesk (مكتب).
+        «0» تعني أن الخدمة غير مقدمة في تلك الولاية → نرجع None.
+        """
+        base_url = self._get_base_url()
+        if not base_url:
+            return None
+        try:
+            resp = requests.get(f"{base_url}/api/v1/get/fees", headers=self._headers(), timeout=10)
+            data = resp.json()
+            for row in data.get("livraison") or []:
+                if str(row.get("wilaya_id")) == str(wilaya_id):
+                    val = row.get("tarif_stopdesk" if delivery_type == "desk" else "tarif")
+                    return float(val) if val not in (None, "", "0") else None
+        except Exception:
+            return None
         return None
 
     def create_shipment(self, order_data: dict) -> dict:

@@ -200,6 +200,9 @@ def get_shipping_cost(request):
     Params: wilaya_id, delivery_type (home|desk), supplier_id
     """
     wilaya_id = request.query_params.get('wilaya_id')
+    # يقبل أيضاً اسم الولاية كما تختاره الواجهة ويحوّله لكود رقمي
+    if not wilaya_id and request.query_params.get('wilaya'):
+        wilaya_id = _wilaya_code_from_name(request.query_params.get('wilaya'))
     delivery_type = request.query_params.get('delivery_type', 'home')
     supplier_id = request.query_params.get('supplier_id')
 

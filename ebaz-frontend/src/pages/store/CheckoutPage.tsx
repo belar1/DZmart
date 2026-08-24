@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle, MapPin, Phone, User, FileText, ShoppingBag, ChevronRight, Truck } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
@@ -14,6 +14,35 @@ export default function CheckoutPage() {
     address: '', wilaya: '', city: '', notes: '', delivery_type: 'home'
   })
   const [phoneError, setPhoneError] = useState('')
+  // سعر التوصيل الحقيقي من شركة البائع — null يعني لم تُحدد الولاية بعد
+  const [deliveryFee, setDeliveryFee] = useState<number | null>(null)
+  const [quoting, setQuoting] = useState(false)
+
+  const supplierIds = [...new Set(items.map(i => i.supplier_id))]
+
+  // جلب تعريفة التوصيل عند تغيّر الولاية أو نوع التوصيل
+  useEffect(() => {
+    if (!form.wilaya || supplierIds.length === 0) {
+      setDeliveryFee(null)
+      return
+    }
+    let cancelled = false
+    setQuoting(true)
+    Promise.all(supplierIds.map(sid =>
+      api.get('/delivery/shipping-cost/', { params: { wilaya: form.wilaya, delivery_type: form.delivery_type, supplier_id: sid } })
+        .then(res => {
+          const offers = Array.isArray(res.data) ? res.data : []
+          const priced = offers.find((o: { cost?: number | null }) => o.cost !== null && o.cost !== undefined && Number(o.cost) > 0)
+          return priced ? Number(priced.cost) : 0
+        })
+        .catch(() => 0)
+    )).then(list => {
+      if (cancelled) return
+      setDeliveryFee(list.reduce((a: number, b: number) => a + b, 0))
+      setQuoting(false)
+    })
+    return () => { cancelled = true }
+  }, [form.wilaya, form.delivery_type, items])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -31,6 +60,7 @@ export default function CheckoutPage() {
         shipping_city: form.city,
         shipping_wilaya: form.wilaya,
         shipping_phone: form.phone,
+        delivery_type: form.delivery_type,
         customer_notes: form.notes,
         lines: items.map(i => ({
           product_id: i.id,
@@ -212,12 +242,26 @@ export default function CheckoutPage() {
                 </div>
                 <div className="border-t border-gray-100 pt-4 mb-6">
                   <div className="flex justify-between items-center mb-2 text-sm">
-                    <span className="text-gray-500">التوصيل</span>
-                    <span className="text-green-600 font-semibold">مجاني</span>
+                    <span className="text-gray-500">المنتجات</span>
+                    <span className="text-gray-800 font-semibold">{total().toLocaleString('ar-DZ')} دج</span>
+                  </div>
+                  <div className="flex justify-between items-center mb-2 text-sm">
+                    <span className="text-gray-500">التوصيل ({form.delivery_type === 'desk' ? 'إلى المكتب' : 'للمنزل'})</span>
+                    {quoting ? (
+                      <span className="text-gray-400">جارٍ الحساب…</span>
+                    ) : deliveryFee === null ? (
+                      <span className="text-gray-400">اختر الولاية</span>
+                    ) : deliveryFee > 0 ? (
+                      <span className="font-semibold text-gray-800">{deliveryFee.toLocaleString('ar-DZ')} دج</span>
+                    ) : (
+                      <span className="text-green-600 font-semibold">مجاني</span>
+                    )}
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="font-bold text-gray-900">الإجمالي</span>
-                    <span className="font-extrabold text-2xl text-primary">{total().toLocaleString('ar-DZ')} دج</span>
+                    <span className="font-extrabold text-2xl text-primary">
+                      {(total() + (deliveryFee ?? 0)).toLocaleString('ar-DZ')} دج
+                    </span>
                   </div>
                 </div>
 

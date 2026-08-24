@@ -48,7 +48,7 @@ class SupplierViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         if self.action in ['list', 'retrieve']:
             return [AllowAny()]
-        if self.action in ['my_products', 'my_orders', 'adjust_stock']:
+        if self.action in ['my_products', 'my_orders', 'my_stats', 'adjust_stock']:
             return [IsAuthenticated()]
         return [IsAdminUser()]
 
@@ -76,6 +76,57 @@ class SupplierViewSet(viewsets.ModelViewSet):
         qs = supplier.supplied_products.select_related('product').all()
         serializer = SuppliedProductSerializer(qs, many=True, context={'request': request})
         return Response(serializer.data)
+
+    @action(detail=False, methods=['get'], url_path='me/stats')
+    def my_stats(self, request):
+        """أرقام حقيقية للوحة تحكم البائع: منتجاته وطلباته ومخزونه المنخفض"""
+        from django.utils import timezone
+
+        try:
+            supplier = request.user.supplier
+            if not supplier.is_approved or not supplier.enabled:
+                return Response({'error': 'الحساب غير مفعل'}, status=status.HTTP_403_FORBIDDEN)
+        except Supplier.DoesNotExist:
+            return Response({'error': 'لستَ بائعاً'}, status=status.HTTP_403_FORBIDDEN)
+
+        now = timezone.now()
+        today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+        sp_qs = supplier.supplied_products.select_related('product')
+        order_ids = OrderLine.objects.filter(supplier=supplier).values_list('order_id', flat=True)
+        orders = Order.objects.filter(id__in=order_ids)
+
+        # منتجات المخزون المنخفض (المتاح <= حد التنبيه) — الأسوأ أولاً
+        low_stock = sorted(
+            (sp for sp in sp_qs if sp.logical_count <= sp.alert_limit),
+            key=lambda s: s.logical_count,
+        )[:5]
+
+        recent = []
+        for o in orders.order_by('-created_on').select_related('customer')[:5]:
+            line = o.lines.filter(supplier=supplier).first()
+            recent.append({
+                'id': o.id,
+                'customer': str(o.customer),
+                'wilaya': o.shipping_wilaya,
+                'product': line.product.name if line else '',
+                'price': float(line.line_total) if line else 0,
+                'status': o.status,
+                'date': o.created_on.date().isoformat(),
+            })
+
+        return Response({
+            'total_products': sp_qs.count(),
+            'today_orders': orders.filter(created_on__gte=today_start).count(),
+            'month_orders': orders.filter(created_on__gte=month_start).count(),
+            'low_stock_count': sum(1 for sp in sp_qs if sp.logical_count <= sp.alert_limit),
+            'low_stock': [
+                {'id': sp.id, 'name': sp.product.name, 'stock': sp.logical_count, 'alert': sp.alert_limit}
+                for sp in low_stock
+            ],
+            'recent_orders': recent,
+        })
 
     @action(detail=False, methods=['get'], url_path='me/orders')
     def my_orders(self, request):
@@ -307,6 +358,35 @@ class SuppliedProductViewSet(viewsets.ModelViewSet):
 
 # ==================== Order ====================
 
+def _quote_delivery_fee(supplier_ids, wilaya_code, delivery_type):
+    """
+    تعريفة التوصيل الحقيقية من الشركات المفعّلة لكل بائع مشارك في السلة.
+    تُجرّب شركات البائع بالترتيب حتى يرد سعر — و0 إن لم تتوفر تعريفة.
+    """
+    if not wilaya_code or not supplier_ids:
+        return 0
+    from ebaz_app.delivery import instantiate_provider
+    from ebaz_app.models import VendorDeliverySetting
+
+    total = 0.0
+    for sid in set(supplier_ids):
+        qs = VendorDeliverySetting.objects.filter(is_enabled=True, provider__is_active=True)
+        settings_list = list(qs.filter(supplier_id=sid)) or list(qs.filter(supplier__isnull=True))
+        for setting in settings_list:
+            obj = instantiate_provider(setting.provider.provider_id, setting.credentials)
+            if not obj:
+                continue
+            try:
+                fee = obj.get_shipping_cost(int(wilaya_code), delivery_type)
+            except Exception:
+                fee = None
+            if fee:
+                total += float(fee)
+                break
+    from decimal import Decimal
+    return Decimal(str(round(total, 2)))
+
+
 class OrderViewSet(viewsets.ModelViewSet):
     """الطلبات"""
     serializer_class = OrderSerializer
@@ -366,6 +446,13 @@ class OrderViewSet(viewsets.ModelViewSet):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         data = serializer.validated_data
+        # سعر التوصيل يحسبه الخادم من شركة البائع المفعّلة — لا يُقبل سعر من المتصفح
+        delivery_type = data.get('delivery_type', 'home')
+        supplier_ids = {ld['supplier_id'] for ld in data['lines']}
+        from ebaz_app.api.delivery_views import _wilaya_code_from_name
+        wilaya_code = _wilaya_code_from_name(data['shipping_wilaya'])
+        delivery_price = _quote_delivery_fee(supplier_ids, wilaya_code, delivery_type)
+
         order = Order.objects.create(
             shop=shop,
             customer=customer,
@@ -373,6 +460,8 @@ class OrderViewSet(viewsets.ModelViewSet):
             shipping_city=data['shipping_city'],
             shipping_wilaya=data['shipping_wilaya'],
             shipping_phone=data['shipping_phone'],
+            delivery_type=delivery_type,
+            delivery_price=delivery_price,
             customer_notes=data.get('customer_notes', ''),
         )
 
@@ -395,7 +484,8 @@ class OrderViewSet(viewsets.ModelViewSet):
             # خصم من المخزون
             sp.adjust_stock(-qty)
 
-        order.total_price = total
+        # الإجمالي = المنتجات + التوصيل (وهو المبلغ الذي تحصّله الشركة عند الاستلام)
+        order.total_price = total + order.delivery_price
         order.save(update_fields=['total_price'])
 
         out_serializer = OrderSerializer(order, context={'request': request})

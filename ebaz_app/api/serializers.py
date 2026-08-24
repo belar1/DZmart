@@ -308,6 +308,7 @@ class OrderCreateSerializer(serializers.Serializer):
     shipping_city = serializers.CharField(max_length=64)
     shipping_wilaya = serializers.CharField(max_length=64)
     shipping_phone = serializers.CharField(max_length=20)
+    delivery_type = serializers.ChoiceField(choices=['home', 'desk'], required=False, default='home')
     customer_notes = serializers.CharField(required=False, allow_blank=True)
     lines = OrderLineWriteSerializer(many=True, min_length=1)
 
@@ -356,7 +357,7 @@ class OrderSerializer(serializers.ModelSerializer):
             'id', 'status', 'customer_name',
             'shipping_address', 'shipping_city',
             'shipping_wilaya', 'shipping_phone',
-            'total_price', 'customer_notes',
+            'delivery_type', 'delivery_price', 'total_price', 'customer_notes',
             'lines', 'shipment', 'created_on', 'modified_on',
         ]
         read_only_fields = ['id', 'total_price', 'created_on', 'modified_on']

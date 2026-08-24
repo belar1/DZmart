@@ -446,6 +446,16 @@ class Order(models.Model):
     shipping_phone = models.CharField(max_length=20, verbose_name=_('هاتف التوصيل'))
 
     # الأسعار
+    delivery_type = models.CharField(
+        max_length=10,
+        choices=[('home', _('منزلي')), ('desk', _('مكتب'))],
+        default='home',
+        verbose_name=_('نوع التوصيل')
+    )
+    delivery_price = models.DecimalField(
+        max_digits=10, decimal_places=2, default=0,
+        verbose_name=_('سعر التوصيل')
+    )
     total_price = models.DecimalField(
         max_digits=12, decimal_places=2, default=0,
         verbose_name=_('إجمالي السعر')
