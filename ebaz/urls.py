@@ -7,16 +7,19 @@ from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic import TemplateView
+from django.views.static import serve as media_serve
 
 urlpatterns = [
     # المسارات الخاصة بالخلفية أولاً
     path('admin/', admin.site.urls),
     path('api/', include('ebaz_app.api.urls')),
+    # صور المستخدمين المرفوعة (إعلانات، منتجات...) — تُخدم دائماً
+    # لأن WhiteNoise يخدم الملفات الثابتة فقط ولا يخدم media في الإنتاج
+    re_path(r'^media/(?P<path>.*)$', media_serve, {'document_root': settings.MEDIA_ROOT}),
 ]
 
-# إضافة مسارات الـ media والـ static *قبل* مسار الواجهة الأمامية لتجنب الالتفاف عليها
+# مسارات التطوير فقط — يضيفها دجانغو تلقائياً عندما يكون DEBUG مفعلاً
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
 
 # مسار الواجهة الأمامية يلتقط كل الطلبات المتبقية فقط
