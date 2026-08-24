@@ -1,29 +1,33 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ShoppingCart, Search, Star, Store, SlidersHorizontal, X, ChevronDown, Check } from 'lucide-react'
+import { ShoppingCart, Search, Store, SlidersHorizontal, X, ChevronDown, Check, Package } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
 import api from '../../lib/api'
 
-const ALL_PRODUCTS = [
-  { id: 1, name: 'سماعة بلوتوث Pro Max', price: 4500, category: 'إلكترونيات', rating: 4.8, reviews: 128, vendor: 'متجر التقنية', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80', supplier_id: 1 },
-  { id: 2, name: 'حذاء رياضي النخبة', price: 3200, category: 'أزياء', rating: 4.5, reviews: 95, vendor: 'عالم الرياضة', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80', supplier_id: 2 },
-  { id: 3, name: 'نظارات شمسية فاخرة', price: 1800, category: 'إكسسوارات', rating: 4.6, reviews: 62, vendor: 'الجمال العصري', stock: 'low', image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=400&q=80', supplier_id: 3 },
-  { id: 4, name: 'ساعة ذكية Pro', price: 6800, category: 'إلكترونيات', rating: 4.9, reviews: 210, vendor: 'متجر التقنية', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80', supplier_id: 1 },
-  { id: 5, name: 'حقيبة جلد أصلي', price: 5500, category: 'حقائب', rating: 4.7, reviews: 77, vendor: 'الجمال العصري', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400&q=80', supplier_id: 3 },
-  { id: 6, name: 'عطر فرنسي فاخر', price: 3900, category: 'صحة وجمال', rating: 4.4, reviews: 156, vendor: 'عطور الجزائر', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1541643600914-78b084683702?w=400&q=80', supplier_id: 4 },
-  { id: 7, name: 'كاميرا ديجيتال 4K', price: 18000, category: 'إلكترونيات', rating: 4.7, reviews: 43, vendor: 'متجر التقنية', stock: 'low', image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&q=80', supplier_id: 1 },
-  { id: 8, name: 'قميص رجالي كلاسيك', price: 1200, category: 'أزياء', rating: 4.3, reviews: 88, vendor: 'مدا الجزائر', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400&q=80', supplier_id: 5 },
-  { id: 9, name: 'مكيف هواء 1.5 طن', price: 65000, category: 'منزل وديكور', rating: 4.2, reviews: 34, vendor: 'إلكترو الجزائر', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=400&q=80', supplier_id: 6 },
-  { id: 10, name: 'دراجة هوائية رياضية', price: 12000, category: 'رياضة', rating: 4.6, reviews: 52, vendor: 'عالم الرياضة', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?w=400&q=80', supplier_id: 2 },
-  { id: 11, name: 'طقم أدوات مطبخ', price: 2800, category: 'منزل وديكور', rating: 4.5, reviews: 119, vendor: 'بيت الجزائر', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&q=80', supplier_id: 7 },
-  { id: 12, name: 'لعبة تعليمية للأطفال', price: 1500, category: 'ألعاب', rating: 4.8, reviews: 203, vendor: 'عالم الطفولة', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80', supplier_id: 8 },
-]
+// عرض بائع متاح كما يرجعه ProductListSerializer
+interface SupplierOffer {
+  supplier_id: number
+  supplier_name: string
+  price: string
+  stock: number
+  stock_status: string
+}
+
+// شكل المنتج القادم من /api/products/ — مرتب من الأرخص بائعاً
+interface StoreProduct {
+  id: number
+  name: string
+  short_description: string
+  category_name: string | null
+  primary_image: { image_url: string } | null
+  min_price: string | null
+  suppliers_available: SupplierOffer[]
+}
 
 const SORT_OPTIONS = [
   { value: 'newest', label: 'الأحدث' },
   { value: 'price_asc', label: 'الأرخص أولاً' },
   { value: 'price_desc', label: 'الأغلى أولاً' },
-  { value: 'rating', label: 'الأعلى تقييماً' },
 ]
 
 export default function ProductsPage() {
@@ -36,6 +40,8 @@ export default function ProductsPage() {
   const [sortOpen, setSortOpen] = useState(false)
   // الأقسام من لوحة الإدارة — 'الكل' ثابتة في الأعلى
   const [categories, setCategories] = useState<string[]>(['الكل'])
+  const [products, setProducts] = useState<StoreProduct[]>([])
+  const [loading, setLoading] = useState(true)
   const { addItem } = useCart()
 
   useEffect(() => {
@@ -53,14 +59,27 @@ export default function ProductsPage() {
       .catch(() => {})
   }, [])
 
-  let filtered = ALL_PRODUCTS
-    .filter(p => selectedCategory === 'الكل' || p.category === selectedCategory)
-    .filter(p => !search || p.name.toLowerCase().includes(search.toLowerCase()) || p.category.toLowerCase().includes(search.toLowerCase()))
-    .filter(p => p.price >= priceRange[0] && p.price <= priceRange[1])
+  // المنتجات الحقيقية من الخادم
+  useEffect(() => {
+    api.get('/products/')
+      .then((res) => {
+        const list = Array.isArray(res.data) ? res.data : res.data?.results
+        if (Array.isArray(list)) setProducts(list)
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false))
+  }, [])
 
-  if (sortBy === 'price_asc') filtered = [...filtered].sort((a, b) => a.price - b.price)
-  if (sortBy === 'price_desc') filtered = [...filtered].sort((a, b) => b.price - a.price)
-  if (sortBy === 'rating') filtered = [...filtered].sort((a, b) => b.rating - a.rating)
+  const priceOf = (p: StoreProduct) => Number(p.min_price ?? NaN)
+
+  let filtered = products
+    .filter(p => p.min_price !== null) // متوفر لدى بائع واحد على الأقل
+    .filter(p => selectedCategory === 'الكل' || p.category_name === selectedCategory)
+    .filter(p => !search || p.name.toLowerCase().includes(search.toLowerCase()) || (p.category_name || '').includes(search))
+    .filter(p => { const pr = priceOf(p); return !isNaN(pr) && pr >= priceRange[0] && pr <= priceRange[1] })
+
+  if (sortBy === 'price_asc') filtered = [...filtered].sort((a, b) => priceOf(a) - priceOf(b))
+  if (sortBy === 'price_desc') filtered = [...filtered].sort((a, b) => priceOf(b) - priceOf(a))
 
   // عناصر التصفية المشتركة بين الشريط الجانبي (حاسوب) واللوحة السفلية (هاتف)
   const filterControls = (
@@ -158,44 +177,66 @@ export default function ProductsPage() {
             </div>
           </div>
 
-          {filtered.length === 0 ? (
+          {loading ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {Array(8).fill(0).map((_, i) => (
+                <div key={i} className="bg-white rounded-2xl border border-gray-100 overflow-hidden animate-pulse">
+                  <div className="aspect-square bg-gray-100" />
+                  <div className="p-4 space-y-2">
+                    <div className="h-3 bg-gray-100 rounded w-1/2" />
+                    <div className="h-3 bg-gray-100 rounded w-full" />
+                    <div className="h-5 bg-gray-100 rounded w-2/3" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="text-center py-24 text-gray-400">
               <Search size={48} className="mx-auto mb-4 opacity-30" />
               <p className="text-xl font-medium">لا توجد منتجات تطابق بحثك أو القسم المحدد</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {filtered.map(product => (
+              {filtered.map(product => {
+                const offer = product.suppliers_available[0]
+                const price = priceOf(product)
+                return (
                 <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 group flex flex-col">
-                  <Link to={`/products/${product.id}`} className="relative overflow-hidden aspect-square block">
-                    <img src={product.image} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                    {product.stock === 'low' && (
+                  <Link to={`/products/${product.id}`} className="relative overflow-hidden aspect-square block bg-gray-50">
+                    {product.primary_image?.image_url ? (
+                      <img src={product.primary_image.image_url} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-gray-300">
+                        <Package size={44} />
+                      </div>
+                    )}
+                    {offer?.stock_status === 'low' && (
                       <div className="absolute top-2 right-2 bg-orange-500 text-white text-[10px] px-2 py-1 rounded-md font-bold">مخزون محدود</div>
                     )}
                   </Link>
                   <div className="p-4 flex flex-col flex-1">
-                    <Link to={`/shops/${product.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-primary transition">
-                      <Store size={11} /> {product.vendor}
+                    <Link to={`/shops/${offer?.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-primary transition">
+                      <Store size={11} /> {offer?.supplier_name || '—'}
                     </Link>
                     <Link to={`/products/${product.id}`}>
                       <h3 className="font-bold text-gray-800 text-sm line-clamp-2 leading-tight mb-2 hover:text-primary transition">{product.name}</h3>
                     </Link>
-                    <div className="flex items-center gap-1 mb-3">
-                      <Star size={12} className="text-yellow-400 fill-yellow-400" />
-                      <span className="text-xs font-medium">{product.rating}</span>
-                      <span className="text-xs text-gray-400">({product.reviews})</span>
-                    </div>
+                    {product.short_description && (
+                      <p className="text-xs text-gray-400 line-clamp-1 mb-2">{product.short_description}</p>
+                    )}
                     <div className="flex items-center justify-between mt-auto">
-                      <span className="text-base font-extrabold text-primary">{product.price.toLocaleString('ar-DZ')} دج</span>
+                      <span className="text-base font-extrabold text-primary">{price.toLocaleString('ar-DZ')} دج</span>
                       <button
-                        onClick={() => addItem({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image, vendor_name: product.vendor, supplier_id: product.supplier_id })}
-                        className="p-2 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition">
+                        onClick={() => offer && addItem({ id: product.id, name: product.name, price, quantity: 1, image: product.primary_image?.image_url, vendor_name: offer.supplier_name, supplier_id: offer.supplier_id })}
+                        className="p-2 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition disabled:opacity-40"
+                        disabled={!offer}>
                         <ShoppingCart size={16} />
                       </button>
                     </div>
                   </div>
                 </div>
-              ))}
+                )
+              })}
             </div>
           )}
         </main>

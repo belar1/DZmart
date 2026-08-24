@@ -224,21 +224,37 @@ class ProductViewSet(viewsets.ModelViewSet):
             return [AllowAny()]
         return [IsAuthenticated()]
 
+    MAX_IMAGES_PER_PRODUCT = 6
+
     @action(detail=True, methods=['post'], url_path='images')
     def upload_image(self, request, pk=None):
-        """رفع صورة للمنتج"""
+        """رفع صورة أو عدة صور للمنتج (حد أقصى 6 لكل منتج)"""
         product = self.get_object()
-        image_file = request.FILES.get('image')
-        if not image_file:
-            return Response({'error': 'لم يتم تحديد صورة'}, status=status.HTTP_400_BAD_REQUEST)
-        is_primary = request.data.get('is_primary', False)
-        img = ProductImage.objects.create(
-            product=product,
-            image=image_file,
-            alt_text=request.data.get('alt_text', product.name),
-            is_primary=bool(is_primary),
-        )
-        serializer = ProductImageSerializer(img, context={'request': request})
+        files = request.FILES.getlist('images')
+        if not files and 'image' in request.FILES:
+            files = [request.FILES['image']]
+        if not files:
+            return Response({'error': 'لم يتم تحديد صور'}, status=status.HTTP_400_BAD_REQUEST)
+
+        existing = product.images.count()
+        if existing + len(files) > self.MAX_IMAGES_PER_PRODUCT:
+            return Response(
+                {'error': f'الحد الأقصى {self.MAX_IMAGES_PER_PRODUCT} صور للمنتج (الحالي {existing})'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        make_primary = str(request.data.get('is_primary', False)).lower() in ('true', '1')
+        created = []
+        for i, image_file in enumerate(files):
+            img = ProductImage.objects.create(
+                product=product,
+                image=image_file,
+                alt_text=request.data.get('alt_text', product.name),
+                # الصورة الأولى فقط تُعلَّم رئيسية عند الطلب
+                is_primary=make_primary and i == 0,
+            )
+            created.append(img)
+        serializer = ProductImageSerializer(created, many=True, context={'request': request})
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
@@ -337,13 +353,8 @@ class OrderViewSet(viewsets.ModelViewSet):
 
     def create(self, request, *args, **kwargs):
         """إنشاء طلب جديد"""
-        try:
-            customer = request.user.customer
-        except Customer.DoesNotExist:
-            return Response(
-                {'error': 'يجب إكمال ملفك الشخصي أولاً'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+        # أي مستخدم مسجل يمكنه الشراء — ملف العميل يُنشأ تلقائياً عند أول طلب
+        customer, _ = Customer.objects.get_or_create(user=request.user)
 
         # الحصول على المتجر الأول المفعّل
         shop = Shop.objects.filter(status=1).first()

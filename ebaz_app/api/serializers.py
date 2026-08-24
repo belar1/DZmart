@@ -188,20 +188,43 @@ class ProductImageSerializer(serializers.ModelSerializer):
         return None
 
 
+def _suppliers_payload(obj):
+    """البائعون المتاحون للمنتج مرتبين من الأرخص — يستهلكه عرض القائمة والتفاصيل"""
+    supplied = obj.supplied_products.filter(
+        is_active=True, logical_count__gt=0,
+        supplier__enabled=True, supplier__is_approved=True
+    ).select_related('supplier').order_by('selling_price')
+    return [
+        {
+            'supplier_id': sp.supplier.id,
+            'supplier_name': sp.supplier.name,
+            'price': str(sp.selling_price),
+            'stock': sp.logical_count,
+            'stock_status': sp.stock_status,
+        }
+        for sp in supplied
+    ]
+
+
 class ProductListSerializer(serializers.ModelSerializer):
     """مختصر للقوائم"""
     category_name = serializers.CharField(source='category.name', read_only=True)
     primary_image = ProductImageSerializer(read_only=True)
     min_price = serializers.ReadOnlyField()
+    suppliers_available = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
         fields = [
             'id', 'name', 'sku', 'slug',
             'short_description', 'category_name',
-            'primary_image', 'min_price',
+            'category', 'mode', 'attributes',
+            'primary_image', 'min_price', 'suppliers_available',
             'created_on',
         ]
+
+    def get_suppliers_available(self, obj):
+        return _suppliers_payload(obj)
 
 
 class ProductDetailSerializer(serializers.ModelSerializer):
@@ -224,20 +247,7 @@ class ProductDetailSerializer(serializers.ModelSerializer):
         ]
 
     def get_suppliers_available(self, obj):
-        supplied = obj.supplied_products.filter(
-            is_active=True, logical_count__gt=0,
-            supplier__enabled=True, supplier__is_approved=True
-        ).select_related('supplier')
-        return [
-            {
-                'supplier_id': sp.supplier.id,
-                'supplier_name': sp.supplier.name,
-                'price': str(sp.selling_price),
-                'stock': sp.logical_count,
-                'stock_status': sp.stock_status,
-            }
-            for sp in supplied
-        ]
+        return _suppliers_payload(obj)
 
 
 class ProductWriteSerializer(serializers.ModelSerializer):
@@ -245,7 +255,7 @@ class ProductWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            'name', 'sku', 'slug', 'category',
+            'id', 'name', 'sku', 'slug', 'category',
             'description', 'short_description',
             'mode', 'shipping_mode',
             'width', 'height', 'depth', 'net_weight',

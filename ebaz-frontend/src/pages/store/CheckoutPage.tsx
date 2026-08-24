@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CheckCircle, MapPin, Phone, User, FileText, ShoppingBag, ChevronRight, Truck } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
+import api from '../../lib/api'
 
 export default function CheckoutPage() {
   const { items, total, clear } = useCart()
@@ -23,10 +24,36 @@ export default function CheckoutPage() {
     }
     setPhoneError('')
     setLoading(true)
-    await new Promise(r => setTimeout(r, 1500))
-    setLoading(false)
-    setStep('success')
-    clear()
+    try {
+      // إرسال الطلب الحقيقي — الباكند يخزنه ويخصم المخزون ويربطه بالبائع
+      await api.post('/orders/', {
+        shipping_address: form.delivery_type === 'desk' ? `استلام من مكتب — ${form.city}` : form.address,
+        shipping_city: form.city,
+        shipping_wilaya: form.wilaya,
+        shipping_phone: form.phone,
+        customer_notes: form.notes,
+        lines: items.map(i => ({
+          product_id: i.id,
+          supplier_id: i.supplier_id,
+          quantity: i.quantity,
+        })),
+      })
+      clear()
+      setStep('success')
+    } catch (err) {
+      console.error('Order failed:', err)
+      const d = (err as { response?: { data?: unknown } })?.response?.data
+      let msg = ''
+      if (typeof d === 'string') msg = d
+      else if (d && typeof d === 'object') {
+        msg = Object.entries(d as Record<string, unknown>)
+          .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join('، ') : v}`)
+          .join(' | ')
+      }
+      alert('تعذر إرسال الطلب' + (msg ? ':\n' + msg : ' — حاول مرة أخرى'))
+    } finally {
+      setLoading(false)
+    }
   }
 
   if (step === 'success') {
