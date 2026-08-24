@@ -491,6 +491,56 @@ class OrderViewSet(viewsets.ModelViewSet):
         out_serializer = OrderSerializer(order, context={'request': request})
         return Response(out_serializer.data, status=status.HTTP_201_CREATED)
 
+    @action(detail=True, methods=['post'], url_path='update-shipping')
+    def update_shipping(self, request, pk=None):
+        """تعديل بيانات توصيل الطلب (هاتف، عنوان، ولاية، سعر/نوع التوصيل، ملاحظات) — للبائع المالك أو المسؤول"""
+        order = self.get_object()
+        if not self._can_manage_order(request, order):
+            return Response({'error': 'غير مسموح بتعديل هذا الطلب'}, status=status.HTTP_403_FORBIDDEN)
+
+        data = request.data or {}
+        text_fields = ['shipping_phone', 'shipping_address', 'shipping_city', 'shipping_wilaya', 'customer_notes']
+        changed = False
+
+        for field in text_fields:
+            if field in data:
+                value = str(data[field]).strip()
+                if field == 'shipping_phone':
+                    from ebaz_app.api.delivery_views import _normalize_dz_phone
+                    value = _normalize_dz_phone(value)
+                    if not value:
+                        return Response({'error': 'رقم هاتف غير صالح'}, status=status.HTTP_400_BAD_REQUEST)
+                setattr(order, field, value)
+                changed = True
+
+        if 'delivery_type' in data:
+            if data['delivery_type'] not in ('home', 'desk'):
+                return Response({'error': 'نوع توصيل غير صالح'}, status=status.HTTP_400_BAD_REQUEST)
+            order.delivery_type = data['delivery_type']
+            changed = True
+
+        old_delivery = order.delivery_price
+        if 'delivery_price' in data:
+            try:
+                from decimal import Decimal
+                price = Decimal(str(data['delivery_price']))
+                if price < 0:
+                    raise ValueError
+                order.delivery_price = price
+                changed = True
+            except Exception:
+                return Response({'error': 'سعر توصيل غير صالح'}, status=status.HTTP_400_BAD_REQUEST)
+
+        if not changed:
+            return Response({'error': 'لا توجد حقول لتعديلها'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # الإجمالي = المنتجات + التوصيل الجديد
+        order.total_price = order.total_price - old_delivery + order.delivery_price
+        order.save()
+
+        serializer = OrderSerializer(order, context={'request': request})
+        return Response(serializer.data)
+
     @action(detail=True, methods=['post'], url_path='change-status')
     def change_status(self, request, pk=None):
         """تغيير حالة الطلب (مسؤول أو بائع يملك سطراً فيه)"""

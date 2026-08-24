@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle, Clock, Package, XCircle, Eye, ChevronDown, Printer, Truck, Loader2, RotateCcw, RefreshCcw } from 'lucide-react'
+import { CheckCircle, Clock, Package, XCircle, Eye, ChevronDown, Printer, Truck, Loader2, RotateCcw, RefreshCcw, Pencil } from 'lucide-react'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 
@@ -25,6 +25,9 @@ interface VendorOrder {
   shipping_city: string
   shipping_wilaya: string
   shipping_phone: string
+  delivery_type: string
+  delivery_price: string
+  customer_notes: string
   total_price: string
   created_on: string
   lines: OrderLine[]
@@ -77,6 +80,40 @@ export default function VendorOrdersPage() {
   // قائمة تغيير الحالة — موضع ثابت على الشاشة كي لا تقصّها حاوية الجدول
   const [statusMenu, setStatusMenu] = useState<{ id: number; top: number; left: number } | null>(null)
   const [syncingId, setSyncingId] = useState(0)
+  // تعديل بيانات توصيل الطلب من بطاقة التفاصيل
+  const [editingShipping, setEditingShipping] = useState(false)
+  const [shipForm, setShipForm] = useState({ shipping_phone: '', shipping_address: '', shipping_city: '', shipping_wilaya: '', delivery_type: 'home', delivery_price: '', customer_notes: '' })
+
+  const openEditShipping = () => {
+    if (!detailOrder) return
+    setShipForm({
+      shipping_phone: detailOrder.shipping_phone,
+      shipping_address: detailOrder.shipping_address,
+      shipping_city: detailOrder.shipping_city,
+      shipping_wilaya: detailOrder.shipping_wilaya,
+      delivery_type: detailOrder.delivery_type || 'home',
+      delivery_price: String(detailOrder.delivery_price ?? '0'),
+      customer_notes: detailOrder.customer_notes || '',
+    })
+    setEditingShipping(true)
+  }
+
+  const saveShipping = async () => {
+    if (!detailOrder) return
+    setBusy(true)
+    try {
+      const { data } = await api.post(`/orders/${detailOrder.id}/update-shipping/`, shipForm)
+      const updated: VendorOrder = { ...detailOrder, ...data }
+      setDetailOrder(updated)
+      setOrders(orders.map(o => o.id === updated.id ? updated : o))
+      setEditingShipping(false)
+      setMessage({ type: 'success', text: `تم تحديث بيانات الطلب #${updated.id}` })
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err.response?.data?.error || 'تعذّر حفظ التعديلات' })
+    } finally {
+      setBusy(false)
+    }
+  }
 
   // تحديث حالة طلب مشحون من شركة التوصيل (تسليم / إرجاع)
   const syncOrder = async (id: number) => {
@@ -377,19 +414,65 @@ export default function VendorOrdersPage() {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto" dir="rtl" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between p-6 border-b border-gray-100 sticky top-0 bg-white">
               <h2 className="text-xl font-bold text-gray-900">تفاصيل الطلب #{detailOrder.id}</h2>
-              <button onClick={() => setDetailOrder(null)} className="p-2 hover:bg-gray-100 rounded-xl">✕</button>
+              <div className="flex items-center gap-1">
+                {!editingShipping && (
+                  <button onClick={openEditShipping} title="تعديل بيانات التوصيل"
+                    className="p-2 hover:bg-primary/10 text-primary rounded-xl transition">
+                    <Pencil size={18} />
+                  </button>
+                )}
+                <button onClick={() => { setDetailOrder(null); setEditingShipping(false) }} className="p-2 hover:bg-gray-100 rounded-xl">✕</button>
+              </div>
             </div>
             <div className="p-6 space-y-4 text-sm">
+              {editingShipping ? (
+                <div className="grid grid-cols-2 gap-3">
+                  <div><label className="text-gray-400 text-xs">الهاتف</label>
+                    <input value={shipForm.shipping_phone} onChange={e => setShipForm({ ...shipForm, shipping_phone: e.target.value })}
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary" dir="ltr" /></div>
+                  <div><label className="text-gray-400 text-xs">الولاية</label>
+                    <input value={shipForm.shipping_wilaya} onChange={e => setShipForm({ ...shipForm, shipping_wilaya: e.target.value })}
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary" /></div>
+                  <div><label className="text-gray-400 text-xs">المدينة</label>
+                    <input value={shipForm.shipping_city} onChange={e => setShipForm({ ...shipForm, shipping_city: e.target.value })}
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary" /></div>
+                  <div><label className="text-gray-400 text-xs">سعر التوصيل (دج)</label>
+                    <input type="number" min={0} value={shipForm.delivery_price} onChange={e => setShipForm({ ...shipForm, delivery_price: e.target.value })}
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary" /></div>
+                  <div><label className="text-gray-400 text-xs">نوع التوصيل</label>
+                    <select value={shipForm.delivery_type} onChange={e => setShipForm({ ...shipForm, delivery_type: e.target.value })}
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary bg-white">
+                      <option value="home">منزلي</option>
+                      <option value="desk">مكتب (Stop Desk)</option>
+                    </select></div>
+                  <div className="col-span-2"><label className="text-gray-400 text-xs">العنوان</label>
+                    <input value={shipForm.shipping_address} onChange={e => setShipForm({ ...shipForm, shipping_address: e.target.value })}
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary" /></div>
+                  <div className="col-span-2"><label className="text-gray-400 text-xs">ملاحظات</label>
+                    <textarea rows={2} value={shipForm.customer_notes} onChange={e => setShipForm({ ...shipForm, customer_notes: e.target.value })}
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary resize-none" /></div>
+                  <div className="col-span-2 flex gap-2 pt-1">
+                    <button onClick={saveShipping} disabled={busy}
+                      className="flex-1 flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white py-2.5 rounded-xl font-bold transition disabled:opacity-50">
+                      {busy ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle size={15} />} حفظ التعديلات
+                    </button>
+                    <button onClick={() => setEditingShipping(false)}
+                      className="px-4 py-2.5 border border-gray-200 text-gray-600 rounded-xl font-semibold hover:bg-gray-50 transition">إلغاء</button>
+                  </div>
+                </div>
+              ) : (
               <div className="grid grid-cols-2 gap-3">
                 {[
                   ['العميل', detailOrder.customer_name], ['الهاتف', detailOrder.shipping_phone],
                   ['الولاية', detailOrder.shipping_wilaya], ['المدينة', detailOrder.shipping_city],
                   ['العنوان', detailOrder.shipping_address],
+                  ['سعر التوصيل', `${Number(detailOrder.delivery_price || 0).toLocaleString('ar-DZ')} دج (${detailOrder.delivery_type === 'desk' ? 'مكتب' : 'منزلي'})`],
                   ['الإجمالي', `${Number(detailOrder.total_price).toLocaleString('ar-DZ')} دج`], ['التاريخ', formatDate(detailOrder.created_on)],
                 ].map(([k, v]) => (
                   <div key={k as string}><div className="text-gray-400 text-xs">{k}</div><div className="font-semibold text-gray-800 mt-0.5">{v}</div></div>
                 ))}
               </div>
+              )}
 
               <div className="border-t border-gray-100 pt-3 space-y-2">
                 <div className="text-gray-400 text-xs">المنتجات:</div>

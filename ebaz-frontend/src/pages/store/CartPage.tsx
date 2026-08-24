@@ -88,7 +88,7 @@ export default function CartPage() {
               <div className="border-t border-gray-100 pt-4 mb-6">
                 <div className="flex justify-between items-center">
                   <span className="text-gray-500 text-sm">التوصيل</span>
-                  <span className="text-green-600 font-semibold text-sm">مجاني 🎉</span>
+                  <span className="text-gray-400 text-sm">يُحسب حسب الولاية عند إتمام الطلب</span>
                 </div>
                 <div className="flex justify-between items-center mt-2">
                   <span className="font-bold text-gray-900 text-lg">الإجمالي</span>

@@ -2,6 +2,9 @@
 """
 إضافة ZRExpress (procolis.com) لشركة التوصيل
 """
+import re
+import unicodedata
+
 import requests
 from .base import BaseDeliveryProvider, register_provider
 
@@ -92,7 +95,10 @@ class ZRExpressProvider(BaseDeliveryProvider):
             return {"success": False, "tracking": "", "error": str(e)}
 
     def track_shipment(self, tracking_id: str) -> dict:
-        """تتبع حالة الطرد"""
+        """
+        تتبع حالة الطرد من بروكوليس وترجمتها إلى حالات Ebaz.
+        التوثيق: POST /lire — يرجع حقل Situation نصاً فرنسياً.
+        """
         payload = {"Colis": [{"Tracking": tracking_id}]}
         try:
             resp = requests.post(
@@ -105,6 +111,32 @@ class ZRExpressProvider(BaseDeliveryProvider):
             data = resp.json()
             colis = data.get("Colis", [{}])
             info = colis[0] if colis else {}
-            return {"success": True, "status": info.get("Situation", ""), "raw": info}
+            if not info:
+                return {"success": False, "status": "unknown", "error": "لا توجد بيانات لهذا التتبع"}
+            return {
+                "success": True,
+                "status": self.map_carrier_status(info),
+                "carrier_activity": info.get("Situation", ""),
+                "raw": info,
+            }
         except Exception as e:
             return {"success": False, "status": "unknown", "error": str(e)}
+
+    @staticmethod
+    def map_carrier_status(data: dict) -> str:
+        """
+        ترجمة حالة Procolis (حقل Situation) إلى حالات Ebaz.
+        نصوص فرنسية: Livre/Livré = تم التسليم، Retour* = إرجاع،
+        و«En cours de livraison / chez le livreur» تعني ما زال في الطريق.
+        """
+        raw = str((data or {}).get("Situation") or "")
+        text = unicodedata.normalize("NFKD", raw).encode("ascii", "ignore").decode().lower()
+        if "retour" in text:
+            return "returned"
+        # «non livré» = محاولة تسليم فاشلة — الطرد لم يُسلَّم بعد
+        if "non livr" in text:
+            return "shipped"
+        # كلمة livre مستقلة (وليست livreur/livraison) تعني تم التسليم
+        if re.search(r"\blivr[eé]?\b", text):
+            return "delivered"
+        return "shipped"

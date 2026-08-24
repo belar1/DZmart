@@ -250,7 +250,7 @@ export default function CheckoutPage() {
                     {quoting ? (
                       <span className="text-gray-400">جارٍ الحساب…</span>
                     ) : deliveryFee === null ? (
-                      <span className="text-gray-400">اختر الولاية</span>
+                      <span className="text-gray-400">يُحسب حسب الولاية</span>
                     ) : deliveryFee > 0 ? (
                       <span className="font-semibold text-gray-800">{deliveryFee.toLocaleString('ar-DZ')} دج</span>
                     ) : (
