@@ -144,6 +144,13 @@ class MeView(APIView):
             if shop_link:
                 extra['shop_id'] = shop_link.shop_id
 
+        # ملف العميل (هاتف/عنوان) — يُنشأ تلقائياً عند أول طلب أو تعديل
+        if hasattr(user, 'customer'):
+            extra['phone'] = user.customer.phone or (user.supplier.phone if hasattr(user, 'supplier') else '')
+            extra['address'] = user.customer.address
+            extra['city'] = user.customer.city
+            extra['wilaya'] = user.customer.wilaya
+
         return Response({
             'id': user.id,
             'username': user.username,
@@ -155,17 +162,40 @@ class MeView(APIView):
         })
 
     def patch(self, request):
-        """تحديث بيانات العميل"""
+        """تحديث إعدادات المستخدم — للعملاء والبائعين والإدارة معاً.
+        الاسم (first_name) لحساب البائع يتزامن مع اسم البائع في السجلات."""
         user = request.user
-        try:
-            customer = user.customer
-            serializer = CustomerUpdateSerializer(
-                customer, data=request.data, partial=True,
-                context={'request': request}
-            )
-            if serializer.is_valid():
-                serializer.save()
-                return Response({'message': 'تم التحديث بنجاح'})
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        except Customer.DoesNotExist:
-            return Response({'error': 'الملف الشخصي غير موجود'}, status=status.HTTP_404_NOT_FOUND)
+        data = request.data
+
+        if 'first_name' in data:
+            user.first_name = str(data['first_name']).strip()
+        if 'last_name' in data:
+            user.last_name = str(data['last_name']).strip()
+        if 'email' in data:
+            user.email = str(data['email']).strip()
+        user.save()
+
+        # حساب البائع: الاسم التجاري يتبع الاسم، وينعكس على متاجره
+        if 'first_name' in data and hasattr(user, 'supplier'):
+            name = user.first_name.strip()
+            if name:
+                user.supplier.name = name
+                user.supplier.save(update_fields=['name'])
+                for link in user.supplier.supplier_shops.select_related('shop'):
+                    link.shop.name = name
+                    link.shop.save(update_fields=['name'])
+
+        # ملف العميل (هاتف/عنوان/ولاية/مدينة) — يُنشأ تلقائياً عند أول تعديل
+        customer_fields = ['phone', 'address', 'city', 'wilaya']
+        if any(f in data for f in customer_fields):
+            customer, _ = Customer.objects.get_or_create(user=user)
+            for field in customer_fields:
+                if field in data:
+                    setattr(customer, field, str(data[field]).strip())
+            customer.save()
+            # نفس الرقم لملف البائع — الحساب واحد
+            if 'phone' in data and hasattr(user, 'supplier'):
+                user.supplier.phone = data['phone']
+                user.supplier.save(update_fields=['phone'])
+
+        return Response({'message': 'تم التحديث بنجاح'})

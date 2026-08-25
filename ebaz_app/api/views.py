@@ -243,6 +243,10 @@ class VendorShopView(APIView):
         if 'phone' in data:
             supplier.phone = data['phone']
             supplier.save(update_fields=['phone'])
+            # نفس الرقم لملف العميل — الحساب واحد
+            customer, _ = Customer.objects.get_or_create(user=supplier.user)
+            customer.phone = data['phone']
+            customer.save(update_fields=['phone'])
         if 'email' in data and supplier.user and data['email']:
             supplier.user.email = data['email']
             supplier.user.save(update_fields=['email'])
@@ -252,6 +256,8 @@ class VendorShopView(APIView):
                 return Response({'error': 'اسم البائع لا يمكن أن يكون فارغاً'}, status=status.HTTP_400_BAD_REQUEST)
             supplier.name = new_name
             supplier.save(update_fields=['name'])
+            supplier.user.first_name = new_name
+            supplier.user.save(update_fields=['first_name'])
             # اسم المتجر الداخلي يتبع اسم البائع (الاسم العلني منفصل للعملاء)
             for link in supplier.supplier_shops.select_related('shop'):
                 link.shop.name = new_name
