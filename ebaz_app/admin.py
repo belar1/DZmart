@@ -110,13 +110,12 @@ class SupplierShopInline(TabularInline):
 
 @admin.register(SupplierShop)
 class SupplierShopAdmin(ModelAdmin):
-    list_display = ['get_supplier_username', 'shop', 'is_approved', 'created_on']
-    
-    @admin.display(description=_('البائع'), ordering='supplier__user__username')
-    def get_supplier_username(self, obj):
-        if obj.supplier and obj.supplier.user:
-            return obj.supplier.user.username
-        return obj.supplier.name if obj.supplier else '-'
+    list_display = ['get_supplier_name', 'shop', 'is_approved', 'created_on']
+    search_fields = ['supplier__name', 'supplier__user__username', 'shop__name']
+
+    @admin.display(description=_('البائع'), ordering='supplier__name')
+    def get_supplier_name(self, obj):
+        return str(obj.supplier) if obj.supplier else '-'
     list_filter = ['is_approved']
     search_fields = ['supplier__name', 'shop__name']
     readonly_fields = ['created_on']
@@ -445,7 +444,7 @@ class ChatListView(UnfoldModelAdminViewMixin, TemplateView):
             supplier__isnull=False, supplier__is_approved=True, supplier__enabled=True
         ).distinct()
         context['vendors'] = [
-            {'id': v.id, 'name': v.get_full_name() or v.username} for v in vendors
+            {'id': v.id, 'name': v.supplier.name} for v in vendors
         ]
         return context
 
