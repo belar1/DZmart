@@ -50,9 +50,10 @@ import { useAuth } from './store/authStore'
 import { initAnalytics, trackPageView } from './lib/analytics'
 
 function ProtectedVendorRoute({ children }: { children: React.ReactNode }) {
-  const { isLoggedIn, isVendor, isAdmin } = useAuth()
+  const { isLoggedIn, isVendor } = useAuth()
   if (!isLoggedIn()) return <Navigate to="/vendor/login" replace />
-  if (!isVendor() && !isAdmin()) return <Navigate to="/" replace />
+  // الإدارة تُشرف من لوحة django — منطقة البائعين للبائع فقط
+  if (!isVendor()) return <Navigate to="/" replace />
   return <>{children}</>
 }
 

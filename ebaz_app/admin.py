@@ -8,6 +8,12 @@ from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin, GroupAdmin as BaseGroupAdmin
+from django.views.generic import TemplateView
+from django.shortcuts import redirect, get_object_or_404
+from django.db.models import Q
+from django.urls import path
+from django.utils import timezone
+from unfold.views import UnfoldModelAdminViewMixin
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 from unfold.forms import ActionForm as UnfoldActionForm
 from .models import (
@@ -401,8 +407,109 @@ class AdvertisementAdmin(ModelAdmin):
         }),
     )
 
+def _vendor_rows(me):
+    """بائعو المنصة المفعّلون مع آخر رسالة وعدد غير المقروء"""
+    rows = []
+    vendors = User.objects.filter(
+        supplier__isnull=False, supplier__is_approved=True, supplier__enabled=True
+    ).distinct()
+    for vendor in vendors:
+        thread = Message.objects.filter(
+            Q(sender=me, recipient=vendor) | Q(sender=vendor, recipient=me)
+        ).order_by('-created_on')
+        last = thread.first()
+        if not last:
+            continue
+        rows.append({
+            'peer_id': vendor.id,
+            'peer_name': vendor.get_full_name() or vendor.username,
+            'last_body': last.body[:90],
+            'last_created_on': last.created_on,
+            'unread': thread.filter(sender=vendor, read_at__isnull=True).count(),
+        })
+    rows.sort(key=lambda x: x['last_created_on'], reverse=True)
+    return rows
+
+
+class ChatListView(UnfoldModelAdminViewMixin, TemplateView):
+    """قائمة المحادثات + زر الإرسال الجماعي"""
+    title = "المحادثات"
+    permission_required = ()
+    template_name = "admin/messages_chat_list.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['rows'] = _vendor_rows(self.request.user)
+        vendors = User.objects.filter(
+            supplier__isnull=False, supplier__is_approved=True, supplier__enabled=True
+        ).distinct()
+        context['vendors'] = [
+            {'id': v.id, 'name': v.get_full_name() or v.username} for v in vendors
+        ]
+        return context
+
+    def post(self, request, *args, **kwargs):
+        body = request.POST.get('body', '').strip()
+        peer_id = request.POST.get('peer_id')
+
+        # مراسلة بائع محدد ← فتح محادثته بعد الإرسال
+        if peer_id:
+            peer = get_object_or_404(User, pk=peer_id)
+            if body:
+                Message.objects.create(sender=request.user, recipient=peer, body=body)
+            return redirect(f'/admin/ebaz_app/message/chat/{peer.id}/')
+
+        # بث جماعي لكل البائعين المفعّلين
+        broadcast = request.POST.get('broadcast_body', '').strip()
+        if broadcast:
+            vendors = User.objects.filter(
+                supplier__isnull=False, supplier__is_approved=True, supplier__enabled=True
+            ).distinct()
+            for v in vendors:
+                Message.objects.create(sender=request.user, recipient=v, body=broadcast)
+        return redirect('/admin/ebaz_app/message/chat/')
+
+
+class ChatDetailView(UnfoldModelAdminViewMixin, TemplateView):
+    """محادثة فردية مع بائع — فقاعات + إرسال، وتعليم الوارد كمقروء"""
+    title = "محادثة"
+    permission_required = ()
+    template_name = "admin/messages_chat_detail.html"
+
+    def _thread(self, me, peer):
+        return Message.objects.filter(
+            Q(sender=me, recipient=peer) | Q(sender=peer, recipient=me)
+        ).order_by('created_on')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        me = self.request.user
+        peer = get_object_or_404(User, pk=kwargs['peer_id'])
+        self._thread(me, peer).filter(
+            sender=peer, recipient=me, read_at__isnull=True
+        ).update(read_at=timezone.now())
+        context['peer'] = peer
+        context['thread'] = self._thread(me, peer)
+        return context
+
+    def post(self, request, *args, **kwargs):
+        peer = get_object_or_404(User, pk=kwargs['peer_id'])
+        body = request.POST.get('body', '').strip()
+        if body:
+            Message.objects.create(sender=request.user, recipient=peer, body=body)
+        return redirect(f'/admin/ebaz_app/message/chat/{peer.id}/')
+
+
 @admin.register(Message)
 class MessageAdmin(ModelAdmin):
+    def get_urls(self):
+        urls = super().get_urls()
+        custom = [
+            path('chat/', self.admin_site.admin_view(ChatListView.as_view(model_admin=self)), name='ebaz_app_message_chat'),
+            path('chat/<int:peer_id>/', self.admin_site.admin_view(ChatDetailView.as_view(model_admin=self)), name='ebaz_app_message_chat_peer'),
+        ]
+        return custom + urls
+
     """الرسائل — الإدارة ترى كل المراسلات وتستطيع مراسلة بائع من هنا"""
     list_display = ('sender', 'recipient', 'body_preview', 'is_read_display', 'created_on')
     list_filter = ('read_at', 'created_on')

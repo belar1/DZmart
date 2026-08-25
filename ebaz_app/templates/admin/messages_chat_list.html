@@ -1,0 +1,66 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<style>
+  .ebz-wrap { max-width: 860px; margin: 0 auto; }
+  .ebz-box { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px; margin-bottom: 18px; }
+  .ebz-title { font-weight: 700; margin-bottom: 10px; color: #1e1b4b; font-size: 14px; }
+  .ebz-field { width: 100%; border: 1px solid #d1d5db; border-radius: 10px; padding: 10px 12px; font-family: inherit; background: #ffffff; color: #111827; margin-bottom: 10px; }
+  .ebz-field::placeholder { color: #9ca3af; }
+  .ebz-btn { background: #4f46e5; color: #fff; border: none; border-radius: 10px; padding: 9px 24px; font-weight: 700; cursor: pointer; }
+  .ebz-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; transition: border-color .15s; }
+  .ebz-card:hover { border-color: #6366f1; }
+  .ebz-avatar { width: 38px; height: 38px; border-radius: 50%; background: #eef2ff; color: #4f46e5; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+  .ebz-unread { background: #ef4444; color: #fff; font-weight: 700; font-size: 11px; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .ebz-time { color: #9ca3af; font-size: 12px; }
+  .ebz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 800px) { .ebz-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="ebz-wrap">
+  <div class="ebz-grid">
+    <!-- مراسلة بائع محدد -->
+    <form method="post" class="ebz-box">
+      {% csrf_token %}
+      <div class="ebz-title">✉️ مراسلة بائع محدد</div>
+      <select name="peer_id" class="ebz-field" required>
+        <option value="" selected disabled>اختر البائع…</option>
+        {% for v in vendors %}
+          <option value="{{ v.id }}">{{ v.name }}</option>
+        {% endfor %}
+      </select>
+      <textarea name="body" rows="3" class="ebz-field" placeholder="نص الرسالة…"></textarea>
+      <button type="submit" class="ebz-btn">إرسال</button>
+    </form>
+
+    <!-- بث جماعي -->
+    <form method="post" class="ebz-box">
+      {% csrf_token %}
+      <div class="ebz-title">📢 إرسال إعلان لجميع البائعين المفعّلين</div>
+      <textarea name="broadcast_body" rows="4" class="ebz-field" placeholder="نص الإعلان…"></textarea>
+      <button type="submit" class="ebz-btn">إرسال للجميع</button>
+    </form>
+  </div>
+
+  <div style="font-weight: 700; margin: 6px 0 10px; color: #374151;">المحادثات</div>
+  {% for row in rows %}
+    <a href="/admin/ebaz_app/message/chat/{{ row.peer_id }}/" style="text-decoration:none; color:inherit;">
+      <div class="ebz-card">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="ebz-avatar">{{ row.peer_name|slice:":1" }}</div>
+          <div>
+            <div style="font-weight:700;">{{ row.peer_name }}</div>
+            <div style="color:#6b7280; font-size:13px;">{{ row.last_body }}</div>
+          </div>
+        </div>
+        <div style="text-align:left;">
+          <div class="ebz-time">{{ row.last_created_on }}</div>
+          {% if row.unread %}<span class="ebz-unread">{{ row.unread }} جديدة</span>{% endif %}
+        </div>
+      </div>
+    </a>
+  {% empty %}
+    <div style="text-align:center; color:#9ca3af; padding:30px; background:#fff; border:1px solid #e5e7eb; border-radius:14px;">لا توجد محادثات بعد — اختر بائعاً من الأعلى لبدء أول محادثة</div>
+  {% endfor %}
+</div>
+{% endblock %}

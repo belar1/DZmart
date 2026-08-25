@@ -9,7 +9,9 @@ API المراسلة بين الإدارة والبائعين — استقصاء
 from django.contrib.auth.models import User
 from django.utils import timezone
 from rest_framework import status
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, authentication_classes, permission_classes
+from rest_framework.authentication import SessionAuthentication
+from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -29,8 +31,9 @@ def _vendor_users():
     ).distinct()
 
 
-def _message_dict(m: Message) -> dict:
+def _message_dict(m: Message, me=None) -> dict:
     return {
+        'mine': m.sender_id == getattr(me, 'id', None),
         'id': m.id,
         'sender_id': m.sender_id,
         'sender_name': m.sender.get_full_name() or m.sender.username,
@@ -48,6 +51,7 @@ def models_q(**kwargs):
 
 
 @api_view(['GET'])
+@authentication_classes([SessionAuthentication, JWTAuthentication])
 @permission_classes([IsAuthenticated])
 def message_thread(request):
     """محادثة مع مستخدم محدد + تعليم ما وصلني كمقروء.
@@ -80,10 +84,11 @@ def message_thread(request):
         pk__in=[m.id for m in thread], recipient=me, read_at__isnull=True
     ).update(read_at=timezone.now())
 
-    return Response([_message_dict(m) for m in thread])
+    return Response([_message_dict(m, me) for m in thread])
 
 
 @api_view(['GET'])
+@authentication_classes([SessionAuthentication, JWTAuthentication])
 @permission_classes([IsAuthenticated])
 def conversations_list(request):
     """
@@ -138,6 +143,7 @@ def conversations_list(request):
 
 
 @api_view(['GET'])
+@authentication_classes([SessionAuthentication, JWTAuthentication])
 @permission_classes([IsAuthenticated])
 def unread_count(request):
     """عدد الرسائل غير المقروءة الواردة لي — لشارة القائمة الجانبية"""
@@ -153,6 +159,7 @@ def unread_count(request):
 
 
 @api_view(['POST'])
+@authentication_classes([SessionAuthentication, JWTAuthentication])
 @permission_classes([IsAuthenticated])
 def send_message(request):
     """إرسال رسالة — البائع للإدارة، والإدارة لبائع أو للجميع (broadcast)"""
@@ -195,4 +202,4 @@ def send_message(request):
                 return Response({'error': 'لا توجد إدارة للمراسلة'}, status=status.HTTP_400_BAD_REQUEST)
 
     msg = Message.objects.create(sender=me, recipient=recipient, body=body)
-    return Response(_message_dict(msg), status=status.HTTP_201_CREATED)
+    return Response(_message_dict(msg, me), status=status.HTTP_201_CREATED)

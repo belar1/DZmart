@@ -205,4 +205,59 @@ UNFOLD = {
             "900": "49 46 129",
         },
     },
+    # القائمة الجانبية الكاملة — عند تعريفها تستبدل الافتراضية، فنبنيها بكل الأقسام
+    "SIDEBAR": {
+        "navigation": [
+            {
+                "title": "الرئيسية",
+                "separator": False,
+                "items": [
+                    {"title": "لوحة القيادة", "icon": "dashboard", "link": "/admin/"},
+                    {"title": "المحادثات", "icon": "chat_bubble", "link": "/admin/ebaz_app/message/chat/"},
+                ],
+            },
+            {
+                "title": "البائعون والمتاجر",
+                "separator": False,
+                "items": [
+                    {"title": "البائعون", "icon": "storefront", "link": "/admin/ebaz_app/supplier/"},
+                    {"title": "المتاجر", "icon": "store", "link": "/admin/ebaz_app/shop/"},
+                    {"title": "أعضاء المتاجر", "icon": "group", "link": "/admin/ebaz_app/suppliershop/"},
+                ],
+            },
+            {
+                "title": "المنتجات",
+                "separator": False,
+                "items": [
+                    {"title": "المنتجات", "icon": "inventory_2", "link": "/admin/ebaz_app/product/"},
+                    {"title": "المنتجات الموردة", "icon": "layers", "link": "/admin/ebaz_app/suppliedproduct/"},
+                    {"title": "التصنيفات", "icon": "category", "link": "/admin/ebaz_app/productcategory/"},
+                ],
+            },
+            {
+                "title": "الطلبات والتوصيل",
+                "separator": False,
+                "items": [
+                    {"title": "شركات التوصيل", "icon": "local_shipping", "link": "/admin/ebaz_app/deliveryprovider/"},
+                    {"title": "إعدادات بائعي التوصيل", "icon": "tune", "link": "/admin/ebaz_app/vendordeliverysetting/"},
+                    {"title": "الشحنات", "icon": "local_post_office", "link": "/admin/ebaz_app/ordershipment/"},
+                ],
+            },
+            {
+                "title": "التسويق",
+                "separator": False,
+                "items": [
+                    {"title": "الإعلانات", "icon": "campaign", "link": "/admin/ebaz_app/advertisement/"},
+                ],
+            },
+            {
+                "title": "الحسابات",
+                "separator": False,
+                "items": [
+                    {"title": "المستخدمون", "icon": "person", "link": "/admin/auth/user/"},
+                    {"title": "المجموعات", "icon": "groups", "link": "/admin/auth/group/"},
+                ],
+            },
+        ],
+    },
 }
