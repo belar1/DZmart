@@ -5,7 +5,7 @@ import api from '../../lib/api'
 import { useAuth } from '../../store/authStore'
 
 export default function VendorSettingsPage() {
-  const { user } = useAuth()
+  const { user, setUser } = useAuth()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState({ type: '', text: '' })
@@ -15,6 +15,7 @@ export default function VendorSettingsPage() {
     description: '',
     email: '',
     phone: '',
+    username: '',
   })
 
   useEffect(() => {
@@ -25,6 +26,7 @@ export default function VendorSettingsPage() {
         description: res.data.description || '',
         email: res.data.email || '',
         phone: res.data.phone || '',
+        username: res.data.username || '',
       })
     }).catch(() => {})
   }, [user])
@@ -35,9 +37,14 @@ export default function VendorSettingsPage() {
     setMessage({ type: '', text: '' })
     try {
       await api.patch('/vendor/shop/', form)
+      // حدّث اسم المستخدم في الجلسة الحالية كي يظهر في الشريط فوراً
+      if (user && form.username && user.username !== form.username) {
+        setUser({ ...user, username: form.username })
+      }
       setMessage({ type: 'success', text: 'تم حفظ الإعدادات بنجاح' })
     } catch (err) {
-      setMessage({ type: 'error', text: 'حدث خطأ أثناء حفظ الإعدادات' })
+      const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error
+      setMessage({ type: 'error', text: msg || 'حدث خطأ أثناء حفظ الإعدادات' })
     } finally {
       setSaving(false)
     }
@@ -114,6 +121,13 @@ export default function VendorSettingsPage() {
                 <label className="text-sm font-medium text-gray-700 mb-1.5 block">رقم هاتف المتجر</label>
                 <input type="tel" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})}
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary transition text-sm" placeholder="05XXXXXXXX" />
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-gray-700 mb-1.5 block">اسم المستخدم</label>
+                <input required value={form.username} onChange={e => setForm({...form, username: e.target.value})}
+                  className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary transition text-sm" placeholder="اسم الدخول إلى لوحة التحكم" />
+                <p className="text-[10px] text-gray-400 mt-1">يُستخدم لتسجيل الدخول — إن تغيّره استخدمه في المرة القادمة.</p>
               </div>
             </div>
           </div>

@@ -4,6 +4,8 @@ API Views لمتجر ebaz
 """
 
 from rest_framework import viewsets, status, filters
+from rest_framework.authentication import SessionAuthentication
+from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
@@ -175,6 +177,7 @@ class VendorShopView(APIView):
     بالبائع تلقائياً عند أول دخول إذا لم يكن له متجر.
     البريد الإلكتروني يُخزن في حساب المستخدم والهاتف في ملف البائع.
     """
+    authentication_classes = [SessionAuthentication, JWTAuthentication]
     permission_classes = [IsAuthenticated]
 
     def _get_supplier(self, request):
@@ -211,6 +214,7 @@ class VendorShopView(APIView):
             'currency': shop.currency,
             'email': supplier.user.email if supplier.user else '',
             'phone': supplier.phone,
+            'username': supplier.user.username if supplier.user else '',
         }
 
     def get(self, request):
@@ -239,6 +243,20 @@ class VendorShopView(APIView):
         if 'email' in data and supplier.user and data['email']:
             supplier.user.email = data['email']
             supplier.user.save(update_fields=['email'])
+        if 'username' in data:
+            import re
+            from django.contrib.auth.models import User
+            new_username = str(data['username']).strip()
+            if new_username and new_username != supplier.user.username:
+                if not re.fullmatch(r'[\w.@+-]+', new_username):
+                    return Response(
+                        {'error': 'اسم المستخدم يقبل حروفاً وأرقاماً و . @ + - _ فقط'},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                if User.objects.filter(username__iexact=new_username).exclude(pk=supplier.user.pk).exists():
+                    return Response({'error': 'اسم المستخدم محجوز لحساب آخر'}, status=status.HTTP_400_BAD_REQUEST)
+                supplier.user.username = new_username
+                supplier.user.save(update_fields=['username'])
 
         return Response(self._serialize(supplier, shop))
 
