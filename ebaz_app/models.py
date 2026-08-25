@@ -116,8 +116,8 @@ class Supplier(models.Model):
 
 class Shop(models.Model):
     """نموذج المتجر"""
-    name = models.CharField(max_length=64, verbose_name=_('اسم المتجر'))
-    public_name = models.CharField(max_length=64, verbose_name=_('الاسم العام'))
+    name = models.CharField(max_length=64, verbose_name=_('الاسم'))
+    public_name = models.CharField(max_length=64, verbose_name=_('اسم المتجر'))
     status = models.IntegerField(
         choices=ShopStatus.choices,
         default=ShopStatus.ENABLED,
