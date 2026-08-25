@@ -5,7 +5,7 @@ import api from '../../lib/api'
 import { useAuth } from '../../store/authStore'
 
 export default function VendorSettingsPage() {
-  const { user, setUser } = useAuth()
+  const { user } = useAuth()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState({ type: '', text: '' })
@@ -15,7 +15,7 @@ export default function VendorSettingsPage() {
     description: '',
     email: '',
     phone: '',
-    username: '',
+    supplier_name: '',
   })
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export default function VendorSettingsPage() {
         description: res.data.description || '',
         email: res.data.email || '',
         phone: res.data.phone || '',
-        username: res.data.username || '',
+        supplier_name: res.data.supplier_name || '',
       })
     }).catch(() => {})
   }, [user])
@@ -37,10 +37,6 @@ export default function VendorSettingsPage() {
     setMessage({ type: '', text: '' })
     try {
       await api.patch('/vendor/shop/', form)
-      // حدّث اسم المستخدم في الجلسة الحالية كي يظهر في الشريط فوراً
-      if (user && form.username && user.username !== form.username) {
-        setUser({ ...user, username: form.username })
-      }
       setMessage({ type: 'success', text: 'تم حفظ الإعدادات بنجاح' })
     } catch (err) {
       const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error
@@ -98,7 +94,14 @@ export default function VendorSettingsPage() {
               <Store size={20} className="text-primary" /> معلومات المتجر
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="md:col-span-2">
+              <div>
+                <label className="text-sm font-medium text-gray-700 mb-1.5 block">اسم البائع *</label>
+                <input required value={form.supplier_name} onChange={e => setForm({...form, supplier_name: e.target.value})}
+                  className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary transition text-sm" placeholder="مثلاً: متجر الحر" />
+                <p className="text-[10px] text-gray-400 mt-1">هذا هو اسمك في سجلات المنصة ويتحدث تلقائياً في الإدارة.</p>
+              </div>
+
+              <div>
                 <label className="text-sm font-medium text-gray-700 mb-1.5 block">الاسم العلني للمتجر *</label>
                 <input required value={form.public_name} onChange={e => setForm({...form, public_name: e.target.value})}
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary transition text-sm" placeholder="مثلاً: متجر التقنية الحديثة" />
@@ -121,13 +124,6 @@ export default function VendorSettingsPage() {
                 <label className="text-sm font-medium text-gray-700 mb-1.5 block">رقم هاتف المتجر</label>
                 <input type="tel" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})}
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary transition text-sm" placeholder="05XXXXXXXX" />
-              </div>
-
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">اسم المستخدم</label>
-                <input required value={form.username} onChange={e => setForm({...form, username: e.target.value})}
-                  className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary transition text-sm" placeholder="اسم الدخول إلى لوحة التحكم" />
-                <p className="text-[10px] text-gray-400 mt-1">يُستخدم لتسجيل الدخول — إن تغيّره استخدمه في المرة القادمة.</p>
               </div>
             </div>
           </div>

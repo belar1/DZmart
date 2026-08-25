@@ -214,7 +214,7 @@ class VendorShopView(APIView):
             'currency': shop.currency,
             'email': supplier.user.email if supplier.user else '',
             'phone': supplier.phone,
-            'username': supplier.user.username if supplier.user else '',
+            'supplier_name': supplier.name,
         }
 
     def get(self, request):
@@ -222,6 +222,17 @@ class VendorShopView(APIView):
         if error:
             return error
         shop = self._get_or_create_shop(supplier)
+        if 'supplier_name' in data:
+            new_name = str(data['supplier_name']).strip()
+            if not new_name:
+                return Response({'error': 'اسم البائع لا يمكن أن يكون فارغاً'}, status=status.HTTP_400_BAD_REQUEST)
+            supplier.name = new_name
+            supplier.save(update_fields=['name'])
+            # اسم المتجر الداخلي يتبع اسم البائع (الاسم العلني منفصل للعملاء)
+            for link in supplier.supplier_shops.select_related('shop'):
+                link.shop.name = new_name
+                link.shop.save(update_fields=['name'])
+
         return Response(self._serialize(supplier, shop))
 
     def patch(self, request):
@@ -243,21 +254,16 @@ class VendorShopView(APIView):
         if 'email' in data and supplier.user and data['email']:
             supplier.user.email = data['email']
             supplier.user.save(update_fields=['email'])
-        if 'username' in data:
-            import re
-            from django.contrib.auth.models import User
-            new_username = str(data['username']).strip()
-            if new_username and new_username != supplier.user.username:
-                if not re.fullmatch(r'[\w.@+-]+', new_username):
-                    return Response(
-                        {'error': 'اسم المستخدم يقبل حروفاً وأرقاماً و . @ + - _ فقط'},
-                        status=status.HTTP_400_BAD_REQUEST,
-                    )
-                if User.objects.filter(username__iexact=new_username).exclude(pk=supplier.user.pk).exists():
-                    return Response({'error': 'اسم المستخدم محجوز لحساب آخر'}, status=status.HTTP_400_BAD_REQUEST)
-                supplier.user.username = new_username
-                supplier.user.save(update_fields=['username'])
-
+        if 'supplier_name' in data:
+            new_name = str(data['supplier_name']).strip()
+            if not new_name:
+                return Response({'error': 'اسم البائع لا يمكن أن يكون فارغاً'}, status=status.HTTP_400_BAD_REQUEST)
+            supplier.name = new_name
+            supplier.save(update_fields=['name'])
+            # اسم المتجر الداخلي يتبع اسم البائع (الاسم العلني منفصل للعملاء)
+            for link in supplier.supplier_shops.select_related('shop'):
+                link.shop.name = new_name
+                link.shop.save(update_fields=['name'])
         return Response(self._serialize(supplier, shop))
 
 
