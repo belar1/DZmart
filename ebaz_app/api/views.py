@@ -136,7 +136,10 @@ class SupplierViewSet(viewsets.ModelViewSet):
         try:
             supplier = request.user.supplier
             if not supplier.is_approved or not supplier.enabled:
-                return Response({'error': 'الحساب غير مفعل'}, status=status.HTTP_403_FORBIDDEN)
+                return Response(
+                    {'error': 'حسابك في انتظار موافقة الإدارة', 'pending_approval': True},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
         except Supplier.DoesNotExist:
             return Response({'error': 'لستَ بائعاً'}, status=status.HTTP_403_FORBIDDEN)
         lines = OrderLine.objects.filter(
@@ -283,7 +286,17 @@ class ProductViewSet(viewsets.ModelViewSet):
     ordering_fields = ['name', 'created_on']
 
     def get_queryset(self):
-        return Product.objects.select_related('category').prefetch_related('images', 'supplied_products').all()
+        qs = Product.objects.select_related('category').prefetch_related('images', 'supplied_products').all()
+        # منتجات متجر معين: ?shop=<shop_id> — عبر بائعي المتجر
+        shop_id = self.request.query_params.get('shop')
+        if shop_id:
+            qs = qs.filter(
+                supplied_products__supplier__supplier_shops__shop_id=shop_id,
+                supplied_products__is_active=True,
+                supplied_products__supplier__is_approved=True,
+                supplied_products__logical_count__gt=0,
+            ).distinct()
+        return qs
 
     def get_serializer_class(self):
         if self.action == 'list':
@@ -338,7 +351,15 @@ class SuppliedProductViewSet(viewsets.ModelViewSet):
     serializer_class = SuppliedProductSerializer
 
     def get_queryset(self):
-        qs = SuppliedProduct.objects.select_related('supplier', 'product').all()
+        # خصوصية: البائع يرى مخزونه فقط، والمجهول لا يرى شيئاً، والإدارة الكل
+        user = self.request.user
+        base = SuppliedProduct.objects.select_related('supplier', 'product')
+        if user.is_staff:
+            qs = base.all()
+        elif hasattr(user, 'supplier'):
+            qs = base.filter(supplier=user.supplier)
+        else:
+            return base.none()
         if self.request.query_params.get('supplier'):
             qs = qs.filter(supplier_id=self.request.query_params['supplier'])
         if self.request.query_params.get('product'):
@@ -351,13 +372,10 @@ class SuppliedProductViewSet(viewsets.ModelViewSet):
         return [IsAuthenticated()]
 
     def perform_create(self, serializer):
-        # ربط البائع الحالي تلقائياً
+        # ربط البائع الحالي تلقائياً — يُسمح للبائع المعلق ببناء كتالوغه
+        # (منتجاته لن تظهر للعملاء قبل الموافقة لأن كل الاستعلامات تفلتر المعتمدين)
         if hasattr(self.request.user, 'supplier'):
-            supplier = self.request.user.supplier
-            from rest_framework.exceptions import PermissionDenied
-            if not supplier.is_approved or not supplier.enabled:
-                raise PermissionDenied('حسابك غير مفعل بعد')
-            serializer.save(supplier=supplier)
+            serializer.save(supplier=self.request.user.supplier)
         else:
             serializer.save()
 

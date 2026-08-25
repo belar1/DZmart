@@ -77,6 +77,7 @@ export default function VendorOrdersPage() {
   const [shipProvider, setShipProvider] = useState('')
   const [shipType, setShipType] = useState<'home' | 'desk'>('home')
   const [busy, setBusy] = useState(false)
+  const [pendingApproval, setPendingApproval] = useState(false)
   // قائمة تغيير الحالة — موضع ثابت على الشاشة كي لا تقصّها حاوية الجدول
   const [statusMenu, setStatusMenu] = useState<{ id: number; top: number; left: number } | null>(null)
   const [syncingId, setSyncingId] = useState(0)
@@ -153,7 +154,13 @@ export default function VendorOrdersPage() {
     setLoading(true)
     api.get('/suppliers/me/orders/')
       .then((res) => setOrders(Array.isArray(res.data) ? res.data : []))
-      .catch(() => setMessage({ type: 'error', text: 'تعذّر جلب الطلبات' }))
+      .catch((err) => {
+        if (err.response?.data?.pending_approval) {
+          setPendingApproval(true)
+        } else {
+          setMessage({ type: 'error', text: 'تعذّر جلب الطلبات' })
+        }
+      })
       .finally(() => setLoading(false))
   }
 
@@ -247,6 +254,17 @@ export default function VendorOrdersPage() {
         </div>
       )}
 
+      {pendingApproval ? (
+        <div className="bg-white rounded-2xl border border-orange-200 p-10 text-center">
+          <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Clock size={32} className="text-orange-500" />
+          </div>
+          <h2 className="text-xl font-bold text-gray-900 mb-2">حسابك في انتظار موافقة الإدارة</h2>
+          <p className="text-gray-500 text-sm max-w-md mx-auto leading-relaxed">ستُفتح صفحة الطلبات وتصلك طلبات العملاء تلقائياً بعد موافقة الإدارة على حسابك. يمكنك تحضير منتجاتك من صفحة «منتجاتي» في هذه الأثناء.</p>
+          <a href="/vendor/products" className="inline-block mt-5 px-6 py-2.5 bg-primary text-white rounded-xl font-bold text-sm hover:bg-primary/90 transition">الذهاب إلى منتجاتي</a>
+        </div>
+      ) : (
+        <>
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-2 mb-5">
         {[
@@ -381,6 +399,9 @@ export default function VendorOrdersPage() {
           </table>
         </div>
       </div>
+
+        </>
+      )}
 
       {/* قائمة تغيير حالة الطلب — فوق كل المحتويات */}
       {statusMenu && (() => {

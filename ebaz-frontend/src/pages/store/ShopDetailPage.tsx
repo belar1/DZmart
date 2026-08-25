@@ -1,87 +1,163 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { Store, ShoppingCart, MapPin } from 'lucide-react'
+import { Store, ShoppingCart, Package, ChevronRight } from 'lucide-react'
 import api from '../../lib/api'
 import { useCart } from '../../store/cartStore'
 
+interface SupplierOffer {
+  supplier_id: number
+  supplier_name: string
+  shop_id?: number | null
+  price: string
+  stock: number
+  stock_status: string
+}
+
+interface ShopProduct {
+  id: number
+  name: string
+  short_description: string
+  category_name: string | null
+  primary_image: { image_url: string } | null
+  min_price: string | null
+  suppliers_available: SupplierOffer[]
+}
+
+interface ShopInfo {
+  id: number
+  name: string
+  public_name: string
+  description: string
+  short_description: string
+  logo_url: string | null
+  is_enabled: boolean
+}
+
 export default function ShopDetailPage() {
   const { id } = useParams()
-  const [shop, setShop] = useState<any>(null)
-  const [products, setProducts] = useState<any[]>([])
+  const [shop, setShop] = useState<ShopInfo | null>(null)
+  const [notFound, setNotFound] = useState(false)
+  const [products, setProducts] = useState<ShopProduct[]>([])
   const [loading, setLoading] = useState(true)
   const { addItem } = useCart()
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const shopRes = await api.get(`/shops/${id}/`)
-        setShop(shopRes.data)
-        const prodRes = await api.get(`/products/?shop=${id}`)
-        setProducts(prodRes.data.results || prodRes.data)
-      } catch (err) {
-        console.error(err)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchData()
+    setShop(null)
+    setProducts([])
+    setNotFound(false)
+    setLoading(true)
+    api.get(`/shops/${id}/`)
+      .then(res => {
+        setShop(res.data)
+        return api.get('/products/', { params: { shop: id } })
+      })
+      .then(res => {
+        const list = Array.isArray(res.data) ? res.data : res.data?.results
+        if (Array.isArray(list)) setProducts(list)
+      })
+      .catch(() => setNotFound(true))
+      .finally(() => setLoading(false))
   }, [id])
 
-  if (!loading && !shop) return <div className="min-h-screen flex items-center justify-center">المتجر غير موجود</div>
+  if (notFound) return (
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
+      <div className="text-center">
+        <Store size={64} className="mx-auto mb-4 text-gray-300" />
+        <h2 className="text-2xl font-bold text-gray-600 mb-2">المتجر غير موجود</h2>
+        <Link to="/shops" className="text-primary hover:underline">العودة إلى المتاجر</Link>
+      </div>
+    </div>
+  )
+
+  if (loading) return (
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
+      <div className="w-full h-64 max-w-md animate-pulse bg-white rounded-2xl border border-gray-100" />
+    </div>
+  )
+
+  const priceOf = (p: ShopProduct) => Number(p.min_price ?? NaN)
 
   return (
-    <>
-      {/* Header */}
-      <div className="bg-white border-b border-gray-100 py-10">
-        <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row items-center gap-8">
-            <div className="w-24 h-24 md:w-32 md:h-32 bg-primary/10 rounded-3xl flex items-center justify-center text-primary shadow-inner">
-              <Store size={48} />
-            </div>
-            <div className="text-center md:text-right flex-1">
-              <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2">{shop?.public_name || shop?.name}</h1>
-              <p className="text-gray-500 max-w-2xl mb-4">{shop?.description}</p>
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm text-gray-400">
-                <span className="flex items-center gap-1"><MapPin size={16} /> الجزائر</span>
-                <span className="flex items-center gap-1 font-bold text-green-600 bg-green-50 px-3 py-1 rounded-full">بائع موثوق</span>
-              </div>
+    <div className="min-h-screen bg-gray-50" dir="rtl">
+      <div className="container mx-auto px-4 py-8">
+        <nav className="flex items-center gap-2 text-sm text-gray-500 mb-8">
+          <Link to="/" className="hover:text-primary">الرئيسية</Link>
+          <ChevronRight size={14} className="rotate-180" />
+          <Link to="/shops" className="hover:text-primary">المتاجر</Link>
+          <ChevronRight size={14} className="rotate-180" />
+          <span className="text-gray-800 font-medium">{shop?.public_name}</span>
+        </nav>
+
+        {/* ترويسة المتجر */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 mb-8 flex flex-col md:flex-row items-center gap-8">
+          <div className="w-28 h-28 rounded-3xl bg-primary/5 border border-primary/10 flex items-center justify-center overflow-hidden shrink-0">
+            {shop?.logo_url ? (
+              <img src={shop.logo_url} alt={shop.public_name} className="w-full h-full object-cover" />
+            ) : (
+              <Store size={52} className="text-primary/40" />
+            )}
+          </div>
+          <div className="flex-1 text-center md:text-right">
+            <h1 className="text-2xl font-extrabold text-gray-900">{shop?.public_name}</h1>
+            {(shop?.short_description || shop?.description) && (
+              <p className="text-gray-500 text-sm mt-2 line-clamp-2">{shop.short_description || shop.description}</p>
+            )}
+            <div className="flex items-center justify-center md:justify-start gap-4 mt-3 text-sm">
+              <span className="inline-flex items-center gap-1.5 text-green-600 font-semibold">
+                <span className="w-2 h-2 rounded-full bg-green-500" /> متجر مفعّل
+              </span>
+              <span className="text-gray-400">{products.length} منتج متوفر</span>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Products */}
-      <div className="bg-gray-50 py-12 min-h-screen">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold text-gray-900">منتجات المتجر</h2>
-            <div className="text-sm text-gray-500">{products.length} منتج</div>
+        {/* منتجات المتجر */}
+        <h2 className="text-xl font-extrabold text-gray-900 mb-4">منتجات المتجر</h2>
+        {products.length === 0 ? (
+          <div className="text-center py-20 text-gray-400 bg-white rounded-2xl border border-gray-100">
+            <Package size={48} className="mx-auto mb-3 opacity-30" />
+            <p className="text-lg">لا توجد منتجات متوفرة في هذا المتجر حالياً</p>
           </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-            {products.map((product: any) => (
-              <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition border border-gray-100 flex flex-col">
-                <Link to={`/products/${product.id}`} className="aspect-square bg-gray-100 block">
-                  <img src={product.image || 'https://via.placeholder.com/300'} alt={product.name} className="w-full h-full object-cover" />
-                </Link>
-                <div className="p-4 flex flex-col flex-1">
-                  <Link to={`/products/${product.id}`}>
-                    <h3 className="font-bold text-gray-800 line-clamp-2 text-sm mb-2">{product.name}</h3>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {products.map(product => {
+              const offer = product.suppliers_available[0]
+              const price = priceOf(product)
+              return (
+                <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 group flex flex-col">
+                  <Link to={`/products/${product.id}`} className="relative overflow-hidden aspect-square block bg-gray-50">
+                    {product.primary_image?.image_url ? (
+                      <img src={product.primary_image.image_url} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-gray-300">
+                        <Package size={44} />
+                      </div>
+                    )}
+                    {offer?.stock_status === 'low' && (
+                      <div className="absolute top-2 right-2 bg-orange-500 text-white text-[10px] px-2 py-1 rounded-md font-bold">مخزون محدود</div>
+                    )}
                   </Link>
-                  <div className="mt-auto flex items-center justify-between">
-                    <span className="text-primary font-extrabold">{Number(product.default_price_value).toLocaleString()} دج</span>
-                    <button 
-                      onClick={() => addItem({ id: product.id, name: product.name, price: product.default_price_value, quantity: 1, vendor_name: shop?.name, supplier_id: shop?.id })}
-                      className="p-2 bg-primary/5 text-primary hover:bg-primary hover:text-white rounded-full transition">
-                      <ShoppingCart size={18} />
-                    </button>
+                  <div className="p-4 flex flex-col flex-1">
+                    <Link to={`/products/${product.id}`}>
+                      <h3 className="font-bold text-gray-800 text-sm line-clamp-2 leading-tight mb-2 hover:text-primary transition">{product.name}</h3>
+                    </Link>
+                    <div className="flex items-center justify-between mt-auto">
+                      <span className="text-base font-extrabold text-primary">{price.toLocaleString('ar-DZ')} دج</span>
+                      <button
+                        onClick={() => offer && addItem({ id: product.id, name: product.name, price, quantity: 1, image: product.primary_image?.image_url, vendor_name: offer.supplier_name, supplier_id: offer.supplier_id })}
+                        className="p-2 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition disabled:opacity-40"
+                        disabled={!offer}>
+                        <ShoppingCart size={16} />
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
-        </div>
-      </div>
-    </>
+        )
+      }
+    </div>
+    </div>
   )
 }
