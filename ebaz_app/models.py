@@ -80,7 +80,7 @@ class Supplier(models.Model):
         User, on_delete=models.CASCADE, related_name='supplier',
         null=True, blank=True, verbose_name=_('المستخدم')
     )
-    name = models.CharField(max_length=64, verbose_name=_('اسم المتجر'))
+    name = models.CharField(max_length=64, verbose_name=_('اسم البائع'))
     type = models.IntegerField(
         choices=SupplierType.choices,
         default=SupplierType.EXTERNAL,
@@ -116,7 +116,7 @@ class Supplier(models.Model):
 
 class Shop(models.Model):
     """نموذج المتجر"""
-    name = models.CharField(max_length=64, verbose_name=_('الاسم'))
+    name = models.CharField(max_length=64, verbose_name=_('اسم المتجر'))
     public_name = models.CharField(max_length=64, verbose_name=_('الاسم العام'))
     status = models.IntegerField(
         choices=ShopStatus.choices,
