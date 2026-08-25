@@ -7,6 +7,7 @@ import api from '../../lib/api'
 // عرض بائع متاح كما يرجعه ProductListSerializer
 interface SupplierOffer {
   supplier_id: number
+  shop_id?: number | null
   supplier_name: string
   price: string
   stock: number
@@ -215,7 +216,7 @@ export default function ProductsPage() {
                     )}
                   </Link>
                   <div className="p-4 flex flex-col flex-1">
-                    <Link to={`/shops/${offer?.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-primary transition">
+                    <Link to={`/shops/${offer?.shop_id ?? offer?.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-primary transition">
                       <Store size={11} /> {offer?.supplier_name || '—'}
                     </Link>
                     <Link to={`/products/${product.id}`}>

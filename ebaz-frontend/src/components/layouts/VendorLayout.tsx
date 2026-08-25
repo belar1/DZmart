@@ -62,10 +62,10 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
           <div className="px-6 py-4 border-b border-gray-100 bg-primary/5">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg">
-                {user.username?.charAt(0).toUpperCase()}
+                {(user.supplier_name || user.username)?.charAt(0).toUpperCase()}
               </div>
               <div>
-                <div className="font-bold text-gray-900 text-sm">{user.username}</div>
+                <div className="font-bold text-gray-900 text-sm">{user.supplier_name || user.first_name || user.username}</div>
                 <div className={`text-xs font-medium ${user.is_approved ? 'text-green-600' : 'text-orange-500'}`}>
                   {user.is_approved ? '✅ موافق عليه' : '⏳ في انتظار الموافقة'}
                 </div>
@@ -92,7 +92,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
 
         {/* Footer */}
         <div className="p-4 border-t border-gray-100">
-          <Link to={user?.supplier_id ? `/shops/${user.supplier_id}` : '/'} className="flex items-center gap-2 px-4 py-2 text-sm text-gray-500 hover:text-primary transition mb-1">
+          <Link to={user?.shop_id ? `/shops/${user.shop_id}` : '/shops'} className="flex items-center gap-2 px-4 py-2 text-sm text-gray-500 hover:text-primary transition mb-1">
             <Store size={16} /> زيارة متجري
           </Link>
           <button onClick={handleLogout} className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-50 rounded-xl transition">

@@ -9,6 +9,7 @@ interface User {
   last_name: string
   role: 'customer' | 'vendor' | 'admin'
   supplier_id?: number
+  shop_id?: number
   is_approved?: boolean
   supplier_name?: string
 }

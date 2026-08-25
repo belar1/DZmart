@@ -105,8 +105,6 @@ class Supplier(models.Model):
         ordering = ['name']
 
     def __str__(self):
-        if self.user:
-            return f"{self.name} (@{self.user.username})"
         return self.name
 
     @property

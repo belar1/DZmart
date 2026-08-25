@@ -68,15 +68,7 @@ class GroupAdmin(BaseGroupAdmin, ModelAdmin):
 
 @admin.register(Supplier)
 class SupplierAdmin(ModelAdmin):
-    list_display = ['name_col', 'username_col', 'type', 'enabled', 'is_approved', 'stock_managed', 'created_on']
-
-    @admin.display(description=_('اسم البائع'), ordering='name')
-    def name_col(self, obj):
-        return obj.name
-
-    @admin.display(description=_('اسم المستخدم'), ordering='user__username')
-    def username_col(self, obj):
-        return f"@{obj.user.username}" if obj.user else '-'
+    list_display = ['name', 'type', 'enabled', 'is_approved', 'stock_managed', 'created_on']
     list_filter = ['type', 'enabled', 'is_approved', 'stock_managed']
     search_fields = ['name', 'description']
     readonly_fields = ['created_on', 'modified_on']
@@ -133,15 +125,7 @@ class SupplierShopAdmin(ModelAdmin):
 
 @admin.register(Shop)
 class ShopAdmin(ModelAdmin):
-    list_display = ['name', 'public_name', 'vendor_col', 'status', 'currency', 'created_on']
-
-    @admin.display(description=_('البائع المرتبط'))
-    def vendor_col(self, obj):
-        names = [
-            f"{link.supplier.name} (@{link.supplier.user.username})" if link.supplier.user else link.supplier.name
-            for link in obj.supplier_shops.select_related('supplier', 'supplier__user') if link.supplier
-        ]
-        return ', '.join(names) if names else '-'
+    list_display = ['name', 'public_name', 'status', 'currency', 'created_on']
 
     list_filter = ['status', 'currency']
     search_fields = ['name', 'public_name', 'description']

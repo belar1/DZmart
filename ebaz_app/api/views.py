@@ -209,7 +209,7 @@ class VendorShopView(APIView):
             'id': shop.id,
             'name': shop.name,
             'public_name': shop.public_name,
-            'description': shop.description,
+            'description': supplier.description or shop.description,
             'short_description': shop.short_description,
             'currency': shop.currency,
             'email': supplier.user.email if supplier.user else '',
@@ -222,17 +222,6 @@ class VendorShopView(APIView):
         if error:
             return error
         shop = self._get_or_create_shop(supplier)
-        if 'supplier_name' in data:
-            new_name = str(data['supplier_name']).strip()
-            if not new_name:
-                return Response({'error': 'اسم البائع لا يمكن أن يكون فارغاً'}, status=status.HTTP_400_BAD_REQUEST)
-            supplier.name = new_name
-            supplier.save(update_fields=['name'])
-            # اسم المتجر الداخلي يتبع اسم البائع (الاسم العلني منفصل للعملاء)
-            for link in supplier.supplier_shops.select_related('shop'):
-                link.shop.name = new_name
-                link.shop.save(update_fields=['name'])
-
         return Response(self._serialize(supplier, shop))
 
     def patch(self, request):
@@ -242,7 +231,10 @@ class VendorShopView(APIView):
         shop = self._get_or_create_shop(supplier)
 
         data = request.data
-        shop_fields = ['name', 'public_name', 'description', 'short_description']
+        if 'description' in data:
+            supplier.description = data['description']
+            supplier.save(update_fields=['description'])
+        shop_fields = ['name', 'public_name', 'short_description']
         for field in shop_fields:
             if field in data:
                 setattr(shop, field, data[field])

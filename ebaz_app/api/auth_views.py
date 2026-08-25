@@ -7,6 +7,8 @@ from rest_framework import status, generics
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.authentication import SessionAuthentication
+from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
@@ -122,6 +124,7 @@ class LoginView(APIView):
 
 class MeView(APIView):
     """بيانات المستخدم الحالي"""
+    authentication_classes = [SessionAuthentication, JWTAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
@@ -136,6 +139,10 @@ class MeView(APIView):
             extra['supplier_id'] = user.supplier.id
             extra['is_approved'] = user.supplier.is_approved
             extra['supplier_name'] = user.supplier.name
+            # معرف متجر البائع — لروابط «زيارة متجري» من لحظة الدخول
+            shop_link = user.supplier.supplier_shops.select_related('shop').first()
+            if shop_link:
+                extra['shop_id'] = shop_link.shop_id
 
         return Response({
             'id': user.id,

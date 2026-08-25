@@ -117,9 +117,10 @@ class VendorRegisterSerializer(serializers.Serializer):
             email=validated_data['email'],
             password=validated_data['password'],
         )
+        # اسم البائع = اسم الدخول، واسم المتجر (العلني) يبقى منفصلاً له
         supplier = Supplier.objects.create(
             user=user,
-            name=validated_data['shop_name'],
+            name=validated_data['username'],
             phone=validated_data.get('phone', ''),
             description=validated_data.get('description', ''),
             is_approved=False,
@@ -128,9 +129,9 @@ class VendorRegisterSerializer(serializers.Serializer):
         # حتى يجده المسؤول في الإدارة (بائعو المتاجر) مباشرة دون أن
         # يضطر البائع لفتح صفحة إعدادات المتجر أولاً
         shop = Shop.objects.create(
-            name=supplier.name,
-            public_name=supplier.name,
-            description=supplier.description,
+            name=validated_data['username'],
+            public_name=validated_data['shop_name'],
+            description=validated_data.get('description', ''),
         )
         SupplierShop.objects.create(
             supplier=supplier, shop=shop, is_approved=supplier.is_approved,
@@ -198,6 +199,7 @@ def _suppliers_payload(obj):
         {
             'supplier_id': sp.supplier.id,
             'supplier_name': sp.supplier.name,
+            'shop_id': sp.supplier.supplier_shops.select_related('shop').first().shop_id if sp.supplier.supplier_shops.exists() else None,
             'price': str(sp.selling_price),
             'stock': sp.logical_count,
             'stock_status': sp.stock_status,
