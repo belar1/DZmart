@@ -7,7 +7,6 @@ import api from '../lib/api'
 // Customer registration page component
 export default function RegisterPage() {
   const { isLoggedIn } = useAuth()
-  if (isLoggedIn()) return <Navigate to="/" replace />
 
   const [form, setForm] = useState({
     username: '',
@@ -92,6 +91,9 @@ export default function RegisterPage() {
     )
   }
 
+
+  // المسجل من قبل (عند تحميل الصفحة) يُحوَّل مباشرة — بعد كل الخطافات التزاماً بقواعد React
+  if (isLoggedIn()) return <Navigate to="/" replace />
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 to-indigo-50 flex items-center justify-center p-4 py-12" dir="rtl">
       <div className="w-full max-w-lg">

@@ -14,8 +14,6 @@ function slugify(text: string) {
 }
 
 export default function VendorRegisterPage() {
-  const { isLoggedIn } = useAuth()
-  if (isLoggedIn()) return <Navigate to="/vendor/dashboard" replace />
 
   const [form, setForm] = useState({
     username: '',
@@ -32,8 +30,11 @@ export default function VendorRegisterPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
-  const { login } = useAuth()
+  const { login, isLoggedIn } = useAuth()
   const navigate = useNavigate()
+
+  // المسجل من قبل (عند تحميل الصفحة) يُحوَّل مباشرة — بعد كل الخطافات التزاماً بقواعد React
+  if (isLoggedIn()) return <Navigate to="/vendor/dashboard" replace />
 
   const handleShopName = (val: string) => {
     setForm({ ...form, shop_name: val })
