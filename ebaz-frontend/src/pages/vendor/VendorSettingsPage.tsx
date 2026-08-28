@@ -3,6 +3,10 @@ import { Store, Camera, Pencil, Check, X, AlertCircle, CheckCircle, Loader2 } fr
 import VendorLayout from '../../components/layouts/VendorLayout'
 import { useAuth } from '../../store/authStore'
 import api from '../../lib/api'
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card'
+import { Input } from '../../components/ui/input'
+import { Textarea } from '../../components/ui/textarea'
+import { Button } from '../../components/ui/button'
 
 // حقول الإعدادات — كل حقل يُعدَّل وحده بأيقونة القلم
 const FIELDS = [
@@ -72,109 +76,160 @@ export default function VendorSettingsPage() {
     <VendorLayout>
       <div className="max-w-4xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-2xl font-extrabold text-gray-900">إعدادات المتجر</h1>
-          <p className="text-gray-500 mt-1">انقر على القلم بجانب أي حقل لتعديله</p>
+          <h1 className="text-2xl font-extrabold text-foreground">إعدادات المتجر</h1>
+          <p className="text-muted-foreground mt-1">انقر على القلم بجانب أي حقل لتعديله</p>
         </div>
 
         {message && (
-          <div className={`flex items-center gap-2 px-4 py-3 rounded-xl mb-6 text-sm border ${message.type === 'success' ? 'bg-green-50 text-green-600 border-green-100' : 'bg-red-50 text-red-600 border-red-100'}`}>
+          <div className={`flex items-center gap-2 px-4 py-3 rounded-xl mb-6 text-sm border ${
+            message.type === 'success'
+              ? 'bg-green-50 text-green-600 border-green-200'
+              : 'bg-destructive/10 text-destructive border-destructive/20'
+          }`}>
             {message.type === 'success' ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
             {message.text}
-            <button onClick={() => setMessage(null)} className="mr-auto text-gray-400 hover:text-gray-600">✕</button>
+            <button
+              onClick={() => setMessage(null)}
+              className="mr-auto text-muted-foreground hover:text-foreground"
+            >
+              ✕
+            </button>
           </div>
         )}
 
         {/* الهوية البصرية */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
-          <h2 className="font-bold text-gray-900 mb-6 flex items-center gap-2 text-lg">
-            <Camera size={20} className="text-primary" /> الهوية البصرية
-          </h2>
-          <div className="flex items-center gap-8">
-            <div className="relative group">
-              <input type="file" ref={fileInputRef} className="hidden" accept="image/*" />
-              <div className="w-32 h-32 bg-primary/5 rounded-3xl flex items-center justify-center text-primary border-2 border-dashed border-primary/20 overflow-hidden">
-                <Store size={48} />
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Camera size={20} className="text-primary" /> الهوية البصرية
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center gap-8">
+              <div className="relative group">
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  className="hidden"
+                  accept="image/*"
+                />
+                <div className="w-32 h-32 bg-primary/5 rounded-3xl flex items-center justify-center text-primary border-2 border-dashed border-primary/20 overflow-hidden">
+                  <Store size={48} />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="absolute -bottom-2 -right-2 bg-white shadow-lg border border-gray-100 p-2 rounded-full text-primary hover:scale-110 transition"
+                >
+                  <Camera size={18} />
+                </button>
               </div>
-              <button type="button" onClick={() => fileInputRef.current?.click()}
-                className="absolute -bottom-2 -right-2 bg-white shadow-lg border border-gray-100 p-2 rounded-full text-primary hover:scale-110 transition">
-                <Camera size={18} />
-              </button>
+              <div className="flex-1">
+                <div className="font-bold text-foreground">شعار المتجر</div>
+                <p className="text-xs text-muted-foreground mt-1">يفضل استخدام صورة مربعة بحجم 512x512 بكسل على الأقل. صيغ JPG أو PNG.</p>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="mt-3 text-sm font-bold text-primary hover:underline"
+                >
+                  تغيير الصورة
+                </button>
+              </div>
             </div>
-            <div className="flex-1">
-              <div className="font-bold text-gray-800">شعار المتجر</div>
-              <p className="text-xs text-gray-400 mt-1">يفضل استخدام صورة مربعة بحجم 512x512 بكسل على الأقل. صيغ JPG أو PNG.</p>
-              <button type="button" onClick={() => fileInputRef.current?.click()} className="mt-3 text-sm font-bold text-primary hover:underline">تغيير الصورة</button>
-            </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
         {/* معلومات المتجر — كل حقل بقلم تعديل مستقل */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-          <h2 className="font-bold text-gray-900 mb-2 flex items-center gap-2 text-lg">
-            <Store size={20} className="text-primary" /> معلومات المتجر
-          </h2>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Store size={20} className="text-primary" /> معلومات المتجر
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+              {FIELDS.map(f => {
+                const editing = editField === f.key
+                const value = form[f.key] || ''
+                return (
+                  <div
+                    key={f.key}
+                    className={`border border-border rounded-xl p-4 bg-muted/30 transition-colors hover:bg-muted/50 ${
+                      f.type === 'textarea' ? 'md:col-span-2' : ''
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <div className="text-xs text-muted-foreground">{f.label}</div>
+                      <div className="flex items-center gap-1">
+                        {editing ? (
+                          <>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => saveField(f.key)}
+                              disabled={savingField === f.key}
+                              title="حفظ"
+                              className="h-8 w-8 bg-green-50 text-green-600 hover:bg-green-100 hover:text-green-700"
+                            >
+                              {savingField === f.key ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
+                            </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => cancelEdit(f.key)}
+                              title="إلغاء"
+                              className="h-8 w-8 bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                            >
+                              <X size={15} />
+                            </Button>
+                          </>
+                        ) : (
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => startEdit(f.key)}
+                            title="تعديل"
+                            className="h-8 w-8 text-primary hover:bg-primary/10 hover:text-primary"
+                          >
+                            <Pencil size={15} />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-          {FIELDS.map(f => {
-            const editing = editField === f.key
-            const value = form[f.key] || ''
-            return (
-              <div key={f.key} className={`border border-gray-100 rounded-xl p-4 bg-gray-50/40 ${f.type === 'textarea' ? 'md:col-span-2' : ''}`}>
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <div className="text-xs text-gray-400">{f.label}</div>
-                  <div className="flex items-center gap-1">
                     {editing ? (
-                      <>
-                        <button onClick={() => saveField(f.key)} disabled={savingField === f.key} title="حفظ"
-                          className="p-1.5 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition disabled:opacity-50">
-                          {savingField === f.key ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
-                        </button>
-                        <button onClick={() => cancelEdit(f.key)} title="إلغاء"
-                          className="p-1.5 bg-gray-100 text-gray-500 rounded-lg hover:bg-gray-200 transition">
-                          <X size={15} />
-                        </button>
-                      </>
+                      f.type === 'textarea' ? (
+                        <Textarea
+                          autoFocus
+                          rows={3}
+                          value={form[f.key]}
+                          onChange={e => setForm({ ...form, [f.key]: e.target.value })}
+                          placeholder={f.placeholder}
+                          className="border-primary/40 focus-visible:ring-primary/20 bg-background"
+                        />
+                      ) : (
+                        <Input
+                          type={f.type}
+                          autoFocus
+                          value={form[f.key]}
+                          onChange={e => setForm({ ...form, [f.key]: e.target.value })}
+                          onKeyDown={e => { if (e.key === 'Enter') saveField(f.key) }}
+                          placeholder={f.placeholder}
+                          className="border-primary/40 focus-visible:ring-primary/20 bg-background"
+                        />
+                      )
                     ) : (
-                      <button onClick={() => startEdit(f.key)} title="تعديل"
-                        className="p-1.5 text-primary hover:bg-primary/10 rounded-lg transition">
-                        <Pencil size={15} />
-                      </button>
+                      <div className="text-sm text-foreground whitespace-pre-wrap break-words">
+                        {value || <span className="text-muted-foreground/50">غير محدد</span>}
+                      </div>
                     )}
+                    {f.hint && <div className="text-[10px] text-muted-foreground mt-1.5">{f.hint}</div>}
                   </div>
-                </div>
-
-                {editing ? (
-                  f.type === 'textarea' ? (
-                    <textarea
-                      autoFocus
-                      rows={3}
-                      value={form[f.key]}
-                      onChange={e => setForm({ ...form, [f.key]: e.target.value })}
-                      placeholder={f.placeholder}
-                      className="w-full border border-primary/40 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary resize-none bg-white text-gray-800"
-                    />
-                  ) : (
-                    <input
-                      type={f.type}
-                      autoFocus
-                      value={form[f.key]}
-                      onChange={e => setForm({ ...form, [f.key]: e.target.value })}
-                      onKeyDown={e => { if (e.key === 'Enter') saveField(f.key) }}
-                      placeholder={f.placeholder}
-                      className="w-full border border-primary/40 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary bg-white text-gray-800"
-                    />
-                  )
-                ) : (
-                  <div className="text-sm text-gray-800 whitespace-pre-wrap break-words">
-                    {value || <span className="text-gray-300">غير محدد</span>}
-                  </div>
-                )}
-                {f.hint && <div className="text-[10px] text-gray-400 mt-1.5">{f.hint}</div>}
-              </div>
-            )
-          })}
-          </div>
-        </div>
+                )
+              })}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </VendorLayout>
   )

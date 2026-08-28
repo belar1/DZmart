@@ -2,6 +2,11 @@ import { useState, useEffect } from 'react'
 import { Truck, Settings, CheckCircle, XCircle, Eye, EyeOff, Save, Trash2, Loader2, Zap, Globe } from 'lucide-react'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
+import { Card, CardContent } from '../../components/ui/card'
+import { Button } from '../../components/ui/button'
+import { Input } from '../../components/ui/input'
+import { Badge } from '../../components/ui/badge'
+import { EmptyState } from '../../components/ui/empty-state'
 
 interface ProviderField {
   key: string
@@ -119,11 +124,9 @@ export default function VendorDeliveryPage() {
           >
             <Zap size={15} />
             API مباشر
-            <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
-              activeTab === 'direct' ? 'bg-primary/10 text-primary' : 'bg-gray-200 text-gray-500'
-            }`}>
+            <Badge variant={activeTab === 'direct' ? 'default' : 'secondary'} className="text-xs">
               {directProviders.length}
-            </span>
+            </Badge>
           </button>
           <button
             onClick={() => setActiveTab('ecotrack')}
@@ -135,11 +138,9 @@ export default function VendorDeliveryPage() {
           >
             <Globe size={15} />
             منصة Ecotrack
-            <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
-              activeTab === 'ecotrack' ? 'bg-primary/10 text-primary' : 'bg-gray-200 text-gray-500'
-            }`}>
+            <Badge variant={activeTab === 'ecotrack' ? 'default' : 'secondary'} className="text-xs">
               {ecotrackProviders.length}
-            </span>
+            </Badge>
           </button>
         </div>
 
@@ -161,24 +162,29 @@ export default function VendorDeliveryPage() {
             <Loader2 className="animate-spin text-primary" size={40} />
           </div>
         ) : displayedProviders.length === 0 ? (
-          <div className="bg-white rounded-2xl p-12 text-center shadow-sm border border-gray-100">
-            <Truck size={48} className="text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500 font-medium">لا توجد شركات توصيل متاحة حالياً</p>
-            <p className="text-gray-400 text-sm mt-1">يقوم المسؤول بتفعيل الشركات المتاحة</p>
-          </div>
+          <Card>
+            <CardContent className="p-12 text-center">
+              <EmptyState
+                icon={Truck}
+                title="لا توجد شركات توصيل متاحة حالياً"
+                description="يقوم المسؤول بتفعيل الشركات المتاحة"
+              />
+            </CardContent>
+          </Card>
         ) : (
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5 gap-3">
             {displayedProviders.map(provider => {
               const logoUrl = toProxyUrl(provider.logo_url)
               return (
-                <div key={provider.provider_id}
-                  className={`bg-white rounded-xl border-2 shadow-sm transition-all overflow-hidden flex flex-col group ${
+                <Card
+                  key={provider.provider_id}
+                  className={`overflow-hidden flex flex-col group transition-all ${
                     provider.is_enabled
-                      ? 'border-primary/40 shadow-primary/10'
-                      : 'border-gray-100 hover:border-gray-200 hover:shadow-md'
-                  }`}>
-
-                  {/* Logo Area - العودة للحجم الصغير الذي كانت فيه الصور واضحة */}
+                      ? 'border-primary/40 shadow-primary/10 shadow-md'
+                      : 'hover:shadow-md'
+                  }`}
+                >
+                  {/* Logo Area */}
                   <div className="relative w-full aspect-[4/3] bg-gray-50 flex items-center justify-center overflow-hidden p-3">
                     {logoUrl ? (
                       <img
@@ -197,54 +203,59 @@ export default function VendorDeliveryPage() {
 
                     {/* Active badge */}
                     {provider.is_enabled && (
-                      <div className="absolute top-1.5 right-1.5 bg-green-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow">
+                      <Badge variant="success" className="absolute top-1.5 right-1.5 text-[8px] px-1.5 py-0.5 gap-0.5">
                         <CheckCircle size={8} /> مفعّل
-                      </div>
+                      </Badge>
                     )}
                   </div>
 
-                  {/* Card Footer - الأزرار والنصوص بحجم مناسب للبطاقة */}
-                  <div className="p-2.5 flex flex-col gap-1.5 border-t border-gray-50">
+                  {/* Card Footer */}
+                  <CardContent className="p-2.5 flex flex-col gap-1.5">
                     <h3 className="font-bold text-gray-800 text-[10px] text-center leading-tight line-clamp-2">
                       {provider.name}
                     </h3>
 
                     {provider.is_enabled ? (
                       <div className="flex gap-1">
-                        <button
+                        <Button
+                          size="sm"
+                          variant="outline"
                           onClick={() => openModal(provider)}
-                          className="flex-1 flex items-center justify-center gap-0.5 py-1 text-[10px] font-semibold text-gray-600 bg-gray-50 border border-gray-200 rounded-lg hover:border-primary hover:text-primary transition"
+                          className="flex-1 h-7 text-[10px] font-semibold text-gray-600 px-1"
                         >
                           <Settings size={10} /> إعداد
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
                           onClick={() => handleDelete(provider.provider_id)}
-                          className="p-1 text-red-400 hover:bg-red-50 rounded-lg border border-gray-100 transition"
                           title="إلغاء التفعيل"
+                          className="h-7 w-7 text-red-400 hover:bg-red-50 hover:text-red-500"
                         >
                           <Trash2 size={10} />
-                        </button>
+                        </Button>
                       </div>
                     ) : (
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => openModal(provider)}
-                        className="w-full flex items-center justify-center gap-0.5 py-1.5 text-[11px] font-bold text-white bg-primary hover:bg-primary/90 rounded-lg transition shadow-sm"
+                        className="h-7 text-[11px] font-bold gap-0.5"
                       >
                         <Truck size={11} /> ربط الآن
-                      </button>
+                      </Button>
                     )}
-                  </div>
-                </div>
+                  </CardContent>
+                </Card>
               )
             })}
           </div>
         )}
       </div>
 
-      {/* Modal */}
+      {/* Modal — شادكن Dialog */}
       {activeModal && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" dir="rtl">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+          <Card className="w-full max-w-md overflow-hidden">
             {/* Modal Header */}
             <div className="bg-gradient-to-l from-primary/5 to-primary/10 px-6 py-5 border-b border-primary/10 flex items-center gap-3">
               {toProxyUrl(activeModal.logo_url) ? (
@@ -262,8 +273,7 @@ export default function VendorDeliveryPage() {
               </div>
             </div>
 
-            {/* Modal Body */}
-            <div className="p-6 space-y-4">
+            <CardContent className="p-6 space-y-4">
               {message && (
                 <div className={`flex items-center gap-2 p-3 rounded-xl text-sm font-medium ${
                   message.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
@@ -277,18 +287,18 @@ export default function VendorDeliveryPage() {
                 <div key={field.key}>
                   <label className="block text-sm font-semibold text-gray-700 mb-1.5">{field.label}</label>
                   <div className="relative">
-                    <input
+                    <Input
                       type={field.type === 'password' && !showFields[field.key] ? 'password' : 'text'}
                       value={formValues[field.key] || ''}
                       onChange={e => setFormValues({ ...formValues, [field.key]: e.target.value })}
                       placeholder={field.placeholder}
-                      className="w-full border border-gray-200 rounded-xl px-4 py-3 pr-11 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm font-mono"
+                      className="pr-11 font-mono"
                     />
                     {field.type === 'password' && (
                       <button
                         type="button"
                         onClick={() => setShowFields({ ...showFields, [field.key]: !showFields[field.key] })}
-                        className="absolute left-3 top-3 text-gray-400 hover:text-gray-600"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                       >
                         {showFields[field.key] ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
@@ -300,26 +310,27 @@ export default function VendorDeliveryPage() {
               <div className="bg-amber-50 border border-amber-100 rounded-xl p-3 text-xs text-amber-700 leading-relaxed">
                 🔒 مفاتيحك محفوظة بشكل آمن ولا يمكن لأحد الاطلاع عليها إلا أنت.
               </div>
-            </div>
+            </CardContent>
 
             {/* Modal Footer */}
             <div className="px-6 pb-6 flex gap-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setActiveModal(null)}
-                className="flex-1 py-2.5 border border-gray-200 text-gray-600 rounded-xl font-medium hover:border-gray-300 transition text-sm"
+                className="flex-1"
               >
                 إلغاء
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1 py-2.5 bg-primary text-white rounded-xl font-bold hover:bg-primary/90 transition text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+                className="flex-1 gap-2"
               >
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 حفظ الإعدادات
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
         </div>
       )}
     </VendorLayout>
