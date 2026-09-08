@@ -26,6 +26,7 @@ function PageViewTracker() {
 initAnalytics()
 
 import StoreLayout from './components/layouts/StoreLayout'
+import UserLayout from './components/layouts/UserLayout'
 import HomePage from './pages/store/HomePage'
 import ProductsPage from './pages/store/ProductsPage'
 import ProductDetailPage from './pages/store/ProductDetailPage'
@@ -50,10 +51,10 @@ import { useAuth } from './store/authStore'
 import { initAnalytics, trackPageView } from './lib/analytics'
 
 function ProtectedVendorRoute({ children }: { children: React.ReactNode }) {
-  const { isLoggedIn, isVendor } = useAuth()
+  const { isLoggedIn, isVendor, isAdmin } = useAuth()
   if (!isLoggedIn()) return <Navigate to="/vendor/login" replace />
-  // الإدارة تُشرف من لوحة django — منطقة البائعين للبائع فقط
-  if (!isVendor()) return <Navigate to="/" replace />
+  // البائع أو الأدمن (للمعاينة من لوحة الإدارة) يدخلان منطقة البائع
+  if (!isVendor() && !isAdmin()) return <Navigate to="/" replace />
   return <>{children}</>
 }
 
@@ -72,6 +73,10 @@ export default function App() {
           <Route path="/shops/:id" element={<ShopDetailPage />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
+        </Route>
+
+        {/* User Profile Routes (داخل UserLayout فقط — بدون Navbar/Footer) */}
+        <Route element={<UserLayout />}>
           <Route path="/profile/orders" element={<CustomerOrdersPage />} />
           <Route path="/profile/settings" element={<CustomerSettingsPage />} />
         </Route>

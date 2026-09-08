@@ -87,24 +87,24 @@ export default function VendorDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Orders — شادكن Card */}
         <Card className="lg:col-span-2 overflow-hidden">
-          <CardHeader className="flex-row items-center justify-between space-y-0 p-5 border-b border-gray-100">
-            <h2 className="font-bold text-gray-900 flex items-center gap-2">
+          <CardHeader className="flex-row items-center justify-between space-y-0 p-6 border-b border-slate-100">
+            <h2 className="font-bold text-slate-900 flex items-center gap-2">
               <ShoppingBag size={18} className="text-primary" /> آخر الطلبات
             </h2>
-            <Link to="/vendor/orders" className="text-sm text-primary hover:underline flex items-center gap-1">
+            <Link to="/vendor/orders" className="text-sm text-primary hover:underline flex items-center gap-1 font-medium">
               عرض الكل <Eye size={14} />
             </Link>
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50">
+                <thead className="bg-slate-50">
                   <tr>
-                    <th className="text-right px-5 py-3 text-gray-500 font-medium">#</th>
-                    <th className="text-right px-5 py-3 text-gray-500 font-medium">العميل</th>
-                    <th className="text-right px-5 py-3 text-gray-500 font-medium">المنتج</th>
-                    <th className="text-right px-5 py-3 text-gray-500 font-medium">السعر</th>
-                    <th className="text-right px-5 py-3 text-gray-500 font-medium">الحالة</th>
+                    <th className="text-right px-6 py-4 text-slate-500 font-semibold">#</th>
+                    <th className="text-right px-6 py-4 text-slate-500 font-semibold">العميل</th>
+                    <th className="text-right px-6 py-4 text-slate-500 font-semibold">المنتج</th>
+                    <th className="text-right px-6 py-4 text-slate-500 font-semibold">السعر</th>
+                    <th className="text-right px-6 py-4 text-slate-500 font-semibold">الحالة</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
@@ -128,17 +128,17 @@ export default function VendorDashboard() {
                     stats.recent_orders.map(order => {
                       const s = STATUS_MAP[order.status] || STATUS_MAP.pending
                       return (
-                        <tr key={order.id} className="hover:bg-gray-50/50 transition">
-                          <td className="px-5 py-3 text-gray-400">#{order.id}</td>
-                          <td className="px-5 py-3">
-                            <div className="font-semibold text-gray-800">{order.customer}</div>
-                            <div className="text-gray-400 text-xs">{order.wilaya}</div>
+                        <tr key={order.id} className="hover:bg-slate-50/50 transition">
+                          <td className="px-6 py-4 text-slate-400">#{order.id}</td>
+                          <td className="px-6 py-4">
+                            <div className="font-semibold text-slate-800">{order.customer}</div>
+                            <div className="text-slate-400 text-xs">{order.wilaya}</div>
                           </td>
-                          <td className="px-5 py-3 text-gray-600 max-w-[150px] truncate">{order.product}</td>
-                          <td className="px-5 py-3 font-bold text-primary">
+                          <td className="px-6 py-4 text-slate-600 max-w-[150px] truncate">{order.product}</td>
+                          <td className="px-6 py-4 font-bold text-primary">
                             {Number(order.price).toLocaleString('ar-DZ')} دج
                           </td>
-                          <td className="px-5 py-3">
+                          <td className="px-6 py-4">
                             <Badge variant={s.variant}>{s.label}</Badge>
                           </td>
                         </tr>
@@ -153,27 +153,27 @@ export default function VendorDashboard() {
 
         {/* Low Stock Alert — شادكن Card */}
         <Card className="overflow-hidden">
-          <CardHeader className="flex-row items-center justify-between space-y-0 p-5 border-b border-gray-100">
-            <h2 className="font-bold text-gray-900 flex items-center gap-2 text-orange-600">
+          <CardHeader className="flex-row items-center justify-between space-y-0 p-6 border-b border-slate-100">
+            <h2 className="font-bold text-slate-900 flex items-center gap-2 text-orange-600">
               <AlertCircle size={18} /> مخزون منخفض
             </h2>
           </CardHeader>
-          <CardContent className="p-4 space-y-3">
+          <CardContent className="p-6 space-y-4">
             {!stats?.low_stock.length ? (
-              <div className="text-center py-8 text-gray-400 text-sm">
+              <div className="text-center py-10 text-slate-400 text-sm">
                 كل منتجاتك متوفرة بكميات جيدة ✓
               </div>
             ) : (
               stats.low_stock.map(item => (
-                <div key={item.id} className="bg-orange-50 border border-orange-100 rounded-xl p-4">
-                  <div className="font-semibold text-gray-800 text-sm mb-2">{item.name}</div>
+                <div key={item.id} className="bg-orange-50 border border-orange-100 rounded-xl p-5">
+                  <div className="font-semibold text-slate-800 text-sm mb-3">{item.name}</div>
                   <div className="flex items-center justify-between">
-                    <div className="text-xs text-gray-500">المخزون المتبقي</div>
+                    <div className="text-xs text-slate-500">المخزون المتبقي</div>
                     <div className="font-bold text-orange-600">{item.stock} قطعة</div>
                   </div>
-                  <div className="w-full bg-orange-100 rounded-full h-2 mt-2">
+                  <div className="w-full bg-orange-100 rounded-full h-2.5 mt-3">
                     <div
-                      className="bg-orange-500 h-2 rounded-full"
+                      className="bg-orange-500 h-2.5 rounded-full transition-all duration-500"
                       style={{ width: `${Math.min(100, (item.stock / Math.max(item.alert, 1)) * 100)}%` }}
                     ></div>
                   </div>

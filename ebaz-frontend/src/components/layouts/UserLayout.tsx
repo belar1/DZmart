@@ -1,60 +1,55 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { Store, ShoppingBag, User } from 'lucide-react'
+import { Outlet } from 'react-router-dom'
 import { useState } from 'react'
 import { useAuth } from '../../store/authStore'
-import { Sidebar } from './Sidebar'
-import { SidebarMobileToggle } from './SidebarMobileToggle'
+import { Sidebar, SidebarTrigger } from './Sidebar'
 import { LogoutButton } from './LogoutButton'
 import { UserHeaderCard } from './UserHeaderCard'
 import { SidebarAddressCard } from './SidebarAddressCard'
+import type { SidebarNavItem } from './NavItem'
+import { ShoppingBag, User } from 'lucide-react'
 
-const NAV_ITEMS = [
+const NAV_ITEMS: SidebarNavItem[] = [
   { label: 'طلباتي', path: '/profile/orders', icon: ShoppingBag },
   { label: 'إعدادات الحساب', path: '/profile/settings', icon: User },
 ]
 
-export default function UserLayout({ children }: { children: React.ReactNode }) {
+/**
+ * UserLayout — layout route لمنطقة العميل (Profile)
+ * - يحتوي على Sidebar شادكن slate مع بطاقة المستخدم
+ * - لا يحتوي على Navbar/Footer (هذه صفحات داخلية)
+ * - على الجوال: زر فتح الـ Sidebar + المحتوى
+ */
+export default function UserLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-
-  const handleLogout = () => {
-    logout()
-    navigate('/')
-  }
+  const { user } = useAuth()
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
-      {/* الشريط الجانبي */}
+    <div className="min-h-screen flex" dir="rtl">
       <Sidebar
         items={NAV_ITEMS}
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        className="hidden md:flex"
         header={<UserHeaderCard user={user} />}
         footer={
           <div className="space-y-2">
             <SidebarAddressCard />
-            <LogoutButton onLogout={handleLogout} />
+            <LogoutButton onAfterLogout={() => setSidebarOpen(false)}>
+              تسجيل الخروج
+            </LogoutButton>
           </div>
         }
       />
 
-      {/* المحتوى الرئيسي */}
-      <main className="md:mr-72">
-        {/* الشريط العلوي للجوال */}
-        <div className="sticky top-0 z-30 bg-white border-b px-4 py-3 md:hidden">
-          <div className="flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-2 text-primary font-bold text-lg">
-              <Store size={20} />
-              <span>إيباز</span>
-            </Link>
-            <SidebarMobileToggle onClick={() => setSidebarOpen(true)} />
-          </div>
-        </div>
+      <main className="flex-1 min-w-0 flex flex-col">
+        {/* Top bar على الجوال فقط (يحتوي زر فتح الـ Sidebar) */}
+        <header className="sticky top-0 z-30 bg-sidebar border-b border-sidebar-border px-4 py-3 flex items-center md:hidden">
+          <SidebarTrigger onClick={() => setSidebarOpen(true)} />
+          <span className="font-bold text-sidebar-primary mr-3">إيباز</span>
+        </header>
 
-        {/* محتوى الصفحة */}
-        <div className="flex-1 p-6">{children}</div>
+        <div className="flex-1 p-4 sm:p-6">
+          <Outlet />
+        </div>
       </main>
     </div>
   )

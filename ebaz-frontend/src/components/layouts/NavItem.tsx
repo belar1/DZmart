@@ -34,8 +34,8 @@ export function NavItem({ path, label, icon: Icon, badge, onClick, exact = false
       className={cn(
         'flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all duration-200',
         isActive
-          ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-sm'
-          : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+          ? 'bg-slate-700 text-white shadow-md'
+          : 'text-slate-200 hover:bg-slate-800 hover:text-slate-100',
       )}
     >
       <Icon size={18} className="shrink-0" />

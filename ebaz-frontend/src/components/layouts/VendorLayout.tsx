@@ -53,7 +53,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   }, [location.pathname])
 
   return (
-    <div className="min-h-screen bg-gray-100 flex" dir="rtl">
+    <div className="min-h-screen bg-slate-50 flex" dir="rtl">
       {/* Sidebar موحد — يستجيب لرابط الصفحة الحالي تلقائياً */}
       <Sidebar
         items={NAV_ITEMS}
@@ -61,12 +61,26 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         header={
-          <div className="p-5 border-b border-sidebar-border">
-            <Link to="/" onClick={() => setSidebarOpen(false)} className="flex items-center gap-2 text-sidebar-primary font-extrabold text-xl">
+          <div className="px-4 py-4 border-b border-slate-700 space-y-3">
+            <Link to="/" onClick={() => setSidebarOpen(false)} className="flex items-center gap-2 text-slate-50 font-extrabold text-lg">
               <Store size={22} />
               <span>إيباز</span>
             </Link>
-            <p className="text-xs text-sidebar-foreground/60 mt-1">لوحة البائع</p>
+            {user && (
+              <div className="flex items-center gap-3 p-2 rounded-lg bg-slate-800/50">
+                <div className="w-11 h-11 rounded-full bg-slate-600 text-slate-50 flex items-center justify-center font-bold text-base shrink-0 shadow-sm">
+                  {(user.supplier_name || user.username)?.charAt(0).toUpperCase()}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold text-slate-100 text-sm truncate leading-tight">
+                    {user.supplier_name || user.first_name || user.username}
+                  </div>
+                  <div className={`text-[10px] font-medium truncate mt-0.5 ${user.is_approved ? 'text-emerald-400' : 'text-yellow-400'}`}>
+                    {user.is_approved ? '✅ موافق عليه' : '⏳ في انتظار الموافقة'}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         }
         footer={
@@ -74,7 +88,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
             <Link
               to={user?.shop_id ? `/shops/${user.shop_id}` : '/shops'}
               onClick={() => setSidebarOpen(false)}
-              className="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+              className="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm text-slate-200 hover:bg-slate-800 hover:text-slate-100 transition-all"
             >
               <Store size={18} /> زيارة متجري
             </Link>
@@ -84,25 +98,6 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
           </>
         }
       />
-
-      {/* بطاقة المستخدم (يستخدمها الـ Sidebar كـ header إضافي) */}
-      {user && (
-        <div className="hidden">
-          <div className="px-5 py-4 border-b border-sidebar-border bg-sidebar-accent/30">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-sidebar-primary text-sidebar-primary-foreground flex items-center justify-center font-bold text-lg shrink-0">
-                {(user.supplier_name || user.username)?.charAt(0).toUpperCase()}
-              </div>
-              <div className="min-w-0">
-                <div className="font-bold text-sidebar-foreground text-sm truncate">{user.supplier_name || user.first_name || user.username}</div>
-                <div className={`text-xs font-medium truncate ${user.is_approved ? 'text-green-600' : 'text-orange-500'}`}>
-                  {user.is_approved ? '✅ موافق عليه' : '⏳ في انتظار الموافقة'}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Main */}
       <main className="flex-1 min-w-0 flex flex-col">

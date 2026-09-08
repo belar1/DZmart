@@ -1,4 +1,6 @@
 
+import { Store } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { cn } from '../../lib/utils'
 import type { SidebarUser } from './types'
 
@@ -8,18 +10,31 @@ interface UserHeaderCardProps {
 }
 
 /**
- * بطاقة المستخدم في رأس الـ Sidebar
- * تستخدم في UserLayout (تختلف عن VendorHeader في أن هذا للعميل)
+ * بطاقة المستخدم في رأس الـ Sidebar (مدمجة وأنيقة)
+ * - سطر واحد: صورة + اسم (متوسطة الحجم، ليست ضخمة)
+ * - خلفية خفيفة لتمييز البطاقة
  */
 export function UserHeaderCard({ user, className }: UserHeaderCardProps) {
   if (!user) return null
   return (
-    <div className={cn('p-6 text-center border-b border-sidebar-border bg-sidebar-accent/30', className)}>
-      <div className="w-20 h-20 bg-sidebar-primary text-sidebar-primary-foreground rounded-full flex items-center justify-center mx-auto mb-3 text-2xl font-bold shadow-lg">
-        {user.username?.[0].toUpperCase()}
+    <div className={cn('px-4 py-4 border-b border-slate-700 space-y-3', className)}>
+      <Link to="/" className="flex items-center gap-2 text-slate-50 font-extrabold text-lg">
+        <Store size={22} />
+        <span>إيباز</span>
+      </Link>
+      <div className="flex items-center gap-3 p-2 rounded-lg bg-slate-800/50">
+        <div className="w-11 h-11 bg-slate-600 text-slate-50 rounded-full flex items-center justify-center font-bold text-base shrink-0 shadow-sm">
+          {user.username?.[0].toUpperCase()}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="font-semibold text-slate-100 text-sm truncate leading-tight">
+            {user.username}
+          </div>
+          <div className="text-[10px] text-slate-400 truncate mt-0.5">
+            {user.email}
+          </div>
+        </div>
       </div>
-      <h2 className="font-bold text-sidebar-foreground truncate">{user.username}</h2>
-      <p className="text-xs text-sidebar-foreground/60 mt-1 truncate">{user.email}</p>
     </div>
   )
 }

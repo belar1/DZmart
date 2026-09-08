@@ -81,31 +81,31 @@ export default function VendorSettingsPage() {
         </div>
 
         {message && (
-          <div className={`flex items-center gap-2 px-4 py-3 rounded-xl mb-6 text-sm border ${
+          <div className={`flex items-center gap-3 px-4 py-4 rounded-xl mb-6 text-sm border shadow-sm animate-in slide-in-from-top-2 duration-300 ${
             message.type === 'success'
-              ? 'bg-green-50 text-green-600 border-green-200'
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800'
               : 'bg-destructive/10 text-destructive border-destructive/20'
           }`}>
-            {message.type === 'success' ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
-            {message.text}
+            {message.type === 'success' ? <CheckCircle size={20} /> : <AlertCircle size={20} />}
+            <span className="font-medium">{message.text}</span>
             <button
               onClick={() => setMessage(null)}
-              className="mr-auto text-muted-foreground hover:text-foreground"
+              className="mr-auto p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
             >
-              ✕
+              <X size={16} />
             </button>
           </div>
         )}
 
         {/* الهوية البصرية */}
-        <Card className="mb-6">
-          <CardHeader>
+        <Card className="mb-6 shadow-sm hover:shadow-md transition-shadow">
+          <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-lg">
               <Camera size={20} className="text-primary" /> الهوية البصرية
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center gap-8">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
               <div className="relative group">
                 <input
                   type="file"
@@ -113,54 +113,55 @@ export default function VendorSettingsPage() {
                   className="hidden"
                   accept="image/*"
                 />
-                <div className="w-32 h-32 bg-primary/5 rounded-3xl flex items-center justify-center text-primary border-2 border-dashed border-primary/20 overflow-hidden">
+                <div className="w-32 h-32 bg-gradient-to-br from-primary/5 to-primary/3 rounded-2xl flex items-center justify-center text-primary border-2 border-dashed border-primary/20 overflow-hidden transition-all group-hover:border-primary/40 group-hover:scale-[1.02]">
                   <Store size={48} />
                 </div>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="absolute -bottom-2 -right-2 bg-white shadow-lg border border-gray-100 p-2 rounded-full text-primary hover:scale-110 transition"
+                  className="absolute -bottom-2 -right-2 bg-white shadow-xl border border-border p-2.5 rounded-full text-primary hover:scale-110 transition-all hover:bg-primary/5"
                 >
                   <Camera size={18} />
                 </button>
               </div>
               <div className="flex-1">
-                <div className="font-bold text-foreground">شعار المتجر</div>
-                <p className="text-xs text-muted-foreground mt-1">يفضل استخدام صورة مربعة بحجم 512x512 بكسل على الأقل. صيغ JPG أو PNG.</p>
-                <button
-                  type="button"
+                <div className="font-semibold text-foreground text-lg">شعار المتجر</div>
+                <p className="text-sm text-muted-foreground mt-1 leading-relaxed">يفضل استخدام صورة مربعة بحجم 512x512 بكسل على الأقل. صيغ JPG أو PNG لجودة عالية.</p>
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => fileInputRef.current?.click()}
-                  className="mt-3 text-sm font-bold text-primary hover:underline"
+                  className="mt-4"
                 >
                   تغيير الصورة
-                </button>
+                </Button>
               </div>
             </div>
           </CardContent>
         </Card>
 
         {/* معلومات المتجر — كل حقل بقلم تعديل مستقل */}
-        <Card>
-          <CardHeader>
+        <Card className="shadow-sm hover:shadow-md transition-shadow">
+          <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-lg">
               <Store size={20} className="text-primary" /> معلومات المتجر
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
               {FIELDS.map(f => {
                 const editing = editField === f.key
                 const value = form[f.key] || ''
                 return (
                   <div
                     key={f.key}
-                    className={`border border-border rounded-xl p-4 bg-muted/30 transition-colors hover:bg-muted/50 ${
+                    className={`border border-border/50 rounded-xl p-5 bg-muted/20 hover:bg-muted/40 transition-all duration-200 hover:border-border hover:shadow-sm ${
                       f.type === 'textarea' ? 'md:col-span-2' : ''
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <div className="text-xs text-muted-foreground">{f.label}</div>
-                      <div className="flex items-center gap-1">
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <div className="text-sm font-medium text-muted-foreground">{f.label}</div>
+                      <div className="flex items-center gap-1.5">
                         {editing ? (
                           <>
                             <Button
@@ -169,7 +170,7 @@ export default function VendorSettingsPage() {
                               onClick={() => saveField(f.key)}
                               disabled={savingField === f.key}
                               title="حفظ"
-                              className="h-8 w-8 bg-green-50 text-green-600 hover:bg-green-100 hover:text-green-700"
+                              className="h-8 w-8 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700 transition-all"
                             >
                               {savingField === f.key ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
                             </Button>
@@ -178,7 +179,7 @@ export default function VendorSettingsPage() {
                               variant="ghost"
                               onClick={() => cancelEdit(f.key)}
                               title="إلغاء"
-                              className="h-8 w-8 bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                              className="h-8 w-8 bg-destructive/10 text-destructive hover:bg-destructive/20 transition-all"
                             >
                               <X size={15} />
                             </Button>
@@ -189,7 +190,7 @@ export default function VendorSettingsPage() {
                             variant="ghost"
                             onClick={() => startEdit(f.key)}
                             title="تعديل"
-                            className="h-8 w-8 text-primary hover:bg-primary/10 hover:text-primary"
+                            className="h-8 w-8 text-primary hover:bg-primary/10 hover:text-primary transition-all"
                           >
                             <Pencil size={15} />
                           </Button>
@@ -205,7 +206,7 @@ export default function VendorSettingsPage() {
                           value={form[f.key]}
                           onChange={e => setForm({ ...form, [f.key]: e.target.value })}
                           placeholder={f.placeholder}
-                          className="border-primary/40 focus-visible:ring-primary/20 bg-background"
+                          className="border-primary/40 focus-visible:ring-primary/30 bg-background mt-1 resize-none"
                         />
                       ) : (
                         <Input
@@ -215,15 +216,15 @@ export default function VendorSettingsPage() {
                           onChange={e => setForm({ ...form, [f.key]: e.target.value })}
                           onKeyDown={e => { if (e.key === 'Enter') saveField(f.key) }}
                           placeholder={f.placeholder}
-                          className="border-primary/40 focus-visible:ring-primary/20 bg-background"
+                          className="border-primary/40 focus-visible:ring-primary/30 bg-background mt-1 h-10"
                         />
                       )
                     ) : (
-                      <div className="text-sm text-foreground whitespace-pre-wrap break-words">
-                        {value || <span className="text-muted-foreground/50">غير محدد</span>}
+                      <div className="text-base text-foreground whitespace-pre-wrap break-words mt-1 py-2">
+                        {value || <span className="text-muted-foreground/60 italic">غير محدد</span>}
                       </div>
                     )}
-                    {f.hint && <div className="text-[10px] text-muted-foreground mt-1.5">{f.hint}</div>}
+                    {f.hint && <div className="text-xs text-muted-foreground mt-2 leading-relaxed">{f.hint}</div>}
                   </div>
                 )
               })}

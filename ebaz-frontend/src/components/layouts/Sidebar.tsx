@@ -26,11 +26,10 @@ export interface SidebarProps {
 
 /**
  * Sidebar موحد (شادكن) — يحل تكرار VendorLayout و UserLayout و Navbar
- * - على md+: ثابت عمودي على اليمين (RTL)
- * - على الجوال: drawer ينزلق مع overlay
+ * - على md+: sticky على اليمين داخل flex container (لا يطفو فوق المحتوى)
+ * - على الجوال: drawer ينزلق من اليمين مع overlay (يغطي المحتوى)
  */
 export function Sidebar({ items, header, footer, badges, open, onClose, className }: SidebarProps) {
-  // إغلاق الـ drawer تلقائياً عند تغيير المسار
   const location = window.location
   React.useEffect(() => {
     onClose?.()
@@ -39,7 +38,7 @@ export function Sidebar({ items, header, footer, badges, open, onClose, classNam
 
   return (
     <>
-      {/* Overlay على الجوال */}
+      {/* Overlay على الجوال فقط — يُغلق الـ drawer عند النقر خارجه */}
       {open && (
         <div
           className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm md:hidden"
@@ -50,18 +49,19 @@ export function Sidebar({ items, header, footer, badges, open, onClose, classNam
 
       <aside
         className={cn(
-          'fixed inset-y-0 right-0 z-50 w-64 bg-sidebar text-sidebar-foreground shadow-2xl border-l border-sidebar-border flex flex-col transition-transform duration-300',
-          // على md+: ثابت دائماً
-          'md:sticky md:top-0 md:translate-x-0 md:shadow-none md:h-screen',
-          // على الجوال: ينزلق
-          open ? 'translate-x-0' : 'translate-x-full md:translate-x-0',
+          // على الجوال: drawer ثابت ينزلق
+          'fixed inset-y-0 right-0 z-50 w-64 bg-slate-900 text-slate-100 border-l border-slate-700 flex flex-col transition-transform duration-300 md:transition-none shadow-2xl',
+          // على md+: sticky داخل flex container (لا يطفو فوق المحتوى)
+          'md:sticky md:top-0 md:h-screen md:shrink-0 md:translate-x-0',
+          // على الجوال: منقل/مُترجم حسب open
+          open ? 'translate-x-0 shadow-2xl' : 'translate-x-full',
           className,
         )}
       >
         {/* زر الإغلاق على الجوال */}
         <button
           onClick={onClose}
-          className="md:hidden absolute left-3 top-3 p-1.5 text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent rounded-lg"
+          className="md:hidden absolute left-3 top-3 p-1.5 text-slate-300 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition-all"
           aria-label="إغلاق القائمة"
         >
           <X size={20} />
@@ -81,7 +81,7 @@ export function Sidebar({ items, header, footer, badges, open, onClose, classNam
           ))}
         </nav>
 
-        {footer && <div className="shrink-0 border-t border-sidebar-border p-3 space-y-1">{footer}</div>}
+        {footer && <div className="shrink-0 border-t border-slate-700 p-3 space-y-1">{footer}</div>}
       </aside>
     </>
   )
@@ -93,7 +93,7 @@ export function SidebarTrigger({ onClick, className }: { onClick: () => void; cl
     <button
       onClick={onClick}
       className={cn(
-        'md:hidden p-2 text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-accent rounded-lg transition-colors',
+        'md:hidden p-2 text-slate-300 hover:bg-slate-800 hover:text-slate-100 rounded-lg transition-all',
         className,
       )}
       aria-label="فتح القائمة الجانبية"

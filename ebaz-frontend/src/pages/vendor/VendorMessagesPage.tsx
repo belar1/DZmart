@@ -65,29 +65,32 @@ export default function VendorMessagesPage() {
     <VendorLayout>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-gray-900 flex items-center gap-2">
+          <h1 className="text-2xl font-extrabold text-foreground flex items-center gap-2">
             <MessageSquare className="text-primary" /> المراسلة مع الإدارة
           </h1>
-          <p className="text-gray-500 text-sm mt-1">تواصل مباشر مع فريق إدارة المنصة</p>
+          <p className="text-muted-foreground text-sm mt-1">تواصل مباشر مع فريق إدارة المنصة</p>
         </div>
       </div>
 
-      <Card className="max-w-3xl mx-auto flex flex-col overflow-hidden h-[calc(100vh-230px)] min-h-[460px]">
+      <Card className="w-full mx-auto flex flex-col overflow-hidden h-[calc(100vh-230px)] min-h-[460px] shadow-lg hover:shadow-xl transition-shadow duration-300">
         {/* رأس المحادثة */}
-        <div className="flex items-center gap-3 p-4 border-b border-gray-100 bg-primary/5">
-          <div className="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold">
+        <div className="flex items-center gap-3 p-4 border-b border-border/50 bg-muted/30">
+          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/80 text-white flex items-center justify-center font-bold shadow-md">
             E
           </div>
           <div>
-            <div className="font-bold text-gray-800 text-sm">إدارة Ebaz</div>
-            <div className="text-xs text-gray-400">الدعم والتواصل الرسمي</div>
+            <div className="font-bold text-card-foreground">إدارة Ebaz</div>
+            <div className="text-xs text-muted-foreground flex items-center gap-1">
+              <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+              متصل الآن • الدعم والتواصل الرسمي
+            </div>
           </div>
         </div>
 
         {/* الرسائل */}
-        <div ref={threadRef} className="flex-1 overflow-y-auto p-4 space-y-2 bg-gray-50/50">
+        <div ref={threadRef} className="flex-1 overflow-y-auto p-4 space-y-4 bg-muted/20">
           {loading ? (
-            <div className="text-center text-gray-400 py-8">
+            <div className="text-center text-muted-foreground py-8">
               <Loader2 className="mx-auto animate-spin" />
             </div>
           ) : messages.length === 0 ? (
@@ -98,16 +101,18 @@ export default function VendorMessagesPage() {
             />
           ) : (
             messages.map(m => (
-              <div key={m.id} className={`flex ${m.mine ? 'justify-start' : 'justify-end'}`}>
-                <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${
+              <div key={m.id} className={`flex ${m.mine ? 'justify-start' : 'justify-end'} animate-in slide-in-from-bottom-2 duration-300`}>
+                <div className={`inline-flex max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-sm shadow-sm transition-all hover:shadow-md ${
                   m.mine
-                    ? 'bg-primary text-white rounded-bl-sm'
-                    : 'bg-white border border-gray-100 text-gray-800 rounded-br-sm'
+                    ? 'bg-primary text-primary-foreground rounded-bl-sm'
+                    : 'bg-card border border-border/50 text-card-foreground rounded-br-sm'
                 }`}>
-                  <div className="whitespace-pre-wrap break-words">{m.body}</div>
-                  <div className={`text-[10px] mt-1 ${m.mine ? 'text-white/70' : 'text-gray-400'}`}>
-                    {formatTime(m.created_on)}
-                    {m.mine && <CheckCheck size={12} className="inline mr-1" />}
+                  <div>
+                    <div className="whitespace-pre-wrap break-words leading-relaxed">{m.body}</div>
+                    <div className={`text-[10px] mt-2 flex items-center gap-1 ${m.mine ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>
+                      {formatTime(m.created_on)}
+                      {m.mine && <CheckCheck size={12} className="inline" />}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -116,7 +121,7 @@ export default function VendorMessagesPage() {
         </div>
 
         {/* المحرر */}
-        <div className="p-3 border-t border-gray-100 flex items-end gap-2">
+        <div className="p-3 sm:p-4 border-t border-border/50 flex items-end gap-2 sm:gap-3 bg-card">
           <Textarea
             value={draft}
             onChange={e => setDraft(e.target.value)}
@@ -128,15 +133,15 @@ export default function VendorMessagesPage() {
             }}
             placeholder="اكتب رسالتك للإدارة… (Enter للإرسال)"
             rows={1}
-            className="min-h-[44px] max-h-32 resize-none"
+            className="min-h-[44px] sm:min-h-[48px] max-h-32 resize-none border-border/50 focus-visible:ring-primary/30 bg-muted/30 text-sm"
           />
           <Button
             onClick={send}
             disabled={sending || !draft.trim()}
             size="icon"
-            className="h-11 w-11 shrink-0"
+            className="h-11 sm:h-12 w-11 sm:w-12 shrink-0 shadow-md hover:shadow-lg transition-all hover:scale-105 disabled:scale-100"
           >
-            {sending ? <Loader2 className="animate-spin" /> : <Send className="-scale-x-100" />}
+            {sending ? <Loader2 className="animate-spin" size={18} /> : <Send className="-scale-x-100" size={16} />}
           </Button>
         </div>
       </Card>

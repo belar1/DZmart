@@ -21,14 +21,14 @@ export function SidebarAddressCard({
   className,
 }: SidebarAddressCardProps) {
   return (
-    <div className={cn('mx-3 mb-3 bg-sidebar-primary/10 rounded-xl p-4 border border-sidebar-primary/20', className)}>
-      <div className="flex items-center gap-2 text-sidebar-primary font-bold text-sm mb-2">
+    <div className={cn('mx-3 mb-3 bg-slate-800/50 rounded-xl p-4 border border-slate-700/50', className)}>
+      <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm mb-2">
         <MapPin size={16} /> عنوانك الافتراضي
       </div>
-      <p className="text-xs text-sidebar-foreground/80 leading-relaxed">
+      <p className="text-xs text-slate-300 leading-relaxed">
         {address}
       </p>
-      <Link to={editHref} className="text-[10px] text-sidebar-primary underline mt-2 block font-bold">
+      <Link to={editHref} className="text-[10px] text-emerald-400 underline mt-2 block font-bold">
         تعديل العنوان
       </Link>
     </div>

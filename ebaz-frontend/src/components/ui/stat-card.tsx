@@ -26,13 +26,17 @@ interface StatCardProps {
 export function StatCard({ icon: Icon, label, value, color = 'blue', className }: StatCardProps) {
   const { light, text } = COLOR_CLASSES[color]
   return (
-    <Card className={cn('p-5', className)}>
+    <Card className={cn('p-6', className)}>
       <CardContent className="p-0">
-        <div className={cn('w-12 h-12 rounded-xl flex items-center justify-center mb-3', light)}>
-          <Icon size={24} className={text} />
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="text-3xl font-extrabold text-slate-900">{value}</div>
+            <div className="text-sm text-slate-500 mt-2">{label}</div>
+          </div>
+          <div className={cn('w-14 h-14 rounded-2xl flex items-center justify-center', light)}>
+            <Icon size={28} className={text} />
+          </div>
         </div>
-        <div className="text-3xl font-extrabold text-gray-900">{value}</div>
-        <div className="text-sm text-gray-500 mt-1">{label}</div>
       </CardContent>
     </Card>
   )
