@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Store, LayoutDashboard, Package, BarChart3, ShoppingBag, Truck, ChevronRight, MessageSquare } from 'lucide-react'
+import { Store, LayoutDashboard, Package, BarChart3, ShoppingBag, Truck, ChevronRight, MessageSquare, Target } from 'lucide-react'
 
 import { useAuth } from '../../store/authStore'
 import api from '../../lib/api'
 import { Sidebar, SidebarTrigger } from './Sidebar'
 import type { SidebarNavItem } from './NavItem'
 import { LogoutButton } from './LogoutButton'
+import { FacebookPixel } from '../../components/ui/facebook-pixel'
 
 const NAV_ITEMS: SidebarNavItem[] = [
   { label: 'لوحة التحكم', path: '/vendor/dashboard', icon: LayoutDashboard },
@@ -16,11 +17,13 @@ const NAV_ITEMS: SidebarNavItem[] = [
   { label: 'الرسائل', path: '/vendor/messages', icon: MessageSquare },
   { label: 'شركات التوصيل', path: '/vendor/delivery', icon: Truck },
   { label: 'الإعدادات', path: '/vendor/settings', icon: Store },
+  { label: 'إعدادات البكسل', path: '/vendor/pixel-settings', icon: Target },
 ]
 
 export default function VendorLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [unread, setUnread] = useState(0)
+  const [pixelId, setPixelId] = useState<string>('')
   const { user, setUser } = useAuth()
   const location = useLocation()
 
@@ -30,6 +33,16 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     api.get('/auth/me/').then(res => setUser(res.data)).catch(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // جلب Pixel ID من إعدادات المتجر
+  useEffect(() => {
+    if (!user?.shop_id) return
+    api.get('/vendor/shop/').then(res => {
+      if (res.data.facebook_pixel_id) {
+        setPixelId(res.data.facebook_pixel_id)
+      }
+    }).catch(() => {})
+  }, [user?.shop_id])
 
   // شارة الرسائل غير المقروءة — تحديث دوري خفيف
   useEffect(() => {
@@ -98,20 +111,22 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
           </>
         }
       />
+      {/* Facebook Pixel لتتبع التحويلات */}
+      {pixelId && <FacebookPixel pixelId={pixelId} />}
 
       {/* Main */}
       <main className="flex-1 min-w-0 flex flex-col">
         {/* Top bar — يحوي زر فتح الـ Sidebar على الجوال */}
-        <header className="bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex items-center justify-between sticky top-0 z-30">
+        <header className="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-4 flex items-center justify-between sticky top-0 z-30">
           <SidebarTrigger onClick={() => setSidebarOpen(true)} />
-          <div className="flex items-center gap-1 text-sm text-gray-500">
-            <Link to="/vendor/dashboard" className="hover:text-sidebar-primary">البائع</Link>
+          <div className="flex items-center gap-1 text-sm text-slate-400">
+            <Link to="/vendor/dashboard" className="hover:text-slate-200">البائع</Link>
             <ChevronRight size={14} className="rotate-180" />
-            <span className="text-gray-800 font-medium">
+            <span className="text-slate-100 font-medium">
               {NAV_ITEMS.find(n => n.path === location.pathname)?.label || 'لوحة التحكم'}
             </span>
           </div>
-          <Link to="/products" className="text-sm text-sidebar-primary hover:underline hidden md:block">← المتجر</Link>
+          <Link to="/products" className="text-sm text-slate-300 hover:text-slate-100 hover:underline hidden md:block">← المتجر</Link>
         </header>
 
         <div className="flex-1 p-4 sm:p-6 overflow-auto">{children}</div>

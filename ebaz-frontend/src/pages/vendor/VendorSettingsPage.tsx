@@ -155,6 +155,7 @@ export default function VendorSettingsPage() {
                 return (
                   <div
                     key={f.key}
+                    id={undefined}
                     className={`border border-border/50 rounded-xl p-5 bg-muted/20 hover:bg-muted/40 transition-all duration-200 hover:border-border hover:shadow-sm ${
                       f.type === 'textarea' ? 'md:col-span-2' : ''
                     }`}

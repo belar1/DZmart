@@ -23,12 +23,12 @@ export default function Navbar() {
   }
 
   return (
-    <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+    <header className="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 shadow-sm">
       <div className="container mx-auto px-4 h-16 flex items-center gap-4">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 text-primary font-extrabold text-2xl shrink-0">
-          <Store size={28} />
-          <span>إيباز</span>
+          <Store size={28} className="text-slate-100" />
+          <span className="text-slate-100">إيباز</span>
         </Link>
 
         {/* Search */}
@@ -38,25 +38,25 @@ export default function Navbar() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="ابحث عن منتج..."
-            className="w-full pr-10 pl-4 py-2.5 bg-gray-100 rounded-full border border-transparent focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all text-sm"
+            className="w-full pr-10 pl-4 py-2.5 bg-slate-800 rounded-full border border-slate-700 focus:border-primary focus:bg-slate-700 focus:ring-2 focus:ring-primary/20 outline-none transition-all text-sm text-slate-100 placeholder:text-slate-400"
           />
-          <button type="submit" className="absolute right-3 top-2.5 text-gray-400 hover:text-primary transition">
+          <button type="submit" className="absolute right-3 top-2.5 text-slate-400 hover:text-primary transition">
             <Search size={20} />
           </button>
         </form>
 
         {/* Nav Links */}
         <nav className="hidden md:flex items-center gap-1 mr-auto">
-          <Link to="/products" className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary hover:bg-primary/5 rounded-lg transition">
+          <Link to="/products" className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition">
             المنتجات
           </Link>
-          <Link to="/shops" className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary hover:bg-primary/5 rounded-lg transition">
+          <Link to="/shops" className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition">
             المتاجر
           </Link>
-          <Link to="/vendor/register" className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary hover:bg-primary/5 rounded-lg transition">
+          <Link to="/vendor/register" className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition">
             ابدأ البيع
           </Link>
-          <Link to="/vendor/login" className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary hover:bg-primary/5 rounded-lg transition">
+          <Link to="/vendor/login" className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition">
             دخول البائع
           </Link>
         </nav>
@@ -64,7 +64,7 @@ export default function Navbar() {
         {/* Actions */}
         <div className="flex items-center gap-2 mr-2">
           {/* Cart */}
-          <Link to="/cart" className="relative p-2 text-gray-600 hover:text-primary hover:bg-primary/5 rounded-full transition">
+          <Link to="/cart" className="relative p-2 text-slate-300 hover:text-slate-100 hover:bg-slate-800 rounded-full transition">
             <ShoppingCart size={22} />
             {count() > 0 && (
               <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold shadow">
@@ -76,35 +76,35 @@ export default function Navbar() {
           {/* User */}
           {isLoggedIn() ? (
             <div className="relative group">
-              <button className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition">
+              <button className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-300 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition">
                 <User size={18} />
                 <span className="hidden md:block">{user?.first_name || user?.username}</span>
               </button>
-              <div className="absolute left-0 mt-1 w-52 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+              <div className="absolute left-0 mt-1 w-52 bg-slate-900 rounded-xl shadow-xl border border-slate-800 overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                 {user?.role === 'admin' && (
-                  <a href="http://localhost:8000/admin" className="flex items-center gap-2 px-4 py-3 text-sm text-gray-700 hover:bg-primary/5 hover:text-primary transition">
+                  <a href="http://localhost:8000/admin" className="flex items-center gap-2 px-4 py-3 text-sm text-slate-300 hover:bg-slate-800 hover:text-slate-100 transition">
                     <LayoutDashboard size={16} /> لوحة الإدارة
                   </a>
                 )}
                 {user?.role === 'vendor' && (
-                  <Link to="/vendor/dashboard" className="flex items-center gap-2 px-4 py-3 text-sm text-gray-700 hover:bg-primary/5 hover:text-primary transition">
+                  <Link to="/vendor/dashboard" className="flex items-center gap-2 px-4 py-3 text-sm text-slate-300 hover:bg-slate-800 hover:text-slate-100 transition">
                     <LayoutDashboard size={16} /> لوحة البائع
                   </Link>
                 )}
-                <Link to="/profile/orders" className="flex items-center gap-2 px-4 py-3 text-sm text-gray-700 hover:bg-primary/5 hover:text-primary transition">
+                <Link to="/profile/orders" className="flex items-center gap-2 px-4 py-3 text-sm text-slate-300 hover:bg-slate-800 hover:text-slate-100 transition">
                   <ShoppingBag size={16} /> مشترياتي
                 </Link>
-                <Link to="/profile/settings" className="flex items-center gap-2 px-4 py-3 text-sm text-gray-700 hover:bg-primary/5 hover:text-primary transition">
+                <Link to="/profile/settings" className="flex items-center gap-2 px-4 py-3 text-sm text-slate-300 hover:bg-slate-800 hover:text-slate-100 transition">
                   <User size={16} /> إعدادات الحساب
                 </Link>
-                <button onClick={handleLogout} className="w-full flex items-center gap-2 px-4 py-3 text-sm text-red-500 hover:bg-red-50 transition border-t border-gray-50">
+                <button onClick={handleLogout} className="w-full flex items-center gap-2 px-4 py-3 text-sm text-red-400 hover:bg-red-900/20 transition border-t border-slate-800">
                   <LogOut size={16} /> تسجيل الخروج
                 </button>
               </div>
             </div>
           ) : (
             <>
-              <Link to="/login" className="hidden md:flex items-center gap-2 px-3.5 py-1.5 text-[13px] font-semibold text-primary border border-primary/40 rounded-full hover:bg-primary/5 transition">
+              <Link to="/login" className="hidden md:flex items-center gap-2 px-3.5 py-1.5 text-[13px] font-semibold text-slate-300 border border-slate-600 rounded-full hover:bg-slate-800 hover:text-slate-100 transition">
                 <User size={15} /> دخول
               </Link>
               <Link to="/register" className="hidden md:flex items-center gap-2 px-3.5 py-1.5 text-[13px] font-semibold bg-primary text-white rounded-full hover:bg-primary/90 shadow-sm transition">
