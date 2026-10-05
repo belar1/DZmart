@@ -781,3 +781,97 @@ class Message(models.Model):
             from django.utils import timezone
             self.read_at = timezone.now()
             self.save(update_fields=['read_at'])
+
+
+# ==================== Geography reference (wilayas / communes) ====================
+
+class Wilaya(models.Model):
+    """Reference wilaya row — the numeric code is the carrier-facing identifier.
+    Seeded from the official 2026 dataset (69 wilayas)."""
+    code = models.IntegerField(unique=True, verbose_name=_('كود الولاية'))
+    name_ar = models.CharField(max_length=100, verbose_name=_('الاسم بالعربية'))
+    name_fr = models.CharField(max_length=100, verbose_name=_('الاسم بالفرنسية'))
+
+    class Meta:
+        verbose_name = _('ولاية (مرجع)')
+        verbose_name_plural = _('الولايات (مرجع)')
+        ordering = ['code']
+
+    def __str__(self):
+        return f'{self.code:02d} - {self.name_ar}'
+
+
+class Commune(models.Model):
+    """Reference commune row. name_fr is what name-matching carriers
+    (Yalidine) expect; name_ar feeds the Arabic checkout dropdown."""
+    wilaya = models.ForeignKey(
+        Wilaya, on_delete=models.CASCADE, related_name='communes',
+        verbose_name=_('الولاية')
+    )
+    code_commune = models.IntegerField(null=True, blank=True, verbose_name=_('كود البلدية'))
+    name_ar = models.CharField(max_length=100, verbose_name=_('الاسم بالعربية'))
+    name_fr = models.CharField(max_length=100, verbose_name=_('الاسم بالفرنسية'))
+
+    class Meta:
+        verbose_name = _('بلدية (مرجع)')
+        verbose_name_plural = _('البلديات (مرجع)')
+        ordering = ['wilaya__code', 'name_ar']
+        constraints = [
+            models.UniqueConstraint(fields=['wilaya', 'name_ar'], name='uniq_commune_ar'),
+            models.UniqueConstraint(fields=['wilaya', 'name_fr'], name='uniq_commune_fr'),
+        ]
+
+    def __str__(self):
+        return f'{self.wilaya.code:02d} - {self.name_ar} / {self.name_fr}'
+
+
+# ==================== Carrier geo mapping (per-provider spellings) ====================
+
+class CarrierWilaya(models.Model):
+    """How one carrier spells one wilaya. carrier_id holds whatever identifier
+    the carrier uses for it (e.g. a territory UUID)."""
+    provider_id = models.CharField(max_length=50, verbose_name=_('شركة التوصيل'))
+    wilaya = models.ForeignKey(
+        Wilaya, on_delete=models.CASCADE, related_name='carrier_names',
+        verbose_name=_('الولاية')
+    )
+    carrier_name = models.CharField(max_length=100, verbose_name=_('اسمها لدى الشركة'))
+    carrier_id = models.CharField(max_length=100, null=True, blank=True, verbose_name=_('معرّفها لدى الشركة'))
+    synced_at = models.DateTimeField(auto_now=True, verbose_name=_('آخر مزامنة'))
+
+    class Meta:
+        verbose_name = _('اسم ولاية لدى شركة')
+        verbose_name_plural = _('أسماء الولايات لدى الشركات')
+        constraints = [
+            models.UniqueConstraint(fields=['provider_id', 'wilaya'], name='uniq_carrier_wilaya'),
+        ]
+
+    def __str__(self):
+        return f'{self.provider_id}: {self.wilaya.code:02d} → {self.carrier_name}'
+
+
+class CarrierCommune(models.Model):
+    """How one carrier spells one commune — the dispatch bridge. Dispatch
+    resolves (provider, commune) here and sends carrier_name / carrier_uuid
+    instead of the Arabic checkout text."""
+    provider_id = models.CharField(max_length=50, verbose_name=_('شركة التوصيل'))
+    commune = models.ForeignKey(
+        Commune, on_delete=models.CASCADE, related_name='carrier_names',
+        verbose_name=_('البلدية')
+    )
+    carrier_name = models.CharField(max_length=100, verbose_name=_('اسمها لدى الشركة'))
+    carrier_uuid = models.CharField(max_length=100, null=True, blank=True, verbose_name=_('UUID لدى الشركة'))
+    synced_at = models.DateTimeField(auto_now=True, verbose_name=_('آخر مزامنة'))
+
+    class Meta:
+        verbose_name = _('اسم بلدية لدى شركة')
+        verbose_name_plural = _('أسماء البلديات لدى الشركات')
+        constraints = [
+            models.UniqueConstraint(fields=['provider_id', 'commune'], name='uniq_carrier_commune'),
+        ]
+        indexes = [
+            models.Index(fields=['provider_id', 'carrier_name']),
+        ]
+
+    def __str__(self):
+        return f'{self.provider_id}: {self.commune} → {self.carrier_name}'

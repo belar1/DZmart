@@ -50,3 +50,14 @@ export const useAuth = create<AuthStore>()(
     { name: 'ebaz-auth' }
   )
 )
+
+// Cross-tab session sync: persist does not listen to storage events, so an
+// already-open tab keeps a stale user (e.g. admin) while another tab logs in
+// as someone else. Rehydrating on storage keeps every tab on the LAST login.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'ebaz-auth') {
+      useAuth.persist.rehydrate()
+    }
+  })
+}

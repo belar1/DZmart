@@ -11,8 +11,10 @@ from .base import (
     register_provider,
 )
 
-# استيراد جميع الإضافات لتُسجَّل في الـ Registry
+# Import every plugin so its decorator registers it in the registry
 from . import zrexpress  # noqa: F401
+from . import yalidine   # noqa: F401
+from . import noest      # noqa: F401
 from . import ecotrack   # noqa: F401
 
 __all__ = [

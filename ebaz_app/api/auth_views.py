@@ -7,7 +7,6 @@ from rest_framework import status, generics
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
-from rest_framework.authentication import SessionAuthentication
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import authenticate
@@ -124,7 +123,10 @@ class LoginView(APIView):
 
 class MeView(APIView):
     """بيانات المستخدم الحالي"""
-    authentication_classes = [SessionAuthentication, JWTAuthentication]
+    # JWT only: a live Django-admin session cookie (localhost-wide) must never
+    # override the frontend's identity — session auth here poisoned /auth/me/
+    # into returning the admin user for every logged-in vendor.
+    authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request):

@@ -4,7 +4,6 @@ API Views لمتجر ebaz
 """
 
 from rest_framework import viewsets, status, filters
-from rest_framework.authentication import SessionAuthentication
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -180,7 +179,7 @@ class VendorShopView(APIView):
     بالبائع تلقائياً عند أول دخول إذا لم يكن له متجر.
     البريد الإلكتروني يُخزن في حساب المستخدم والهاتف في ملف البائع.
     """
-    authentication_classes = [SessionAuthentication, JWTAuthentication]
+    authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticated]
 
     def _get_supplier(self, request):

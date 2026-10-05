@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, Navigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Store, User, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react'
 import { useAuth } from '../store/authStore'
 import api from '../lib/api'
@@ -9,11 +9,10 @@ export default function LoginPage() {
   const [showPass, setShowPass] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const { login, isLoggedIn } = useAuth()
+  const { login } = useAuth()
   const navigate = useNavigate()
 
-  // المسجل دخوله لا يرى نموذج الدخول
-  if (isLoggedIn()) return <Navigate to="/" replace />
+  // نموذج الدخول متاح دائماً — الدخول بحساب جديد يستبدل الجلسة السابقة.
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

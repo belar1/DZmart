@@ -10,7 +10,6 @@ from django.contrib.auth.models import User
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
-from rest_framework.authentication import SessionAuthentication
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -51,7 +50,7 @@ def models_q(**kwargs):
 
 
 @api_view(['GET'])
-@authentication_classes([SessionAuthentication, JWTAuthentication])
+@authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated])
 def message_thread(request):
     """محادثة مع مستخدم محدد + تعليم ما وصلني كمقروء.
@@ -88,7 +87,7 @@ def message_thread(request):
 
 
 @api_view(['GET'])
-@authentication_classes([SessionAuthentication, JWTAuthentication])
+@authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated])
 def conversations_list(request):
     """
@@ -143,7 +142,7 @@ def conversations_list(request):
 
 
 @api_view(['GET'])
-@authentication_classes([SessionAuthentication, JWTAuthentication])
+@authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated])
 def unread_count(request):
     """عدد الرسائل غير المقروءة الواردة لي — لشارة القائمة الجانبية"""
@@ -159,7 +158,7 @@ def unread_count(request):
 
 
 @api_view(['POST'])
-@authentication_classes([SessionAuthentication, JWTAuthentication])
+@authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated])
 def send_message(request):
     """إرسال رسالة — البائع للإدارة، والإدارة لبائع أو للجميع (broadcast)"""
