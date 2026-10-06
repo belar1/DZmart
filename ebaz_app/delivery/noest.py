@@ -201,6 +201,13 @@ class NoestProvider(BaseDeliveryProvider):
         except Exception as e:  # noqa: BLE001
             return {"success": False, "error": str(e)}
 
+    def verify_connection(self) -> dict:
+        try:
+            self._request("GET", "/api/public/desks")
+            return {"ok": True, "message": "الاتصال ناجح — المفاتيح صحيحة"}
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "message": str(e)}
+
     def get_stop_desks(self) -> list:
         """Stop-desk stations; wilaya inferred from the code prefix ('16A' -> 16)."""
         try:

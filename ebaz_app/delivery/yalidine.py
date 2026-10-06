@@ -314,6 +314,69 @@ class YalidineProvider(BaseDeliveryProvider):
         except Exception as e:  # noqa: BLE001
             return {"success": False, "error": str(e)}
 
+    def update_shipment(self, tracking_id: str, data: dict) -> dict:
+        """
+        PATCH /v1/parcels/{tracking} — the carrier only accepts edits while
+        the parcel sits in 'En préparation'; later edits fail visibly here.
+        Commune changes go through the carrier-spelling bridge when a synced
+        mapping row exists.
+        """
+        try:
+            body = {}
+            name = str(data.get("client_name") or "").strip()
+            if name:
+                parts = name.split()
+                body["firstname"] = parts[0]
+                body["familyname"] = " ".join(parts[1:]) if len(parts) > 1 else parts[0]
+            if data.get("phone"):
+                body["contact_phone"] = str(data["phone"])
+            if data.get("address"):
+                body["address"] = data["address"]
+            if data.get("commune"):
+                commune_ar = data["commune"]
+                carrier_commune = geo_resolve_commune(
+                    "yalidine", int(data.get("wilaya_id") or 0), commune_ar)
+                body["to_commune_name"] = (
+                    carrier_commune[0] if carrier_commune else commune_ar
+                )
+            if data.get("total") not in (None, ""):
+                amount = round(float(data["total"]))
+                body["price"] = amount
+                body["declared_value"] = amount
+
+            if not body:
+                return {"success": True}  # nothing to push to the carrier
+            self._request("PATCH", f"/parcels/{tracking_id}", body)
+            return {"success": True}
+        except RuntimeError as e:
+            return {"success": False, "error": str(e)}
+        except Exception as e:  # noqa: BLE001
+            return {"success": False, "error": str(e)}
+
+    def delete_shipment(self, tracking_id: str) -> dict:
+        """
+        DELETE /v1/parcels/{tracking} — cancellation is only honored while the
+        parcel is in 'En préparation'. The carrier answers HTTP 200 even on
+        refusal, so the deleted flag decides the outcome.
+        """
+        try:
+            res = self._request("DELETE", f"/parcels/{tracking_id}")
+            rows = res if isinstance(res, list) else []
+            if rows and rows[0].get("deleted") is True:
+                return {"success": True}
+            return {"success": False,
+                    "error": "رفضت الشركة الحذف — الطرد غادر مرحلة التحضير غالباً"}
+        except Exception as e:  # noqa: BLE001
+            return {"success": False, "error": str(e)}
+
+    def verify_connection(self) -> dict:
+        """Header-based credential check against the lightest endpoint."""
+        try:
+            self._request("GET", "/wilayas/?page_size=1")
+            return {"ok": True, "message": "الاتصال ناجح — المفاتيح صحيحة"}
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "message": str(e)}
+
     def get_stop_desks(self) -> list:
         """Pickup centers — paginated; consumed by the future desk-sync command."""
         try:

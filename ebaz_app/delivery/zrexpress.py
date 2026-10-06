@@ -469,6 +469,88 @@ class ZRExpressApiProvider(BaseDeliveryProvider):
         except Exception as e:  # noqa: BLE001
             return {"success": False, "error": str(e)}
 
+    def verify_connection(self) -> dict:
+        try:
+            self._request("POST", f"/api/v{API_VERSION}/territories/search",
+                          {"keyword": "", "pageSize": 1, "pageNumber": 1})
+            return {"ok": True, "message": "الاتصال ناجح — المفاتيح صحيحة"}
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "message": str(e)}
+
+    def update_shipment(self, tracking_id: str, data: dict) -> dict:
+        """
+        PATCH /parcels/{uuid}/customer | amount | deliveryAddress.
+        Requires the parcel UUID persisted at dispatch (raw_response.parcel).
+        Street-only edits keep the saved territories; a wilaya/commune change
+        needs territory re-resolution, so it is rejected in favor of
+        cancel-and-recreate.
+        """
+        try:
+            parcel = self._request("GET", f"/api/v{API_VERSION}/parcels/{tracking_id}")
+            parcel_id = parcel.get("id")
+            if not parcel_id:
+                return {"success": False, "error": "لا توجد بيانات لهذا الطرد"}
+
+            address = parcel.get("deliveryAddress") or {}
+
+            if data.get("commune"):
+                current_district = strip_accents(address.get("district") or "").lower()
+                wanted = strip_accents(data["commune"]).lower()
+                if wanted and wanted != current_district:
+                    return {"success": False, "error":
+                            "تغيير البلدية يتطلب إلغاء الشحنة وإنشاء شحنة جديدة"}
+
+            customer = parcel.get("customer") or {}
+            name = str(data.get("client_name") or "").strip()
+            phone = normalize_phone(data["phone"]) if data.get("phone") else None
+            customer_changed = (
+                (name and name != (customer.get("name") or ""))
+                or (phone and phone != ((customer.get("phone") or {}).get("number1")))
+            )
+            if customer_changed:
+                body = {"parcelId": parcel_id}
+                if name and name != (customer.get("name") or ""):
+                    body["name"] = name
+                if phone and phone != ((customer.get("phone") or {}).get("number1")):
+                    body["phone"] = {"number1": phone}
+                self._request("PATCH", f"/api/v{API_VERSION}/parcels/{parcel_id}/customer", body)
+
+            amount = data.get("total")
+            if amount not in (None, "") and float(amount) != float(parcel.get("amount") or 0):
+                self._request("PATCH", f"/api/v{API_VERSION}/parcels/{parcel_id}/amount",
+                              {"parcelId": parcel_id, "amount": float(amount)})
+
+            street = data.get("address")
+            if street and street != (address.get("street") or ""):
+                if not address.get("cityTerritoryId") or not address.get("districtTerritoryId"):
+                    return {"success": False,
+                            "error": "لا يمكن تعديل العنوان دون أقاليم الطرد المحفوظة"}
+                body = {
+                    "parcelId": parcel_id,
+                    "deliveryAddress": {
+                        "street": street,
+                        "cityTerritoryId": address["cityTerritoryId"],
+                        "districtTerritoryId": address["districtTerritoryId"],
+                    },
+                }
+                if parcel.get("deliveryType") == "pickup-point":
+                    hub = next(
+                        (h for h in self._load_hubs()
+                         if (h.get("address") or {}).get("districtTerritoryId")
+                         == address["districtTerritoryId"]),
+                        None,
+                    )
+                    if not hub:
+                        return {"success": False, "error": "تعذّر حسم المكتب للعنوان الجديد"}
+                    body["hubId"] = hub["id"]
+                self._request("PATCH",
+                              f"/api/v{API_VERSION}/parcels/{parcel_id}/deliveryAddress", body)
+            return {"success": True}
+        except RuntimeError as e:
+            return {"success": False, "error": str(e)}
+        except Exception as e:  # noqa: BLE001
+            return {"success": False, "error": str(e)}
+
     def get_stop_desks(self) -> list:
         """Pickup points — consumed by the future desk-sync command."""
         try:

@@ -189,6 +189,135 @@ def vendor_delivery_delete(request, provider_id):
     return Response({'success': True})
 
 
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def test_provider_connection(request, provider_id):
+    """
+    اختبار اتصال بمفاتيح النموذج قبل الحفظ — أو بالمحفوظة إن جاء الجسم فارغاً.
+    Body (اختياري): {"token": ..., "url": ...} حسب حقول الشركة
+    """
+    from ebaz_app.delivery import get_provider_class
+
+    cls = get_provider_class(provider_id)
+    if not cls or not hasattr(cls, 'verify_connection'):
+        return Response(
+            {'ok': False, 'message': 'هذه الشركة لا تدعم اختبار الاتصال'},
+            status=400,
+        )
+
+    creds = {
+        k: v for k, v in request.data.items()
+        if k not in ('is_enabled',) and v not in (None, '')
+    }
+    if not creds:
+        qs = VendorDeliverySetting.objects.filter(provider__provider_id=provider_id)
+        supplier = _get_supplier(request)
+        if supplier:
+            qs = qs.filter(supplier=supplier)
+        setting = qs.first()
+        creds = setting.credentials if setting else {}
+
+    if not creds:
+        return Response(
+            {'ok': False, 'message': 'لا توجد مفاتيح — أدخلها أولاً'},
+            status=400,
+        )
+
+    provider_obj = instantiate_provider(provider_id, creds)
+    if not provider_obj:
+        return Response({'ok': False, 'message': 'إضافة غير موجودة'}, status=400)
+    return Response(provider_obj.verify_connection())
+
+
+def _shipment_provider_for(request, shipment):
+    """provider instance من مفاتيح البائع المحفوظة"""
+    from ebaz_app.delivery import get_provider_class
+    qs = VendorDeliverySetting.objects.filter(
+        provider=shipment.provider, is_enabled=True
+    )
+    supplier = _get_supplier(request)
+    if supplier:
+        qs = qs.filter(supplier=supplier)
+    setting = qs.first()
+    credentials = setting.credentials if setting else {}
+    cls = get_provider_class(shipment.provider.provider_id)
+    if not cls:
+        return None
+    return instantiate_provider(shipment.provider.provider_id, credentials)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def update_order_shipment(request, order_id):
+    """
+    دفع تعديلات بيانات الشحنة إلى الشركة (الهاتف/العنوان/البلدية).
+    تعمل فقط قبل قفل الطرد لديها — وإلا يرجع خطأ الشركة كما هو.
+    """
+    order, _supplier = _order_for_vendor(request, order_id)
+    if order is None:
+        return Response({'error': 'هذا الطلب لا يحتوي منتجاتك'}, status=403)
+    shipment = getattr(order, 'shipment', None)
+    if not shipment:
+        return Response({'error': 'لم تُنشأ شحنة لهذا الطلب بعد'}, status=404)
+
+    provider_obj = _shipment_provider_for(request, shipment)
+    if not provider_obj or not hasattr(type(provider_obj), 'update_shipment'):
+        return Response(
+            {'error': f'{shipment.provider.name} لا تدعم تعديل الشحنة عبر API'},
+            status=400,
+        )
+
+    result = provider_obj.update_shipment(shipment.tracking_id, {
+        'client_name': request.data.get('client_name'),
+        'phone': request.data.get('phone'),
+        'address': request.data.get('address'),
+        'commune': request.data.get('commune'),
+        'wilaya_id': _wilaya_code_from_name(order.shipping_wilaya),
+    })
+    if not result.get('success'):
+        return Response(
+            {'error': 'فشل تحديث الشحنة لدى الشركة', 'details': result.get('error')},
+            status=502,
+        )
+    return Response({'success': True})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def cancel_order_shipment(request, order_id):
+    """
+    إلغاء الشحنة لدى الشركة وإرجاع الطلب إلى "مؤكد".
+    ترفضه الشركة إن غادر الطرد مرحلة التحضير.
+    """
+    from ebaz_app.models import OrderStatus
+
+    order, _supplier = _order_for_vendor(request, order_id)
+    if order is None:
+        return Response({'error': 'هذا الطلب لا يحتوي منتجاتك'}, status=403)
+    shipment = getattr(order, 'shipment', None)
+    if not shipment:
+        return Response({'error': 'لم تُنشأ شحنة لهذا الطلب بعد'}, status=404)
+
+    provider_obj = _shipment_provider_for(request, shipment)
+    if not provider_obj or not hasattr(type(provider_obj), 'delete_shipment'):
+        return Response(
+            {'error': f'{shipment.provider.name} لا تدعم إلغاء الشحنة عبر API — '
+                      f'ألغها من لوحة الشركة'},
+            status=400,
+        )
+
+    result = provider_obj.delete_shipment(shipment.tracking_id)
+    if not result.get('success'):
+        return Response(
+            {'error': 'فشل الإلغاء لدى الشركة', 'details': result.get('error')},
+            status=502,
+        )
+    shipment.delete()
+    order.status = OrderStatus.CONFIRMED
+    order.save(update_fields=['status', 'modified_on'])
+    return Response({'success': True, 'message': 'أُلغيت الشحنة وعاد الطلب إلى "مؤكد"'})
+
+
 # ==============================================================
 # 3. جلب سعر الشحن للمتجر (Checkout)
 # ==============================================================

@@ -34,6 +34,9 @@ from ebaz_app.api.delivery_views import (
     order_shipping_label,
     sync_order_carrier_status,
     sync_all_orders_carrier_statuses,
+    test_provider_connection,
+    update_order_shipment,
+    cancel_order_shipment,
 )
 from ebaz_app.api.message_views import (
     message_thread,
@@ -68,12 +71,15 @@ urlpatterns = [
     path('vendor/delivery/', vendor_delivery_list, name='vendor-delivery-list'),
     path('vendor/delivery/<str:provider_id>/save/', vendor_delivery_save, name='vendor-delivery-save'),
     path('vendor/delivery/<str:provider_id>/delete/', vendor_delivery_delete, name='vendor-delivery-delete'),
+    path('vendor/delivery/<str:provider_id>/test-connection/', test_provider_connection, name='vendor-delivery-test-connection'),
 
     # شحن طلبات البائع وطباعة الملصقات
     path('vendor/orders/sync-all/', sync_all_orders_carrier_statuses, name='vendor-orders-sync-all'),
     path('vendor/orders/<int:order_id>/ship/', ship_vendor_order, name='vendor-order-ship'),
     path('vendor/orders/<int:order_id>/label/', order_shipping_label, name='vendor-order-label'),
     path('vendor/orders/<int:order_id>/sync/', sync_order_carrier_status, name='vendor-order-sync'),
+    path('vendor/orders/<int:order_id>/update-shipment/', update_order_shipment, name='vendor-order-update-shipment'),
+    path('vendor/orders/<int:order_id>/cancel-shipment/', cancel_order_shipment, name='vendor-order-cancel-shipment'),
 
     # المراسلة بين الإدارة والبائعين
     path('messages/thread/', message_thread, name='message-thread'),

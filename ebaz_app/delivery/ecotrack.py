@@ -68,11 +68,66 @@ class BaseEcotrackProvider(BaseDeliveryProvider):
             resp = requests.post(f"{base_url}/api/v1/create/order", params=params, headers=self._headers(), timeout=10)
             data = resp.json()
             if resp.status_code == 200 and data.get("tracking"):
-                return {"success": True, "tracking": data.get("tracking", ""), "raw": data}
+                tracking = data.get("tracking", "")
+                # Lock the parcel at the carrier immediately — unvalidated
+                # parcels sit as drafts and are never collected.
+                validation = self.validate_shipment(tracking)
+                warning = None
+                if not validation.get("success"):
+                    warning = "أُنشئت الشحنة لكن فشل تأكيدها لدى الشركة — أكّدها من لوحة الشركة"
+                return {"success": True, "tracking": tracking, "raw": data,
+                        "warning": warning}
             else:
                 return {"success": False, "tracking": "", "error": str(data)}
         except Exception as e:
             return {"success": False, "tracking": "", "error": str(e)}
+
+    def validate_shipment(self, tracking_id: str, ask_collection: bool = False) -> dict:
+        """
+        Confirm the parcel at the carrier so it enters the delivery pipeline.
+        Unvalidated parcels sit as drafts and are never collected — this must
+        run right after every successful create/order.
+        """
+        base_url = self._get_base_url()
+        if not base_url:
+            return {"success": False, "error": "URL is missing"}
+        try:
+            resp = requests.post(
+                f"{base_url}/api/v1/valid/order",
+                params={
+                    "tracking": tracking_id,
+                    "ask_collection": "1" if ask_collection else "0",
+                },
+                headers=self._headers(),
+                timeout=10,
+            )
+            data = resp.json()
+            if resp.status_code == 200 and data.get("success", True):
+                return {"success": True}
+            return {"success": False, "error": str(data)[:300]}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
+    def verify_connection(self) -> dict:
+        """
+        Credential check — GET /api/v1/validate/token. Auth exception of this
+        API: the token rides as a query param instead of the Bearer header.
+        """
+        base_url = self._get_base_url()
+        if not base_url:
+            return {"ok": False, "message": "رابط المنصة غير مضبوط"}
+        try:
+            resp = requests.get(
+                f"{base_url}/api/v1/validate/token",
+                params={"api_token": self.credentials.get("token", "")},
+                headers=self._headers(),
+                timeout=10,
+            )
+            if resp.status_code == 200:
+                return {"ok": True, "message": "الاتصال ناجح — المفاتيح صحيحة"}
+            return {"ok": False, "message": f"فشل التحقق (HTTP {resp.status_code})"}
+        except Exception as e:
+            return {"ok": False, "message": str(e)}
 
     def track_shipment(self, tracking_id: str) -> dict:
         """
