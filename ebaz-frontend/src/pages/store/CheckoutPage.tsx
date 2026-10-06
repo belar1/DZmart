@@ -139,8 +139,35 @@ export default function CheckoutPage() {
 
         <form onSubmit={handleSubmit}>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Form */}
-            <div className="lg:col-span-2 space-y-6">
+            {/* Summary + صور المنتجات — يمين */}
+            <div className="lg:col-span-2">
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 sticky top-24">
+                <h2 className="font-bold text-gray-900 mb-4 pb-4 border-b border-gray-100">منتجات السلة</h2>
+                <div className="space-y-4 mb-4 max-h-96 overflow-y-auto">
+                  {items.map(item => (
+                    <div key={item.id} className="flex items-center gap-3">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="w-16 h-16 rounded-xl object-cover border border-gray-100 shrink-0 bg-gray-50"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-gray-800 line-clamp-2 leading-snug">{item.name}</p>
+                        {item.vendor_name && <p className="text-xs text-gray-400 mt-0.5">{item.vendor_name}</p>}
+                        <p className="text-xs text-gray-500 mt-1">الكمية: {item.quantity}</p>
+                      </div>
+                      <span className="text-sm font-bold shrink-0 text-gray-800">{(item.price * item.quantity).toLocaleString('ar-DZ')} دج</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
+                  <div className="font-bold mb-1">💵 الدفع عند الاستلام فقط</div>
+                  <div className="text-amber-600 text-xs">لن يُطلب منك الدفع حتى تستلم طلبك</div>
+                </div>
+              </div>
+            </div>
+            {/* Form — يسار */}
+            <div className="lg:col-span-3 space-y-6">
               {/* Personal Info */}
               <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                 <h2 className="font-bold text-gray-900 text-lg mb-5 flex items-center gap-2"><User size={20} className="text-primary" /> معلومات شخصية</h2>
@@ -226,50 +253,31 @@ export default function CheckoutPage() {
                 <textarea rows={3} value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm resize-none" placeholder="أي ملاحظات خاصة بطلبك..." />
               </div>
-            </div>
 
-            {/* Summary */}
-            <div className="lg:col-span-1">
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 sticky top-24">
-                <h2 className="font-bold text-gray-900 mb-4 pb-4 border-b border-gray-100">ملخص الطلب</h2>
-                <div className="space-y-3 mb-4 max-h-48 overflow-y-auto">
-                  {items.map(item => (
-                    <div key={item.id} className="flex justify-between text-sm">
-                      <span className="text-gray-600 line-clamp-1 flex-1 ml-2">{item.name} ×{item.quantity}</span>
-                      <span className="font-medium shrink-0 text-gray-800">{(item.price * item.quantity).toLocaleString('ar-DZ')} دج</span>
-                    </div>
-                  ))}
+              {/* الخلاصة + تأكيد الطلب — نهاية النموذج */}
+              <div className="bg-white rounded-2xl p-6 shadow-sm border-2 border-primary/20 space-y-3">
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-gray-500">المنتجات</span>
+                  <span className="text-gray-800 font-semibold">{total().toLocaleString('ar-DZ')} دج</span>
                 </div>
-                <div className="border-t border-gray-100 pt-4 mb-6">
-                  <div className="flex justify-between items-center mb-2 text-sm">
-                    <span className="text-gray-500">المنتجات</span>
-                    <span className="text-gray-800 font-semibold">{total().toLocaleString('ar-DZ')} دج</span>
-                  </div>
-                  <div className="flex justify-between items-center mb-2 text-sm">
-                    <span className="text-gray-500">التوصيل ({form.delivery_type === 'desk' ? 'إلى المكتب' : 'للمنزل'})</span>
-                    {quoting ? (
-                      <span className="text-gray-400">جارٍ الحساب…</span>
-                    ) : deliveryFee === null ? (
-                      <span className="text-gray-400">يُحسب حسب الولاية</span>
-                    ) : deliveryFee > 0 ? (
-                      <span className="font-semibold text-gray-800">{deliveryFee.toLocaleString('ar-DZ')} دج</span>
-                    ) : (
-                      <span className="text-green-600 font-semibold">مجاني</span>
-                    )}
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="font-bold text-gray-900">الإجمالي</span>
-                    <span className="font-extrabold text-2xl text-primary">
-                      {(total() + (deliveryFee ?? 0)).toLocaleString('ar-DZ')} دج
-                    </span>
-                  </div>
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-gray-500">التوصيل ({form.delivery_type === 'desk' ? 'إلى المكتب' : 'للمنزل'})</span>
+                  {quoting ? (
+                    <span className="text-gray-400">جارٍ الحساب…</span>
+                  ) : deliveryFee === null ? (
+                    <span className="text-gray-400">يُحسب حسب الولاية</span>
+                  ) : deliveryFee > 0 ? (
+                    <span className="font-semibold text-gray-800">{deliveryFee.toLocaleString('ar-DZ')} دج</span>
+                  ) : (
+                    <span className="text-green-600 font-semibold">مجاني</span>
+                  )}
                 </div>
-
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-5 text-sm text-amber-800">
-                  <div className="font-bold mb-1">💵 الدفع عند الاستلام فقط</div>
-                  <div className="text-amber-600 text-xs">لن يُطلب منك الدفع حتى تستلم طلبك</div>
+                <div className="flex justify-between items-center border-t border-gray-100 pt-3">
+                  <span className="font-bold text-gray-900">الإجمالي</span>
+                  <span className="font-extrabold text-2xl text-primary">
+                    {(total() + (deliveryFee ?? 0)).toLocaleString('ar-DZ')} دج
+                  </span>
                 </div>
-
                 <button type="submit" disabled={loading || items.length === 0}
                   className="w-full bg-primary hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed text-white py-4 rounded-xl font-bold text-lg shadow-lg transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
                   {loading ? (
@@ -280,6 +288,7 @@ export default function CheckoutPage() {
                 </button>
               </div>
             </div>
+
           </div>
         </form>
       </div>

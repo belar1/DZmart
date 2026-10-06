@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ShoppingCart, Store, ChevronLeft, Star, Truck, ShieldCheck, Headphones, ArrowRight } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
 import api from '../../lib/api'
@@ -25,6 +25,7 @@ const FEATURED_PRODUCTS = [
 
 export default function HomePage() {
   const { addItem } = useCart()
+  const navigate = useNavigate()
   const [categories, setCategories] = useState<CategoryItem[]>([])
 
   useEffect(() => {
@@ -168,12 +169,20 @@ export default function HomePage() {
                   </div>
                   <div className="flex items-center justify-between mt-auto">
                     <span className="text-lg font-extrabold text-primary">{product.price.toLocaleString('ar-DZ')} دج</span>
-                    <button
-                      onClick={() => addItem({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image, vendor_name: product.vendor, supplier_id: product.supplier_id })}
-                      className="p-2 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition shadow-sm"
-                      title="أضف للسلة">
-                      <ShoppingCart size={18} />
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => navigate(`/products/${product.id}#order-form`)}
+                        className="px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition shadow-sm whitespace-nowrap"
+                      >
+                        اطلب الآن
+                      </button>
+                      <button
+                        onClick={() => addItem({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image, vendor_name: product.vendor, supplier_id: product.supplier_id })}
+                        className="p-2 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition shadow-sm"
+                        title="أضف للسلة">
+                        <ShoppingCart size={18} />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ShoppingCart, Search, Store, SlidersHorizontal, X, ChevronDown, Check, Package } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
 import api from '../../lib/api'
@@ -44,6 +44,7 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<StoreProduct[]>([])
   const [loading, setLoading] = useState(true)
   const { addItem } = useCart()
+  const navigate = useNavigate()
 
   useEffect(() => {
     setSelectedCategory(searchParams.get('category') || 'الكل');
@@ -227,12 +228,20 @@ export default function ProductsPage() {
                     )}
                     <div className="flex items-center justify-between mt-auto">
                       <span className="text-base font-extrabold text-primary">{price.toLocaleString('ar-DZ')} دج</span>
-                      <button
-                        onClick={() => offer && addItem({ id: product.id, name: product.name, price, quantity: 1, image: product.primary_image?.image_url, vendor_name: offer.supplier_name, supplier_id: offer.supplier_id })}
-                        className="p-2 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition disabled:opacity-40"
-                        disabled={!offer}>
-                        <ShoppingCart size={16} />
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => navigate(`/products/${product.id}#order-form`)}
+                          className="px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition shadow-sm whitespace-nowrap disabled:opacity-40"
+                          disabled={!offer}>
+                          اطلب الآن
+                        </button>
+                        <button
+                          onClick={() => offer && addItem({ id: product.id, name: product.name, price, quantity: 1, image: product.primary_image?.image_url, vendor_name: offer.supplier_name, supplier_id: offer.supplier_id })}
+                          className="p-2 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition disabled:opacity-40"
+                          disabled={!offer}>
+                          <ShoppingCart size={16} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
