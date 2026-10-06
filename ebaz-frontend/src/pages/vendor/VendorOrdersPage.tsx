@@ -117,7 +117,20 @@ export default function VendorOrdersPage() {
       setDetailOrder(updated)
       setOrders(orders.map(o => o.id === updated.id ? updated : o))
       setEditingShipping(false)
-      setMessage({ type: 'success', text: `تم تحديث بيانات الطلب #${updated.id}` })
+      // Push the same edits to the carrier (works only before their lock).
+      let carrierNote = ''
+      try {
+        await api.post(`/vendor/orders/${detailOrder.id}/update-shipment/`, {
+          phone: shipForm.shipping_phone,
+          address: shipForm.shipping_address,
+          commune: shipForm.shipping_city,
+        })
+        carrierNote = ' — ودُفعت التعديلات للشركة ✓'
+      } catch (carrierErr: unknown) {
+        const ce = carrierErr as { response?: { data?: { error?: string; details?: string } } }
+        carrierNote = ' (لم تُدفع للشركة: ' + (ce.response?.data?.details || ce.response?.data?.error || 'الطرد مقفل لديها') + ')'
+      }
+      setMessage({ type: 'success', text: `تم تحديث بيانات الطلب #${updated.id}${carrierNote}` })
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string } } }
       setMessage({ type: 'error', text: e.response?.data?.error || 'تعذّر حفظ التعديلات' })
@@ -212,7 +225,10 @@ export default function VendorOrdersPage() {
         provider_id: shipProvider,
         delivery_type: shipType,
       })
-      setMessage({ type: 'success', text: `تم إنشاء الشحنة — رقم التتبع: ${data.tracking_id}` })
+      setMessage({
+        type: 'success',
+        text: `تم إنشاء الشحنة — رقم التتبع: ${data.tracking_id}` + (data.warning ? ` ⚠️ ${data.warning}` : ''),
+      })
       setShipTarget(null)
       loadOrders()
     } catch (err: unknown) {
@@ -247,6 +263,26 @@ export default function VendorOrdersPage() {
       })
     } finally {
       setBusy(false)
+    }
+  }
+
+  const [cancelingShipment, setCancelingShipment] = useState(false)
+
+  const handleCancelShipment = async () => {
+    if (!detailOrder) return
+    if (!confirm('إلغاء الشحنة لدى الشركة وإرجاع الطلب إلى "مؤكد"؟')) return
+    setCancelingShipment(true)
+    try {
+      const { data } = await api.post(`/vendor/orders/${detailOrder.id}/cancel-shipment/`)
+      setMessage({ type: 'success', text: data.message || 'أُلغيت الشحنة' })
+      setDetailOrder(null)
+      loadOrders()
+    } catch (err: unknown) {
+      const e = err as { response?: { data?: { error?: string; details?: string } } }
+      const text = e.response?.data?.error || 'فشل الإلغاء'
+      setMessage({ type: 'error', text: text + (e.response?.data?.details ? ` — ${e.response.data.details}` : '') })
+    } finally {
+      setCancelingShipment(false)
     }
   }
 
@@ -561,16 +597,28 @@ export default function VendorOrdersPage() {
                     <div className="text-gray-400 text-xs">الشحنة ({detailOrder.shipment.provider_name})</div>
                     <div className="font-mono font-semibold text-gray-800">{detailOrder.shipment.tracking_id}</div>
                   </div>
-                  {detailOrder.shipment.has_label && (
+                  <div className="flex items-center gap-2">
+                    {detailOrder.shipment.has_label && (
+                      <Button
+                        onClick={() => printLabel(detailOrder)}
+                        disabled={busy}
+                        className="gap-1.5 bg-purple-600 hover:bg-purple-700"
+                        size="sm"
+                      >
+                        <Printer size={14} /> طباعة الملصق
+                      </Button>
+                    )}
                     <Button
-                      onClick={() => printLabel(detailOrder)}
-                      disabled={busy}
-                      className="gap-1.5 bg-purple-600 hover:bg-purple-700"
+                      variant="destructive"
+                      onClick={handleCancelShipment}
+                      disabled={cancelingShipment}
+                      className="gap-1.5"
                       size="sm"
                     >
-                      <Printer size={14} /> طباعة الملصق
+                      {cancelingShipment ? <Loader2 size={14} className="animate-spin" /> : <XCircle size={14} />}
+                      إلغاء الشحنة
                     </Button>
-                  )}
+                  </div>
                 </div>
               )}
 

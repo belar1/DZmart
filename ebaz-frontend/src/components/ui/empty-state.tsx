@@ -5,7 +5,9 @@ import { cn } from '../../lib/utils'
 
 interface EmptyStateAction {
   label: string
-  href: string
+  /** رابط تنقل — أو نقر مباشر، أحدهما فقط */
+  href?: string
+  onClick?: () => void
 }
 
 interface EmptyStateProps {
@@ -27,12 +29,21 @@ export function EmptyState({ icon: Icon, title, description, action, className }
       <p className="text-lg font-medium">{title}</p>
       {description && <p className="text-sm mt-1 max-w-md mx-auto leading-relaxed">{description}</p>}
       {action && (
-        <Link
-          to={action.href}
-          className="inline-block mt-5 px-6 py-2.5 bg-primary text-white rounded-xl font-bold text-sm hover:bg-primary/90 transition"
-        >
-          {action.label}
-        </Link>
+        action.onClick ? (
+          <button
+            onClick={action.onClick}
+            className="inline-block mt-5 px-6 py-2.5 bg-primary text-white rounded-xl font-bold text-sm hover:bg-primary/90 transition"
+          >
+            {action.label}
+          </button>
+        ) : (
+          <Link
+            to={action.href || '/'}
+            className="inline-block mt-5 px-6 py-2.5 bg-primary text-white rounded-xl font-bold text-sm hover:bg-primary/90 transition"
+          >
+            {action.label}
+          </Link>
+        )
       )}
     </div>
   )

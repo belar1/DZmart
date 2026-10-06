@@ -336,7 +336,7 @@ export default function VendorProductsPage() {
                         icon={Package}
                         title="لا توجد منتجات مضافة حتى الآن"
                         description="ابدأ بإضافة منتجاتك الأولى لتظهر في المتجر"
-                        action={{ label: 'إضافة منتج', href: '/vendor/products?new=1' }}
+                        action={{ label: 'إضافة منتج', onClick: handleOpenModal }}
                       />
                     </td>
                   </tr>

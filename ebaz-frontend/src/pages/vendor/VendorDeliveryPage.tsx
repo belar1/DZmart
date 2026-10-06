@@ -44,6 +44,8 @@ export default function VendorDeliveryPage() {
   const [formValues, setFormValues] = useState<Record<string, string>>({})
   const [showFields, setShowFields] = useState<Record<string, boolean>>({})
   const [saving, setSaving] = useState(false)
+  const [testing, setTesting] = useState(false)
+  const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   const fetchProviders = async () => {
@@ -68,7 +70,29 @@ export default function VendorDeliveryPage() {
     setActiveModal(provider)
     setFormValues({})
     setShowFields({})
+    setTestResult(null)
     setMessage(null)
+  }
+
+  const handleTestConnection = async () => {
+    if (!activeModal) return
+    setTesting(true)
+    setTestResult(null)
+    try {
+      const { data } = await api.post(
+        `/vendor/delivery/${activeModal.provider_id}/test-connection/`,
+        formValues,
+      )
+      setTestResult(data)
+    } catch (err: unknown) {
+      const e = err as { response?: { data?: { message?: string; error?: string } } }
+      setTestResult({
+        ok: false,
+        message: e.response?.data?.message || e.response?.data?.error || 'تعذّر تنفيذ الاختبار',
+      })
+    } finally {
+      setTesting(false)
+    }
   }
 
   const handleSave = async () => {
@@ -307,6 +331,17 @@ export default function VendorDeliveryPage() {
                 </div>
               ))}
 
+              {testResult && (
+                <div className={`flex items-center gap-2 p-3 rounded-xl text-sm font-medium ${
+                  testResult.ok
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-red-50 text-red-600 border border-red-200'
+                }`}>
+                  {testResult.ok ? <CheckCircle size={16} /> : <XCircle size={16} />}
+                  {testResult.message}
+                </div>
+              )}
+
               <div className="bg-amber-50 border border-amber-100 rounded-xl p-3 text-xs text-amber-700 leading-relaxed">
                 🔒 مفاتيحك محفوظة بشكل آمن ولا يمكن لأحد الاطلاع عليها إلا أنت.
               </div>
@@ -320,6 +355,15 @@ export default function VendorDeliveryPage() {
                 className="flex-1"
               >
                 إلغاء
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={handleTestConnection}
+                disabled={testing}
+                className="flex-1 gap-2"
+              >
+                {testing ? <Loader2 size={16} className="animate-spin" /> : <Zap size={16} />}
+                {testing ? 'جاري الاختبار...' : 'اختبار الاتصال'}
               </Button>
               <Button
                 onClick={handleSave}
