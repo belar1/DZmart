@@ -511,6 +511,11 @@ export default function VendorProductsPage() {
                     }}
                       placeholder="مثال: حذاء رياضي نايك" />
                   </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">رمز SKU العام *</label>
+                    <Input required value={form.sku} onChange={e => setForm({...form, sku: e.target.value})}
+                      className="font-mono" placeholder="NIKE-001" />
+                  </div>
                   {!editingSp && (
                   <div>
                     <label className="text-sm font-medium text-gray-700 mb-1 block">الرابط المختصر (Slug) *</label>
