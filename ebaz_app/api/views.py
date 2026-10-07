@@ -312,6 +312,24 @@ class ProductViewSet(viewsets.ModelViewSet):
         self.check_object_permissions(self.request, obj)
         return obj
 
+    def _sync_type_from_category(self, product):
+        """امتلاء نوع المنتج تلقائياً باسم تصنيف البائع — إزالة التكرار بين
+        التصنيف (اختيار البائع) ونوع المنتج (ما تظهره الإدارة)."""
+        if product.category:
+            from ebaz_app.models import ProductType
+            ptype, _ = ProductType.objects.get_or_create(name=product.category.name)
+            if product.type_id != ptype.id:
+                product.type = ptype
+                product.save(update_fields=['type'])
+
+    def perform_create(self, serializer):
+        product = serializer.save()
+        self._sync_type_from_category(product)
+
+    def perform_update(self, serializer):
+        product = serializer.save()
+        self._sync_type_from_category(product)
+
     def get_serializer_class(self):
         if self.action == 'list':
             return ProductListSerializer
