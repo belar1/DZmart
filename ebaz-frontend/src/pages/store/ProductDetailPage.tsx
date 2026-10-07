@@ -199,7 +199,7 @@ export default function ProductDetailPage() {
           {/* Images — يمين */}
           <div>
             <div className="sticky top-24">
-              <div className="aspect-square rounded-2xl overflow-hidden bg-gray-100 mb-4 border border-gray-200 flex items-center justify-center">
+              <div className="aspect-square max-w-[400px] mx-auto rounded-2xl overflow-hidden bg-gray-100 mb-4 border border-gray-200 flex items-center justify-center">
                 {gallery.length > 0 ? (
                   <img src={gallery[selectedImage]} alt={product.name} className="w-full h-full object-cover" />
                 ) : (
@@ -273,26 +273,26 @@ export default function ProductDetailPage() {
               </div>
             )}
 
-            {/* الكمية */}
-            <div className="flex items-center gap-4 mb-5">
-              <span className="text-sm font-semibold text-gray-700">الكمية:</span>
-              <div className="flex items-center gap-2 border border-gray-200 rounded-xl p-1 bg-white">
-                <button onClick={() => setQty(Math.max(1, qty - 1))} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 transition">
-                  <Minus size={16} />
-                </button>
-                <span className="w-10 text-center font-bold text-lg">{qty}</span>
-                <button onClick={() => setQty(qty + 1)} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 transition">
-                  <Plus size={16} />
-                </button>
-              </div>
-            </div>
-
             {/* ═══ نموذج الطلب المباشر ═══ */}
             <form id="order-form" onSubmit={handleOrder}
               className="bg-white rounded-2xl border-2 border-primary/20 p-6 space-y-4 shadow-sm">
               <h2 className="font-bold text-gray-900 text-lg flex items-center gap-2">
                 <User size={20} className="text-primary" /> اطلب الآن — الدفع عند الاستلام
               </h2>
+
+              {/* الكمية — داخل الإطار */}
+              <div className="flex items-center justify-between bg-gray-50 border border-gray-100 rounded-xl px-4 py-3">
+                <span className="text-sm font-semibold text-gray-700">الكمية:</span>
+                <div className="flex items-center gap-2 border border-gray-200 rounded-xl p-1 bg-white">
+                  <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 transition">
+                    <Minus size={16} />
+                  </button>
+                  <span className="w-10 text-center font-bold text-lg">{qty}</span>
+                  <button type="button" onClick={() => setQty(qty + 1)} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 transition">
+                    <Plus size={16} />
+                  </button>
+                </div>
+              </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>

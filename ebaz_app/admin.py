@@ -190,7 +190,7 @@ class ProductCategoryAdmin(ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(ModelAdmin):
-    list_display = ['name', 'sku', 'type', 'mode', 'shipping_mode']
+    list_display = ['name', 'sku', 'category', 'type', 'mode', 'shipping_mode']
     list_filter = ['type', 'mode', 'shipping_mode']
     search_fields = ['name', 'sku', 'description']
     readonly_fields = ['created_on', 'modified_on']
@@ -198,7 +198,7 @@ class ProductAdmin(ModelAdmin):
 
     fieldsets = (
         (_('معلومات أساسية'), {
-            'fields': ('name', 'sku', 'type', 'description', 'short_description')
+            'fields': ('name', 'sku', 'category', 'type', 'description', 'short_description')
         }),
         (_('الإعدادات'), {
             'fields': ('mode', 'shipping_mode')
