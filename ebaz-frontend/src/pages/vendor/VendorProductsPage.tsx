@@ -12,6 +12,7 @@ interface ProductDef {
   id: number
   name: string
   sku: string
+  slug?: string
   mode: number
   category?: number | null
   attributes?: Record<string, string>
@@ -43,10 +44,16 @@ export default function VendorProductsPage() {
   const [form, setForm] = useState({
     name: '',
     sku: '',
+    slug: '',
     price: '',
     stock: '10',
     category: ''
   })
+  const [slugTouched, setSlugTouched] = useState(false)
+
+  // اقتراح slug من الاسم: حروف لاتينية وأرقام وشرطات (Django SlugField لا يقبل العربية)
+  const suggestSlug = (name: string) =>
+    name.trim().toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-').replace(/-+/g, '-')
 
   const [categories, setCategories] = useState<{ id: number; name: string }[]>([])
   const [catOpen, setCatOpen] = useState(false)
@@ -79,7 +86,8 @@ export default function VendorProductsPage() {
   }
 
   const handleOpenModal = () => {
-    setForm({ name: '', sku: '', price: '', stock: '10', category: '' })
+    setForm({ name: '', sku: '', slug: '', price: '', stock: '10', category: '' })
+    setSlugTouched(false)
     setCatOpen(false)
     setEditingSp(null)
     setIsVariable(false)
@@ -99,6 +107,7 @@ export default function VendorProductsPage() {
     setForm({
       name: sp.product.name,
       sku: sp.sku || sp.product.sku,
+      slug: sp.product.slug || '',
       price: String(sp.selling_price),
       stock: String(sp.physical_count),
       category: sp.product.category ? String(sp.product.category) : '',
@@ -195,7 +204,7 @@ export default function VendorProductsPage() {
         const prodRes = await api.post('/products/', {
           name: form.name,
           sku: form.sku,
-          slug: form.sku.toLowerCase() + '-' + Date.now(),
+          slug: form.slug.trim() || (form.sku.toLowerCase() + '-' + Date.now()),
           category: form.category ? Number(form.category) : null,
           mode: 1 // NORMAL
         })
@@ -217,7 +226,7 @@ export default function VendorProductsPage() {
         const parentRes = await api.post('/products/', {
           name: form.name,
           sku: form.sku,
-          slug: form.sku.toLowerCase() + '-' + Date.now(),
+          slug: form.slug.trim() || (form.sku.toLowerCase() + '-' + Date.now()),
           category: form.category ? Number(form.category) : null,
           mode: 2 // VARIATION_PARENT
         })
@@ -496,14 +505,21 @@ export default function VendorProductsPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="col-span-2">
                     <label className="text-sm font-medium text-gray-700 mb-1 block">اسم المنتج *</label>
-                    <Input required value={form.name} onChange={e => setForm({...form, name: e.target.value})}
+                    <Input required value={form.name} onChange={e => {
+                      const name = e.target.value
+                      setForm(f => ({ ...f, name, slug: slugTouched ? f.slug : suggestSlug(name) }))
+                    }}
                       placeholder="مثال: حذاء رياضي نايك" />
                   </div>
+                  {!editingSp && (
                   <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">رمز SKU العام *</label>
-                    <Input required value={form.sku} onChange={e => setForm({...form, sku: e.target.value})}
-                      className="font-mono" placeholder="NIKE-001" />
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">الرابط المختصر (Slug) *</label>
+                    <Input required value={form.slug}
+                      onChange={e => { setForm({...form, slug: e.target.value.toLowerCase().replace(/\s+/g, '-')}); setSlugTouched(true) }}
+                      className="font-mono" dir="ltr" placeholder="saaa-aniqa" />
+                    <p className="text-xs text-gray-400 mt-1">يظهر في رابط المنتج — حروف لاتينية وأرقام وشرطات فقط. يقترح تلقائياً من الاسم.</p>
                   </div>
+                  )}
                   <div className="relative">
                     <label className="text-sm font-medium text-gray-700 mb-1 block">التصنيف *</label>
                     <button type="button" onClick={() => setCatOpen(!catOpen)}

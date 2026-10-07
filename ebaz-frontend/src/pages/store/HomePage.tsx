@@ -12,21 +12,23 @@ interface CategoryItem {
   image_url?: string | null
 }
 
-const FEATURED_PRODUCTS = [
-  { id: 1, name: 'سماعة بلوتوث Pro Max', price: 4500, category: 'إلكترونيات', rating: 4.8, reviews: 128, vendor: 'متجر التقنية', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80', supplier_id: 1 },
-  { id: 2, name: 'حذاء رياضي النخبة', price: 3200, category: 'أحذية', rating: 4.5, reviews: 95, vendor: 'عالم الرياضة', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80', supplier_id: 2 },
-  { id: 3, name: 'نظارات شمسية فاخرة', price: 1800, category: 'إكسسوارات', rating: 4.6, reviews: 62, vendor: 'الجمال العصري', stock: 'low', image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=400&q=80', supplier_id: 3 },
-  { id: 4, name: 'ساعة ذكية Pro', price: 6800, category: 'إلكترونيات', rating: 4.9, reviews: 210, vendor: 'متجر التقنية', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80', supplier_id: 1 },
-  { id: 5, name: 'حقيبة جلد أصلي', price: 5500, category: 'حقائب', rating: 4.7, reviews: 77, vendor: 'الجمال العصري', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400&q=80', supplier_id: 3 },
-  { id: 6, name: 'عطر فرنسي فاخر', price: 3900, category: 'جمال', rating: 4.4, reviews: 156, vendor: 'عطور الجزائر', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1541643600914-78b084683702?w=400&q=80', supplier_id: 4 },
-  { id: 7, name: 'كاميرا ديجيتال 4K', price: 18000, category: 'إلكترونيات', rating: 4.7, reviews: 43, vendor: 'متجر التقنية', stock: 'low', image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&q=80', supplier_id: 1 },
-  { id: 8, name: 'قميص رجالي كلاسيك', price: 1200, category: 'أزياء', rating: 4.3, reviews: 88, vendor: 'أزياء الجزائر', stock: 'in_stock', image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400&q=80', supplier_id: 5 },
-]
+// أحدث المنتجات الحقيقية من قاعدة البيانات (بدل بيانات وهمية)
+interface FeaturedProduct {
+  id: number
+  slug: string
+  name: string
+  image?: string
+  vendor?: string
+  category?: string
+  price: number
+  supplier_id?: number
+}
 
 export default function HomePage() {
   const { addItem } = useCart()
   const navigate = useNavigate()
   const [categories, setCategories] = useState<CategoryItem[]>([])
+  const [featured, setFeatured] = useState<FeaturedProduct[]>([])
 
   useEffect(() => {
     let mounted = true
@@ -35,6 +37,23 @@ export default function HomePage() {
       .then((res) => {
         const list = Array.isArray(res.data) ? res.data : res.data?.results
         if (mounted && Array.isArray(list)) setCategories(list)
+      })
+      .catch(() => {})
+    api
+      .get('/products/', { params: { ordering: '-created_on' } })
+      .then((res) => {
+        const list = (Array.isArray(res.data) ? res.data : res.data?.results) || []
+        const mapped = list.slice(0, 8).map((p: any) => ({
+          id: p.id,
+          slug: p.slug || String(p.id),
+          name: p.name,
+          image: p.primary_image?.image_url,
+          vendor: p.suppliers_available?.[0]?.supplier_name,
+          supplier_id: p.suppliers_available?.[0]?.supplier_id,
+          category: p.category_name,
+          price: Number(p.min_price || 0),
+        }))
+        if (mounted) setFeatured(mapped)
       })
       .catch(() => {})
     return () => {
@@ -146,38 +165,32 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
-            {FEATURED_PRODUCTS.map((product) => (
+            {featured.map((product) => (
               <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 group flex flex-col">
-                <Link to={`/products/${product.id}`} className="relative overflow-hidden aspect-square block">
+                <Link to={`/products/${product.slug}`} className="relative overflow-hidden aspect-square block">
                   <img src={product.image} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                  {product.stock === 'low' && (
-                    <div className="absolute top-2 right-2 bg-orange-500 text-white text-[10px] px-2 py-1 rounded-md font-bold">مخزون محدود</div>
+                  {product.category && (
+                    <div className="absolute top-2 left-2 bg-white/90 backdrop-blur text-xs px-2 py-1 rounded-md text-gray-600 font-medium">{product.category}</div>
                   )}
-                  <div className="absolute top-2 left-2 bg-white/90 backdrop-blur text-xs px-2 py-1 rounded-md text-gray-600 font-medium">{product.category}</div>
                 </Link>
                 <div className="p-4 flex flex-col flex-1">
                   <Link to={`/shops/${product.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-primary transition">
-                    <Store size={11} /> {product.vendor}
+                    <Store size={11} /> {product.vendor || 'بائع إيباز'}
                   </Link>
-                  <Link to={`/products/${product.id}`}>
+                  <Link to={`/products/${product.slug}`}>
                     <h3 className="font-bold text-gray-800 line-clamp-2 text-sm leading-tight mb-2 hover:text-primary transition">{product.name}</h3>
                   </Link>
-                  <div className="flex items-center gap-1 mb-3">
-                    <Star size={12} className="text-yellow-400 fill-yellow-400" />
-                    <span className="text-xs font-medium text-gray-700">{product.rating}</span>
-                    <span className="text-xs text-gray-400">({product.reviews})</span>
-                  </div>
                   <div className="flex items-center justify-between mt-auto">
                     <span className="text-lg font-extrabold text-primary">{product.price.toLocaleString('ar-DZ')} دج</span>
                     <div className="flex items-center gap-1.5">
                       <button
-                        onClick={() => navigate(`/products/${product.id}#order-form`)}
+                        onClick={() => navigate(`/products/${product.slug}#order-form`)}
                         className="px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition shadow-sm whitespace-nowrap"
                       >
                         اطلب الآن
                       </button>
                       <button
-                        onClick={() => addItem({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image, vendor_name: product.vendor, supplier_id: product.supplier_id })}
+                        onClick={() => addItem({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image || '', vendor_name: product.vendor || 'بائع إيباز', supplier_id: product.supplier_id ?? 0 })}
                         className="p-2 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition shadow-sm"
                         title="أضف للسلة">
                         <ShoppingCart size={18} />

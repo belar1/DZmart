@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { Store, ShoppingCart, Package, ChevronRight } from 'lucide-react'
 import api from '../../lib/api'
 import { useCart } from '../../store/cartStore'
@@ -14,6 +14,7 @@ interface SupplierOffer {
 }
 
 interface ShopProduct {
+  slug: string
   id: number
   name: string
   short_description: string
@@ -40,6 +41,7 @@ export default function ShopDetailPage() {
   const [products, setProducts] = useState<ShopProduct[]>([])
   const [loading, setLoading] = useState(true)
   const { addItem } = useCart()
+  const navigate = useNavigate()
 
   useEffect(() => {
     setShop(null)
@@ -125,7 +127,7 @@ export default function ShopDetailPage() {
               const price = priceOf(product)
               return (
                 <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 group flex flex-col">
-                  <Link to={`/products/${product.id}`} className="relative overflow-hidden aspect-square block bg-gray-50">
+                  <Link to={`/products/${product.slug}`} className="relative overflow-hidden aspect-square block bg-gray-50">
                     {product.primary_image?.image_url ? (
                       <img src={product.primary_image.image_url} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                     ) : (
@@ -138,17 +140,28 @@ export default function ShopDetailPage() {
                     )}
                   </Link>
                   <div className="p-4 flex flex-col flex-1">
-                    <Link to={`/products/${product.id}`}>
+                    <Link to={`/products/${product.slug}`}>
                       <h3 className="font-bold text-gray-800 text-sm line-clamp-2 leading-tight mb-2 hover:text-primary transition">{product.name}</h3>
                     </Link>
                     <div className="flex items-center justify-between mt-auto">
                       <span className="text-base font-extrabold text-primary">{price.toLocaleString('ar-DZ')} دج</span>
-                      <button
-                        onClick={() => offer && addItem({ id: product.id, name: product.name, price, quantity: 1, image: product.primary_image?.image_url, vendor_name: offer.supplier_name, supplier_id: offer.supplier_id })}
-                        className="p-2 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition disabled:opacity-40"
-                        disabled={!offer}>
-                        <ShoppingCart size={16} />
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => navigate(`/products/${product.slug}#order-form`)}
+                          className="px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition shadow-sm whitespace-nowrap disabled:opacity-40"
+                          disabled={!offer}>
+                          اطلب الآن
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (!offer) return
+                            addItem({ id: product.id, name: product.name, price, quantity: 1, image: product.primary_image?.image_url, vendor_name: offer.supplier_name, supplier_id: offer.supplier_id })
+                          }}
+                          className="p-2 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition disabled:opacity-40"
+                          disabled={!offer}>
+                          <ShoppingCart size={16} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>

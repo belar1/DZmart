@@ -17,6 +17,7 @@ interface SupplierOffer {
 // شكل المنتج القادم من /api/products/ — مرتب من الأرخص بائعاً
 interface StoreProduct {
   id: number
+  slug: string
   name: string
   short_description: string
   category_name: string | null
@@ -204,7 +205,7 @@ export default function ProductsPage() {
                 const price = priceOf(product)
                 return (
                 <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 group flex flex-col">
-                  <Link to={`/products/${product.id}`} className="relative overflow-hidden aspect-square block bg-gray-50">
+                  <Link to={`/products/${product.slug}`} className="relative overflow-hidden aspect-square block bg-gray-50">
                     {product.primary_image?.image_url ? (
                       <img src={product.primary_image.image_url} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                     ) : (
@@ -220,7 +221,7 @@ export default function ProductsPage() {
                     <Link to={`/shops/${offer?.shop_id ?? offer?.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-primary transition">
                       <Store size={11} /> {offer?.supplier_name || '—'}
                     </Link>
-                    <Link to={`/products/${product.id}`}>
+                    <Link to={`/products/${product.slug}`}>
                       <h3 className="font-bold text-gray-800 text-sm line-clamp-2 leading-tight mb-2 hover:text-primary transition">{product.name}</h3>
                     </Link>
                     {product.short_description && (
@@ -230,7 +231,7 @@ export default function ProductsPage() {
                       <span className="text-base font-extrabold text-primary">{price.toLocaleString('ar-DZ')} دج</span>
                       <div className="flex items-center gap-1.5">
                         <button
-                          onClick={() => navigate(`/products/${product.id}#order-form`)}
+                          onClick={() => navigate(`/products/${product.slug}#order-form`)}
                           className="px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition shadow-sm whitespace-nowrap disabled:opacity-40"
                           disabled={!offer}>
                           اطلب الآن

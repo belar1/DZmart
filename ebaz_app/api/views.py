@@ -297,6 +297,21 @@ class ProductViewSet(viewsets.ModelViewSet):
             ).distinct()
         return qs
 
+    def get_object(self):
+        """الجلب بالمعرّف أو بالـ slug — روابط /products/saaa-aniqa"""
+        lookup = self.kwargs.get('pk')
+        qs = self.filter_queryset(self.get_queryset())
+        obj = None
+        if str(lookup).isdigit():
+            obj = qs.filter(pk=int(lookup)).first()
+        if obj is None:
+            obj = qs.filter(slug=lookup).first()
+        if obj is None:
+            from django.http import Http404
+            raise Http404
+        self.check_object_permissions(self.request, obj)
+        return obj
+
     def get_serializer_class(self):
         if self.action == 'list':
             return ProductListSerializer

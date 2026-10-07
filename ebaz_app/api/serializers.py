@@ -352,11 +352,16 @@ class OrderSerializer(serializers.ModelSerializer):
     lines = OrderLineSerializer(many=True, read_only=True)
     customer_name = serializers.CharField(source='customer.__str__', read_only=True)
     shipment = serializers.SerializerMethodField()
+    order_number = serializers.SerializerMethodField()
+
+    def get_order_number(self, obj):
+        """رقم عرض قصير بنمط ORD-0042"""
+        return f'ORD-{obj.id:04d}'
 
     class Meta:
         model = Order
         fields = [
-            'id', 'status', 'customer_name',
+            'id', 'order_number', 'status', 'customer_name',
             'shipping_address', 'shipping_city',
             'shipping_wilaya', 'shipping_phone',
             'delivery_type', 'delivery_price', 'total_price', 'customer_notes',

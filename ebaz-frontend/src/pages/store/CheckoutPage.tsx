@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle, MapPin, Phone, User, FileText, ShoppingBag, ChevronRight, Truck } from 'lucide-react'
+import { CheckCircle, MapPin, Phone, User, ShoppingBag, ChevronRight, Truck } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
 import api from '../../lib/api'
@@ -17,6 +17,7 @@ export default function CheckoutPage() {
   // سعر التوصيل الحقيقي من شركة البائع — null يعني لم تُحدد الولاية بعد
   const [deliveryFee, setDeliveryFee] = useState<number | null>(null)
   const [quoting, setQuoting] = useState(false)
+  const [orderNumber, setOrderNumber] = useState('')
 
   const supplierIds = [...new Set(items.map(i => i.supplier_id))]
 
@@ -55,7 +56,7 @@ export default function CheckoutPage() {
     setLoading(true)
     try {
       // إرسال الطلب الحقيقي — الباكند يخزنه ويخصم المخزون ويربطه بالبائع
-      await api.post('/orders/', {
+      const res = await api.post('/orders/', {
         shipping_address: form.delivery_type === 'desk' ? `استلام من مكتب — ${form.city}` : form.address,
         shipping_city: form.city,
         shipping_wilaya: form.wilaya,
@@ -69,6 +70,7 @@ export default function CheckoutPage() {
         })),
       })
       clear()
+      setOrderNumber(res.data?.order_number || '')
       setStep('success')
     } catch (err) {
       console.error('Order failed:', err)
@@ -94,6 +96,11 @@ export default function CheckoutPage() {
             <CheckCircle size={52} className="text-green-500" />
           </div>
           <h1 className="text-3xl font-extrabold text-gray-900 mb-3">تم إرسال طلبك! 🎉</h1>
+          {orderNumber && (
+            <div className="inline-block bg-primary/10 text-primary font-extrabold text-lg px-5 py-2 rounded-xl mb-3 tracking-wide" dir="ltr">
+              {orderNumber}
+            </div>
+          )}
           <p className="text-gray-500 text-lg mb-2">شكراً لتسوقك معنا</p>
           <p className="text-gray-400 text-sm mb-8">
             سيتواصل معك البائع قريباً لتأكيد الطلب وتحديد موعد التوصيل.
@@ -138,18 +145,18 @@ export default function CheckoutPage() {
         </h1>
 
         <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Summary + صور المنتجات — يمين */}
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+            {/* يمين — صور منتجات السلة */}
             <div className="lg:col-span-2">
               <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 sticky top-24">
                 <h2 className="font-bold text-gray-900 mb-4 pb-4 border-b border-gray-100">منتجات السلة</h2>
-                <div className="space-y-4 mb-4 max-h-96 overflow-y-auto">
+                <div className="space-y-5 mb-4 max-h-[28rem] overflow-y-auto">
                   {items.map(item => (
                     <div key={item.id} className="flex items-center gap-3">
                       <img
                         src={item.image}
                         alt={item.name}
-                        className="w-16 h-16 rounded-xl object-cover border border-gray-100 shrink-0 bg-gray-50"
+                        className="w-24 h-24 rounded-2xl object-cover border border-gray-200 shrink-0 bg-gray-50"
                       />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-gray-800 line-clamp-2 leading-snug">{item.name}</p>
@@ -160,17 +167,27 @@ export default function CheckoutPage() {
                     </div>
                   ))}
                 </div>
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
-                  <div className="font-bold mb-1">💵 الدفع عند الاستلام فقط</div>
-                  <div className="text-amber-600 text-xs">لن يُطلب منك الدفع حتى تستلم طلبك</div>
+                <div className="border-t border-gray-100 pt-4">
+                  <div className="flex justify-between items-center mb-2 text-sm">
+                    <span className="text-gray-500">مجموع المنتجات</span>
+                    <span className="text-gray-800 font-semibold">{total().toLocaleString('ar-DZ')} دج</span>
+                  </div>
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
+                    <div className="font-bold mb-0.5">💵 الدفع عند الاستلام فقط</div>
+                    <div className="text-amber-600">لن يُطلب منك الدفع حتى تستلم طلبك</div>
+                  </div>
                 </div>
               </div>
             </div>
-            {/* Form — يسار */}
-            <div className="lg:col-span-3 space-y-6">
-              {/* Personal Info */}
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                <h2 className="font-bold text-gray-900 text-lg mb-5 flex items-center gap-2"><User size={20} className="text-primary" /> معلومات شخصية</h2>
+
+            {/* يسار — بطاقة النموذج الواحدة (مطابقة لصفحة الطلب المباشر) */}
+            <div className="lg:col-span-3">
+              <div className="bg-white rounded-2xl border-2 border-primary/20 p-6 space-y-5 shadow-sm">
+                <h2 className="font-bold text-gray-900 text-lg flex items-center gap-2">
+                  <User size={20} className="text-primary" /> إتمام الطلب — الدفع عند الاستلام
+                </h2>
+
+                {/* معلومات شخصية */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-gray-700 mb-1 block">الاسم</label>
@@ -200,11 +217,11 @@ export default function CheckoutPage() {
                       className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm" placeholder="example@email.com" />
                   </div>
                 </div>
-              </div>
 
-              {/* Delivery Info */}
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                <h2 className="font-bold text-gray-900 text-lg mb-5 flex items-center gap-2"><MapPin size={20} className="text-primary" /> عنوان التوصيل</h2>
+                <div className="border-t border-gray-100" />
+
+                {/* عنوان التوصيل */}
+                <h2 className="font-bold text-gray-900 text-lg flex items-center gap-2"><MapPin size={20} className="text-primary" /> عنوان التوصيل</h2>
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
@@ -245,41 +262,44 @@ export default function CheckoutPage() {
                     </div>
                   )}
                 </div>
-              </div>
 
-              {/* Notes */}
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                <h2 className="font-bold text-gray-900 text-lg mb-5 flex items-center gap-2"><FileText size={20} className="text-primary" /> ملاحظات (اختياري)</h2>
-                <textarea rows={3} value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
-                  className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm resize-none" placeholder="أي ملاحظات خاصة بطلبك..." />
-              </div>
+                <div className="border-t border-gray-100" />
 
-              {/* الخلاصة + تأكيد الطلب — نهاية النموذج */}
-              <div className="bg-white rounded-2xl p-6 shadow-sm border-2 border-primary/20 space-y-3">
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-gray-500">المنتجات</span>
-                  <span className="text-gray-800 font-semibold">{total().toLocaleString('ar-DZ')} دج</span>
+                {/* ملاحظات */}
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-1 block">ملاحظات (اختياري)</label>
+                  <textarea rows={2} value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm resize-none" placeholder="أي ملاحظات خاصة بطلبك..." />
                 </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-gray-500">التوصيل ({form.delivery_type === 'desk' ? 'إلى المكتب' : 'للمنزل'})</span>
-                  {quoting ? (
-                    <span className="text-gray-400">جارٍ الحساب…</span>
-                  ) : deliveryFee === null ? (
-                    <span className="text-gray-400">يُحسب حسب الولاية</span>
-                  ) : deliveryFee > 0 ? (
-                    <span className="font-semibold text-gray-800">{deliveryFee.toLocaleString('ar-DZ')} دج</span>
-                  ) : (
-                    <span className="text-green-600 font-semibold">مجاني</span>
-                  )}
+
+                {/* الملخص الرمادي + التأكيد — نهاية النموذج كما في المرجع */}
+                <div className="bg-gray-50 rounded-xl p-4 space-y-2 text-sm border border-gray-100">
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">المنتجات</span>
+                    <span className="font-semibold text-gray-800">{total().toLocaleString('ar-DZ')} دج</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">التوصيل ({form.delivery_type === 'desk' ? 'إلى المكتب' : 'للمنزل'})</span>
+                    {quoting ? (
+                      <span className="text-gray-400">جارٍ الحساب…</span>
+                    ) : deliveryFee === null ? (
+                      <span className="text-gray-400">اختر الولاية</span>
+                    ) : deliveryFee > 0 ? (
+                      <span className="font-semibold text-gray-800">{deliveryFee.toLocaleString('ar-DZ')} دج</span>
+                    ) : (
+                      <span className="text-green-600 font-semibold">مجاني</span>
+                    )}
+                  </div>
+                  <div className="flex justify-between items-center border-t border-gray-200 pt-2">
+                    <span className="font-bold text-gray-900">الإجمالي</span>
+                    <span className="font-extrabold text-xl text-primary">
+                      {(total() + (deliveryFee ?? 0)).toLocaleString('ar-DZ')} دج
+                    </span>
+                  </div>
                 </div>
-                <div className="flex justify-between items-center border-t border-gray-100 pt-3">
-                  <span className="font-bold text-gray-900">الإجمالي</span>
-                  <span className="font-extrabold text-2xl text-primary">
-                    {(total() + (deliveryFee ?? 0)).toLocaleString('ar-DZ')} دج
-                  </span>
-                </div>
+
                 <button type="submit" disabled={loading || items.length === 0}
-                  className="w-full bg-primary hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed text-white py-4 rounded-xl font-bold text-lg shadow-lg transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                  className="w-full bg-primary hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed text-white py-4 rounded-2xl font-bold text-lg shadow-lg transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
                   {loading ? (
                     <div className="flex items-center gap-2"><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> جاري الإرسال...</div>
                   ) : (
