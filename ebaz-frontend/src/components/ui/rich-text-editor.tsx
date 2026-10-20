@@ -2,7 +2,7 @@ import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import TextAlign from '@tiptap/extension-text-align'
 import Image from '@tiptap/extension-image'
-import Underline from '@tiptap/extension-underline'
+// ملاحظة: Underline مدمج في StarterKit — لا تستورده منفصلاً (تكرار الاسم يكسر المحرر)
 import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough, List, ListOrdered,
   Heading2, Heading3, AlignRight, AlignCenter, AlignLeft,
@@ -39,7 +39,6 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
       }),
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Image.configure({ inline: false, allowBase64: false }),
-      Underline,
     ],
     content: value || '',
     editable: !disabled,
@@ -54,13 +53,15 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
 
   // مزامنة القيمة الخارجية (وضع التعديل) دون كسر موضع المؤشر أثناء الكتابة
   useEffect(() => {
-    if (editor && value !== editor.getHTML()) {
+    if (!editor || editor.isDestroyed) return
+    const current = editor.getHTML()
+    if (value !== current) {
       const { from, to } = editor.state.selection
       editor.commands.setContent(value || '', { emitUpdate: false })
       try { editor.commands.setTextSelection({ from, to }) } catch { /* تجاهل */ }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
+  }, [value, editor])
 
   useEffect(() => {
     editor?.setEditable(!disabled)
