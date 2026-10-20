@@ -240,7 +240,7 @@ class ProductDetailSerializer(serializers.ModelSerializer):
         model = Product
         fields = [
             'id', 'name', 'sku', 'slug',
-            'description', 'short_description',
+            'description', 'description_format', 'short_description',
             'category', 'mode', 'shipping_mode',
             'width', 'height', 'depth', 'net_weight',
             'variation_parent', 'attributes',
@@ -253,16 +253,46 @@ class ProductDetailSerializer(serializers.ModelSerializer):
 
 
 class ProductWriteSerializer(serializers.ModelSerializer):
-    """للإنشاء والتعديل"""
+    """للإنشاء والتعديل — نقطة خنق التطهير: أي وصف html يُطهَّر هنا
+    قبل الحفظ، فلا يصل HTML خام لقاعدة البيانات أبداً مهما كان مصدر الطلب."""
+    description_format = serializers.ChoiceField(
+        choices=Product.DescriptionFormat.choices,
+        default=Product.DescriptionFormat.TEXT,
+        required=False,
+    )
+
     class Meta:
         model = Product
         fields = [
             'id', 'name', 'sku', 'slug', 'category',
-            'description', 'short_description',
+            'description', 'description_format', 'short_description',
             'mode', 'shipping_mode',
             'width', 'height', 'depth', 'net_weight',
             'variation_parent', 'attributes',
         ]
+
+    def validate(self, attrs):
+        from ebaz_app.richtext import (
+            MAX_DESCRIPTION_HTML_CHARS,
+            sanitize_product_description,
+        )
+        fmt = attrs.get(
+            'description_format',
+            getattr(self.instance, 'description_format', Product.DescriptionFormat.TEXT)
+            if self.instance else Product.DescriptionFormat.TEXT,
+        )
+        if fmt == Product.DescriptionFormat.HTML and 'description' in attrs:
+            raw = attrs['description'] or ''
+            if len(raw) > MAX_DESCRIPTION_HTML_CHARS:
+                raise serializers.ValidationError({
+                    'description': f'الوصف يتجاوز الحد الأقصى ({MAX_DESCRIPTION_HTML_CHARS:,} حرف)',
+                })
+            attrs['description'] = sanitize_product_description(raw)
+            attrs['description_format'] = Product.DescriptionFormat.HTML
+        elif 'description' in attrs:
+            # نص عادي: يُحفظ كما هو ويُعرض مُهرَّباً — لا يتحول لعناصر أبداً
+            attrs['description_format'] = Product.DescriptionFormat.TEXT
+        return attrs
 
 
 # ==================== SuppliedProduct ====================

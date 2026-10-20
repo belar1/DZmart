@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { Package, Plus, Search, Trash2, RefreshCcw, Camera, Image as ImageIcon, CheckCircle, Layers, ChevronDown, Pencil } from 'lucide-react'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
@@ -8,6 +8,9 @@ import { Input } from '../../components/ui/input'
 import { Badge } from '../../components/ui/badge'
 import { EmptyState } from '../../components/ui/empty-state'
 
+// المحرر الغني (Tiptap ~80KB) يُحمَّل عند فتح النموذج فقط — لا يدخل الحزمة الرئيسية
+const RichTextEditor = lazy(() => import('../../components/ui/rich-text-editor'))
+
 interface ProductDef {
   id: number
   name: string
@@ -15,6 +18,8 @@ interface ProductDef {
   slug?: string
   mode: number
   category?: number | null
+  description?: string
+  description_format?: 'text' | 'html'
   attributes?: Record<string, string>
   primary_image?: { image_url: string } | null
 }
@@ -47,7 +52,8 @@ export default function VendorProductsPage() {
     slug: '',
     price: '',
     stock: '10',
-    category: ''
+    category: '',
+    description: '',
   })
   const [slugTouched, setSlugTouched] = useState(false)
 
@@ -86,7 +92,7 @@ export default function VendorProductsPage() {
   }
 
   const handleOpenModal = () => {
-    setForm({ name: '', sku: '', slug: '', price: '', stock: '10', category: '' })
+    setForm({ name: '', sku: '', slug: '', price: '', stock: '10', category: '', description: '' })
     setSlugTouched(false)
     setCatOpen(false)
     setEditingSp(null)
@@ -111,6 +117,7 @@ export default function VendorProductsPage() {
       price: String(sp.selling_price),
       stock: String(sp.physical_count),
       category: sp.product.category ? String(sp.product.category) : '',
+      description: sp.product.description || '',
     })
     setShowModal(true)
   }
@@ -187,6 +194,8 @@ export default function VendorProductsPage() {
           name: form.name,
           sku: form.sku,
           category: form.category ? Number(form.category) : null,
+          description: form.description,
+          description_format: 'html',
         })
         await api.patch(`/supplied-products/${editingSp.id}/`, { selling_price: form.price })
         const delta = (parseInt(form.stock) || 0) - editingSp.physical_count
@@ -206,6 +215,8 @@ export default function VendorProductsPage() {
           sku: form.sku,
           slug: form.slug.trim() || (form.sku.toLowerCase() + '-' + Date.now()),
           category: form.category ? Number(form.category) : null,
+          description: form.description,
+          description_format: 'html',
           mode: 1 // NORMAL
         })
 
@@ -228,6 +239,8 @@ export default function VendorProductsPage() {
           sku: form.sku,
           slug: form.slug.trim() || (form.sku.toLowerCase() + '-' + Date.now()),
           category: form.category ? Number(form.category) : null,
+          description: form.description,
+          description_format: 'html',
           mode: 2 // VARIATION_PARENT
         })
 
@@ -554,6 +567,25 @@ export default function VendorProductsPage() {
                     )}
                   </div>
                 </div>
+
+                {/* وصف المنتج الغني — محرر Tiptap (يُحمَّل عند فتح النموذج فقط) */}
+                {!isVariable && (
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">وصف المنتج</label>
+                    <Suspense fallback={
+                      <div className="rounded-xl border border-gray-200 bg-gray-50 min-h-[220px] flex items-center justify-center text-sm text-gray-400">
+                        جارٍ تحميل المحرر...
+                      </div>
+                    }>
+                      <RichTextEditor
+                        value={form.description}
+                        onChange={(html) => setForm(f => ({ ...f, description: html }))}
+                        placeholder="اكتب وصفاً جذاباً لمنتجك: المميزات، طريقة الاستعمال، المقاسات..."
+                      />
+                    </Suspense>
+                    <p className="text-xs text-gray-400 mt-1">التنسيق (عريض، قوائم، عناوين) يظهر للزبائن في صفحة المنتج. المحتوى يُفحص أمنياً على الخادم قبل النشر.</p>
+                  </div>
+                )}
 
                 {/* Normal Product Pricing */}
                 {!isVariable && (

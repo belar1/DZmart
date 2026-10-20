@@ -102,3 +102,121 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* تنسيق الوصف الغني للمنتج (HTML مطهّر على الخادم) — RTL */
+.rich-description > :first-child {
+  margin-top: 0;
+}
+.rich-description > :last-child {
+  margin-bottom: 0;
+}
+.rich-description h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 1.25rem 0 0.75rem;
+  line-height: 1.6;
+}
+.rich-description h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 1rem 0 0.5rem;
+  line-height: 1.6;
+}
+.rich-description h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #374151;
+  margin: 0.75rem 0 0.5rem;
+}
+.rich-description p {
+  margin: 0.5rem 0;
+}
+.rich-description ul,
+.rich-description ol {
+  margin: 0.75rem 0;
+  padding-right: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.rich-description ul {
+  list-style-type: disc;
+}
+.rich-description ol {
+  list-style-type: arabic-indic;
+}
+.rich-description li::marker {
+  color: hsl(var(--primary));
+  font-weight: 700;
+}
+.rich-description blockquote {
+  border-right: 3px solid hsl(var(--primary));
+  background: hsl(var(--muted) / 0.4);
+  border-radius: 0.5rem 0 0 0.5rem;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+  font-style: italic;
+}
+.rich-description a {
+  color: hsl(var(--primary));
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rich-description img {
+  border-radius: 0.75rem;
+  margin: 0.75rem auto;
+  max-width: 100%;
+  height: auto;
+}
+.rich-description hr {
+  border: none;
+  border-top: 1px solid hsl(var(--border));
+  margin: 1rem 0;
+}
+
+/* تنسيق منطقة تحرير Tiptap */
+.tiptap p {
+  margin: 0.35rem 0;
+}
+.tiptap h2 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin: 0.9rem 0 0.5rem;
+  color: #111827;
+}
+.tiptap h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0.75rem 0 0.4rem;
+  color: #1f2937;
+}
+.tiptap ul,
+.tiptap ol {
+  padding-right: 1.5rem;
+  margin: 0.5rem 0;
+}
+.tiptap ul {
+  list-style-type: disc;
+}
+.tiptap ol {
+  list-style-type: decimal;
+}
+.tiptap blockquote {
+  border-right: 3px solid hsl(var(--primary));
+  padding-right: 0.75rem;
+  margin: 0.5rem 0;
+  color: #4b5563;
+}
+.tiptap img {
+  border-radius: 0.75rem;
+  max-width: 100%;
+}
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: right;
+  color: #9ca3af;
+  pointer-events: none;
+}

@@ -190,15 +190,20 @@ class ProductCategoryAdmin(ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(ModelAdmin):
-    list_display = ['name', 'sku', 'type', 'mode', 'shipping_mode']
-    list_filter = ['type', 'mode', 'shipping_mode']
+    list_display = ['name', 'sku', 'type', 'mode', 'shipping_mode', 'description_format']
+    list_filter = ['type', 'mode', 'shipping_mode', 'description_format']
     search_fields = ['name', 'sku', 'description']
-    readonly_fields = ['created_on', 'modified_on']
+    readonly_fields = ['created_on', 'modified_on', 'description_preview']
     compressed_fields = True
+
+    @admin.display(description=_('معاينة الوصف (مُهرَّبة — آمنة)'))
+    def description_preview(self, obj):
+        # تُعرض مُهرَّبة دائماً: وصف بائع خبيث لا يُنفَّذ في متصفح الأدمن أبداً
+        return format_html('<div style="direction:rtl;text-align:right">{}</div>', obj.description[:2000])
 
     fieldsets = (
         (_('معلومات أساسية'), {
-            'fields': ('name', 'sku', 'type', 'description', 'short_description')
+            'fields': ('name', 'sku', 'type', 'description', 'description_format', 'description_preview', 'short_description')
         }),
         (_('الإعدادات'), {
             'fields': ('mode', 'shipping_mode')

@@ -19,6 +19,7 @@ interface DetailProduct {
   name: string
   sku: string
   description: string
+  description_format?: 'text' | 'html'
   short_description: string
   category: { id: number; name: string } | null
   attributes: Record<string, string> | null
@@ -395,14 +396,22 @@ export default function ProductDetailPage() {
           </div>
         </div>
 
-        {/* Description */}
+        {/* Description — HTML مطهّر على الخادم عند format=html، ونص مُهرَّب لغيره */}
         <div className="mt-8 bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
           <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
             <FileText size={20} className="text-primary" /> وصف المنتج
           </h2>
-          <p className="text-gray-600 leading-relaxed whitespace-pre-line">
-            {product.description || product.short_description || 'لا يوجد وصف لهذا المنتج بعد.'}
-          </p>
+          {product.description_format === 'html' && product.description ? (
+            <div
+              className="rich-description text-gray-600 leading-relaxed"
+              dir="rtl"
+              dangerouslySetInnerHTML={{ __html: product.description }}
+            />
+          ) : (
+            <p className="text-gray-600 leading-relaxed whitespace-pre-line">
+              {product.description || product.short_description || 'لا يوجد وصف لهذا المنتج بعد.'}
+            </p>
+          )}
         </div>
       </div>
     </div>

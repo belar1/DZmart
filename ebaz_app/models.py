@@ -218,6 +218,10 @@ class ProductType(models.Model):
 
 class Product(models.Model):
     """نموذج المنتج الأساسي"""
+    class DescriptionFormat(models.TextChoices):
+        TEXT = 'text', _('نص عادي')
+        HTML = 'html', _('منسّق (مطهّر على الخادم)')
+
     name = models.CharField(max_length=128, verbose_name=_('الاسم'))
     sku = models.CharField(max_length=64, unique=True, verbose_name=_('رمز المخزون'))
     category = models.ForeignKey(
@@ -239,6 +243,13 @@ class Product(models.Model):
         verbose_name=_('وضع الشحن')
     )
     description = models.TextField(blank=True, verbose_name=_('الوصف'))
+    description_format = models.CharField(
+        max_length=4,
+        choices=DescriptionFormat.choices,
+        default=DescriptionFormat.TEXT,
+        verbose_name=_('صيغة الوصف'),
+        help_text=_('الأوصاف القديمة نص عادي. المنسّق يُطهَّر على الخادم قبل الحفظ.'),
+    )
     short_description = models.CharField(max_length=255, blank=True, verbose_name=_('الوصف المختصر'))
 
     # المنتجات المتغيرة (Variation)
@@ -266,6 +277,16 @@ class Product(models.Model):
         verbose_name = _('منتج')
         verbose_name_plural = _('منتجات')
         ordering = ['name']
+
+    def save(self, *args, **kwargs):
+        # دفاع بالعمق: التطهير الأساسي في ProductWriteSerializer،
+        # وهنا نضمنه لأي مسار حفظ آخر (إدارة Django، سكربتات، shell).
+        if self.description_format == self.DescriptionFormat.HTML and self.description:
+            from ebaz_app.richtext import sanitize_product_description
+            self.description = sanitize_product_description(self.description)
+        elif not self.description_format:
+            self.description_format = self.DescriptionFormat.TEXT
+        return super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
