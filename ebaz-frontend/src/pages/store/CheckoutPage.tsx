@@ -163,14 +163,14 @@ export default function CheckoutPage() {
                         {item.vendor_name && <p className="text-xs text-gray-400 mt-0.5">{item.vendor_name}</p>}
                         <p className="text-xs text-gray-500 mt-1">الكمية: {item.quantity}</p>
                       </div>
-                      <span className="text-sm font-bold shrink-0 text-gray-800">{(item.price * item.quantity).toLocaleString('ar-DZ')} دج</span>
+                      <span className="text-sm font-bold shrink-0 text-gray-800">{(item.price * item.quantity).toLocaleString('fr-DZ')} دج</span>
                     </div>
                   ))}
                 </div>
                 <div className="border-t border-gray-100 pt-4">
                   <div className="flex justify-between items-center mb-2 text-sm">
                     <span className="text-gray-500">مجموع المنتجات</span>
-                    <span className="text-gray-800 font-semibold">{total().toLocaleString('ar-DZ')} دج</span>
+                    <span className="text-gray-800 font-semibold">{total().toLocaleString('fr-DZ')} دج</span>
                   </div>
                   <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
                     <div className="font-bold mb-0.5">💵 الدفع عند الاستلام فقط</div>
@@ -276,7 +276,7 @@ export default function CheckoutPage() {
                 <div className="bg-gray-50 rounded-xl p-4 space-y-2 text-sm border border-gray-100">
                   <div className="flex justify-between">
                     <span className="text-gray-500">المنتجات</span>
-                    <span className="font-semibold text-gray-800">{total().toLocaleString('ar-DZ')} دج</span>
+                    <span className="font-semibold text-gray-800">{total().toLocaleString('fr-DZ')} دج</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">التوصيل ({form.delivery_type === 'desk' ? 'إلى المكتب' : 'للمنزل'})</span>
@@ -285,7 +285,7 @@ export default function CheckoutPage() {
                     ) : deliveryFee === null ? (
                       <span className="text-gray-400">اختر الولاية</span>
                     ) : deliveryFee > 0 ? (
-                      <span className="font-semibold text-gray-800">{deliveryFee.toLocaleString('ar-DZ')} دج</span>
+                      <span className="font-semibold text-gray-800">{deliveryFee.toLocaleString('fr-DZ')} دج</span>
                     ) : (
                       <span className="text-green-600 font-semibold">مجاني</span>
                     )}
@@ -293,7 +293,7 @@ export default function CheckoutPage() {
                   <div className="flex justify-between items-center border-t border-gray-200 pt-2">
                     <span className="font-bold text-gray-900">الإجمالي</span>
                     <span className="font-extrabold text-xl text-primary">
-                      {(total() + (deliveryFee ?? 0)).toLocaleString('ar-DZ')} دج
+                      {(total() + (deliveryFee ?? 0)).toLocaleString('fr-DZ')} دج
                     </span>
                   </div>
                 </div>

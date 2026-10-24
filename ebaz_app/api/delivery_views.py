@@ -3,6 +3,7 @@
 API views لنظام شركات التوصيل
 """
 import re
+from typing import Optional
 
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
@@ -11,8 +12,15 @@ from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from django.conf import settings
 from django.shortcuts import get_object_or_404
 
-from ebaz_app.models import DeliveryProvider, VendorDeliverySetting, Supplier
+from ebaz_app.models import (
+    DeliveryProvider, VendorDeliverySetting, Supplier,
+    ShippingProfile, ShippingRule,
+)
 from ebaz_app.delivery import get_all_providers, instantiate_provider
+from ebaz_app.api.serializers import (
+    ShippingProfileSerializer, ShippingProfileCreateSerializer,
+    ShippingRuleSerializer, ShippingRuleCreateSerializer,
+)
 
 
 def _normalize_dz_phone(raw) -> str:
@@ -348,6 +356,26 @@ def get_shipping_cost(request):
     if supplier_id:
         settings_qs = settings_qs.filter(supplier_id=supplier_id)
 
+    # 1) أولوية لأسعار البائع اليدوية (ملف الشحن) — إن وُجدت
+    if supplier_id:
+        try:
+            supplier_obj = Supplier.objects.get(pk=int(supplier_id))
+            vendor_fee = _vendor_shipping_fee(supplier_obj, int(wilaya_id), delivery_type)
+            if vendor_fee is not None:
+                if vendor_fee == 0 and not _vendor_rule_enabled(supplier_obj, int(wilaya_id), delivery_type):
+                    # الولاية معطّلة من البائع = غير مدعومة لدى هذا المورّد
+                    return Response([])
+                return Response([{
+                    'provider_id': 'vendor_profile',
+                    'provider_name': 'أسعار البائع',
+                    'cost': vendor_fee,
+                    'delivery_type': delivery_type,
+                    'source': 'vendor_profile',
+                }])
+        except (Supplier.DoesNotExist, ValueError, TypeError):
+            pass
+
+    # 2) الاحتياط: الاستعلام من API شركة التوصيل
     for setting in settings_qs.select_related('provider'):
         provider_obj = instantiate_provider(
             setting.provider.provider_id,
@@ -360,6 +388,7 @@ def get_shipping_cost(request):
                 'provider_name': setting.provider.name,
                 'cost': cost,
                 'delivery_type': delivery_type,
+                'source': 'carrier_api',
             })
 
     return Response(results)
@@ -381,6 +410,68 @@ def _order_for_vendor(request, order_id):
     elif not request.user.is_staff:
         return None, None
     return order, supplier
+
+
+def _vendor_rule_enabled(
+    supplier: Supplier, wilaya_id: int, delivery_type: str,
+) -> bool:
+    """هل فعل البائع هذا النوع لهذه الولاية؟"""
+    profile = (
+        ShippingProfile.objects
+        .filter(supplier=supplier, is_default=True, is_active=True)
+        .prefetch_related('rules')
+        .first()
+    )
+    if not profile:
+        profile = (
+            ShippingProfile.objects
+            .filter(supplier=supplier, is_active=True)
+            .prefetch_related('rules')
+            .first()
+        )
+    if not profile:
+        return False
+    rule = next((r for r in profile.rules.all() if r.wilaya_id == int(wilaya_id)), None)
+    if not rule:
+        return False
+    if delivery_type == 'desk':
+        return bool(rule.stop_desk_enabled)
+    return bool(rule.home_enabled)
+
+
+def _vendor_shipping_fee(
+    supplier: Supplier, wilaya_id: int, delivery_type: str,
+) -> Optional[float]:
+    """
+    سعر البائع اليدوي من ملفه الافتراضي للشحن — الأولوية على API الشركة.
+    يرجع None فقط إذا لم يضبط البائع أي سعر (فنلجأ للشركة)،
+    ويرجع 0.0 إذا عطّل البائع الولاية/النوع صراحة (ولاية غير مدعومة).
+    """
+    profile = (
+        ShippingProfile.objects
+        .filter(supplier=supplier, is_default=True, is_active=True)
+        .prefetch_related('rules')
+        .first()
+    )
+    if not profile:
+        profile = (
+            ShippingProfile.objects
+            .filter(supplier=supplier, is_active=True)
+            .prefetch_related('rules')
+            .first()
+        )
+    if not profile:
+        return None
+    rule = next((r for r in profile.rules.all() if r.wilaya_id == int(wilaya_id)), None)
+    if not rule:
+        return None
+    if delivery_type == 'desk':
+        if not rule.stop_desk_enabled:
+            return 0.0
+        return float(rule.stop_desk_price)
+    if not rule.home_enabled:
+        return 0.0
+    return float(rule.home_price)
 
 
 def _wilaya_code_from_name(wilaya_name: str):
@@ -597,3 +688,202 @@ def sync_all_orders_carrier_statuses(request):
             results['updated'] += 1
             results[result['status']] = results.get(result['status'], 0) + 1
     return Response({'success': True, **results})
+
+
+# ==============================================================
+# 5. Shipping Profiles & Rates (for vendors)
+# ==============================================================
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def vendor_shipping_profiles(request):
+    """
+    List vendor's shipping profiles with their rules.
+    """
+    supplier = _get_supplier(request)
+    if not supplier:
+        return Response({'error': 'لا يوجد حساب بائع'}, status=403)
+    
+    profiles = ShippingProfile.objects.filter(supplier=request.user.supplier).prefetch_related('rules')
+    serializer = ShippingProfileSerializer(profiles, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def vendor_shipping_profile_create(request):
+    """
+    Create a new shipping profile for the vendor.
+    """
+    supplier = _get_supplier(request)
+    if not supplier:
+        return Response({'error': 'لا يوجد حساب بائع'}, status=403)
+    
+    serializer = ShippingProfileCreateSerializer(data=request.data)
+    if serializer.is_valid():
+        profile = serializer.save(supplier=request.user.supplier)
+        return Response(ShippingProfileSerializer(profile).data, status=201)
+    return Response(serializer.errors, status=400)
+
+
+@api_view(['GET', 'PUT', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def vendor_shipping_profile_detail(request, profile_id):
+    """
+    Get, update, or delete a shipping profile.
+    """
+    supplier = _get_supplier(request)
+    if not supplier:
+        return Response({'error': 'لا يوجد حساب بائع'}, status=403)
+    
+    profile = get_object_or_404(ShippingProfile, id=profile_id, supplier=request.user.supplier)
+    
+    if request.method == 'GET':
+        serializer = ShippingProfileSerializer(profile)
+        return Response(serializer.data)
+    
+    elif request.method == 'PUT':
+        serializer = ShippingProfileSerializer(profile, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(ShippingProfileSerializer(profile).data)
+        return Response(serializer.errors, status=400)
+    
+    elif request.method == 'DELETE':
+        if profile.is_default:
+            return Response({'error': 'لا يمكن حذف الملف الافتراضي'}, status=400)
+        profile.delete()
+        return Response({'success': True})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def vendor_shipping_rule_create(request, profile_id):
+    """
+    Add a shipping rule (wilaya pricing) to a shipping profile.
+    """
+    supplier = _get_supplier(request)
+    if not supplier:
+        return Response({'error': 'لا يوجد حساب بائع'}, status=403)
+    
+    profile = get_object_or_404(ShippingProfile, id=profile_id, supplier=request.user.supplier)
+    
+    serializer = ShippingRuleCreateSerializer(data=request.data)
+    if serializer.is_valid():
+        rule = serializer.save(profile=profile)
+        return Response(ShippingRuleSerializer(rule).data, status=201)
+    return Response(serializer.errors, status=400)
+
+
+@api_view(['PUT', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def vendor_shipping_rule_detail(request, profile_id, rule_id):
+    """
+    Update or delete a shipping rule.
+    """
+    supplier = _get_supplier(request)
+    if not supplier:
+        return Response({'error': 'لا يوجد حساب بائع'}, status=403)
+    
+    profile = get_object_or_404(ShippingProfile, id=profile_id, supplier=request.user.supplier)
+    rule = get_object_or_404(ShippingRule, id=rule_id, profile=profile)
+    
+    if request.method == 'PUT':
+        serializer = ShippingRuleCreateSerializer(rule, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(ShippingRuleSerializer(rule).data)
+        return Response(serializer.errors, status=400)
+    
+    elif request.method == 'DELETE':
+        rule.delete()
+        return Response({'success': True})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def test_provider_connection(request, provider_id):
+    """
+    Test connection with provider credentials before saving — or with saved ones if body is empty.
+    Body (optional): {"token": ..., "url": ...} depending on provider fields.
+    """
+    from ebaz_app.delivery import get_provider_class
+    
+    cls = get_provider_class(provider_id)
+    if not cls or not hasattr(cls, 'verify_connection'):
+        return Response(
+            {'ok': False, 'message': 'هذه الشركة لا تدعم اختبار الاتصال'},
+            status=400,
+        )
+    
+    creds = {
+        k: v for k, v in request.data.items()
+        if k not in ('is_enabled',) and v not in (None, '')
+    }
+    if not creds:
+        qs = VendorDeliverySetting.objects.filter(provider__provider_id=provider_id)
+        supplier = _get_supplier(request)
+        if supplier:
+            qs = qs.filter(supplier=supplier)
+        setting = qs.first()
+        creds = setting.credentials if setting else {}
+    
+    if not creds:
+        return Response(
+            {'ok': False, 'message': 'لا توجد مفاتيح — أدخلها أولاً'},
+            status=400,
+        )
+    
+    provider_obj = instantiate_provider(provider_id, creds)
+    if not provider_obj:
+        return Response({'ok': False, 'message': 'إضافة غير موجودة في النظام'}, status=400)
+    
+    return Response(provider_obj.verify_connection())
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def vendor_shipping_cost_preview(request):
+    """
+    Preview shipping cost for a wilaya without creating an order.
+    Body: {"wilaya_id": 16, "delivery_type": "home", "provider_id": "ecotrack_dhd"}
+    """
+    wilaya_id = request.data.get('wilaya_id')
+    delivery_type = request.data.get('delivery_type', 'home')
+    provider_id = request.data.get('provider_id')
+    
+    if not wilaya_id:
+        return Response({'error': 'wilaya_id مطلوب'}, status=400)
+    
+    # Get provider from saved settings or body
+    provider_id = request.data.get('provider_id')
+    if not provider_id:
+        return Response({'error': 'provider_id مطلوب'}, status=400)
+    
+    # Get credentials
+    creds = {}
+    if hasattr(request, 'data'):
+        creds = {k: v for k, v in request.data.items() if k not in ('wilaya_id', 'delivery_type', 'provider_id')}
+    
+    if not creds:
+        # Try to get from saved settings
+        qs = VendorDeliverySetting.objects.filter(provider__provider_id=provider_id)
+        supplier = _get_supplier(request)
+        if supplier:
+            qs = qs.filter(supplier=supplier)
+        setting = qs.first()
+        creds = setting.credentials if setting else {}
+    
+    if not creds:
+        return Response({'error': 'لا توجد مفاتيح — أدخلها أولاً'}, status=400)
+    
+    provider_obj = instantiate_provider(provider_id, creds)
+    if not provider_obj:
+        return Response({'error': 'إضافة غير موجودة في النظام'}, status=400)
+    
+    # Get the wilaya_id from request data
+    wilaya_id = request.data.get('wilaya_id')
+    delivery_type = request.data.get('delivery_type', 'home')
+    cost = provider_obj.get_shipping_cost(int(wilaya_id), delivery_type)
+    
+    return Response({'cost': cost, 'wilaya_id': int(wilaya_id)})

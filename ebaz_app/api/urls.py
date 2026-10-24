@@ -37,6 +37,12 @@ from ebaz_app.api.delivery_views import (
     test_provider_connection,
     update_order_shipment,
     cancel_order_shipment,
+    vendor_shipping_profiles,
+    vendor_shipping_profile_create,
+    vendor_shipping_profile_detail,
+    vendor_shipping_rule_create,
+    vendor_shipping_rule_detail,
+    vendor_shipping_cost_preview,
 )
 from ebaz_app.api.message_views import (
     message_thread,
@@ -72,6 +78,17 @@ urlpatterns = [
     path('vendor/delivery/<str:provider_id>/save/', vendor_delivery_save, name='vendor-delivery-save'),
     path('vendor/delivery/<str:provider_id>/delete/', vendor_delivery_delete, name='vendor-delivery-delete'),
     path('vendor/delivery/<str:provider_id>/test-connection/', test_provider_connection, name='vendor-delivery-test-connection'),
+
+    # Shipping Profiles & Rates (for vendors)
+    path('vendor/shipping-profiles/', vendor_shipping_profiles, name='vendor-shipping-profiles'),
+    path('vendor/shipping-profiles/create/', vendor_shipping_profile_create, name='vendor-shipping-profile-create'),
+    path('vendor/shipping-profiles/<int:profile_id>/', vendor_shipping_profile_detail, name='vendor-shipping-profile-detail'),
+    path('vendor/shipping-profiles/<int:profile_id>/rules/', vendor_shipping_rule_create, name='vendor-shipping-rule-create'),
+    path('vendor/shipping-profiles/<int:profile_id>/rules/<int:rule_id>/', vendor_shipping_rule_detail, name='vendor-shipping-rule-detail'),
+
+    # Shipping rates preview
+    path('vendor/shipping-cost-preview/', vendor_shipping_cost_preview, name='vendor-shipping-cost-preview'),
+    path('vendor/delivery/test-connection/', test_provider_connection, name='vendor-delivery-test-connection'),
 
     # شحن طلبات البائع وطباعة الملصقات
     path('vendor/orders/sync-all/', sync_all_orders_carrier_statuses, name='vendor-orders-sync-all'),

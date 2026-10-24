@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { type LucideIcon } from 'lucide-react'
+import { type LucideIcon, ChevronDown } from 'lucide-react'
 
 import { cn } from '../../lib/utils'
 
@@ -8,18 +8,31 @@ export interface SidebarNavItem {
   label: string
   icon: LucideIcon
   badge?: number | string
+  /** exact: true → active فقط عند المسار نفسه (لا يشمل المسارات الفرعية) */
+  exact?: boolean
+}
+
+export interface SidebarNavGroup {
+  /** عنوان المجموعة — لا مسار له، فقط زر فتح/إغلاق */
+  label: string
+  icon?: LucideIcon
+  children: SidebarNavItem[]
 }
 
 interface NavItemProps extends SidebarNavItem {
   onClick?: () => void
-  exact?: boolean
+}
+
+/** افحص إن كان العنصر مجموعة (has children) */
+export function isNavGroup(item: SidebarNavItem | SidebarNavGroup): item is SidebarNavGroup {
+  return 'children' in item
 }
 
 /**
  * عنصر تنقل موحد للقوائم الجانبية
  * - active state مرئية من الرابط الحالي
  * - badge اختياري (مثل عدد غير المقروء)
- * - responsive: هو عنصر عادي على الديسكتوب
+ * - exact: يمنع تفعيل العنصر عندما يكون المسار الحالي فرعاً له
  */
 export function NavItem({ path, label, icon: Icon, badge, onClick, exact = false }: NavItemProps) {
   const location = useLocation()
@@ -46,5 +59,68 @@ export function NavItem({ path, label, icon: Icon, badge, onClick, exact = false
         </span>
       )}
     </NavLink>
+  )
+}
+
+/**
+ * مجموعة تنقل منسدلة — تفتح/تغلق مع ChevronDown
+ * تفتح تلقائياً عند وجود مسار فرعي نشط
+ */
+export function NavGroup({ group, isOpen, onToggle }: {
+  group: SidebarNavGroup
+  isOpen: boolean
+  onToggle: () => void
+}) {
+  const location = useLocation()
+
+  // هل أي مسار فرعي نشط الآن؟
+  const hasActiveChild = group.children.some(child => {
+    const exact = child.exact ?? false
+    return exact
+      ? location.pathname === child.path
+      : location.pathname === child.path || location.pathname.startsWith(child.path + '/')
+  })
+
+  return (
+    <div className="space-y-1">
+      <button
+        onClick={onToggle}
+        className={cn(
+          'flex items-center gap-3 w-full px-3.5 py-3 rounded-xl text-sm font-medium transition-all duration-200',
+          hasActiveChild
+            ? 'text-slate-100'
+            : 'text-slate-300 hover:bg-slate-800 hover:text-slate-100',
+        )}
+      >
+        {group.icon && <group.icon size={18} className="shrink-0" />}
+        <span className="flex-1 truncate text-right">{group.label}</span>
+        <ChevronDown
+          size={16}
+          className={cn(
+            'shrink-0 transition-transform duration-200 text-slate-400',
+            isOpen && 'rotate-180',
+          )}
+        />
+      </button>
+
+      {/* الأبناء — ينزلقون بسلاسة */}
+      <div
+        className={cn(
+          'space-y-1 overflow-hidden transition-all duration-300 ease-in-out mr-4',
+          isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0',
+        )}
+      >
+        {group.children.map(child => (
+          <NavItem
+            key={child.path}
+            path={child.path}
+            label={child.label}
+            icon={child.icon}
+            badge={child.badge}
+            exact={child.exact}
+          />
+        ))}
+      </div>
+    </div>
   )
 }

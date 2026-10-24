@@ -248,7 +248,7 @@ export default function ProductDetailPage() {
               )}
 
               <div className="text-4xl font-extrabold text-primary">
-                {offer ? `${price.toLocaleString('ar-DZ')} دج` : '—'}
+                {offer ? `${price.toLocaleString('fr-DZ')} دج` : '—'}
               </div>
 
               {/* خصائص المنتج */}
@@ -355,7 +355,7 @@ export default function ProductDetailPage() {
                 <div className="bg-gray-50 rounded-xl p-4 space-y-2 text-sm border border-gray-100">
                   <div className="flex justify-between">
                     <span className="text-gray-500">{product.name} × {qty}</span>
-                    <span className="font-semibold text-gray-800">{productTotal.toLocaleString('ar-DZ')} دج</span>
+                    <span className="font-semibold text-gray-800">{productTotal.toLocaleString('fr-DZ')} دج</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">التوصيل ({orderForm.delivery_type === 'desk' ? 'للمكتب' : 'للمنزل'})</span>
@@ -364,7 +364,7 @@ export default function ProductDetailPage() {
                     ) : !orderForm.wilaya ? (
                       <span className="text-gray-400">اختر الولاية</span>
                     ) : deliveryFee !== null && deliveryFee > 0 ? (
-                      <span className="font-semibold text-gray-800">{deliveryFee.toLocaleString('ar-DZ')} دج</span>
+                      <span className="font-semibold text-gray-800">{deliveryFee.toLocaleString('fr-DZ')} دج</span>
                     ) : (
                       <span className="text-green-600 font-semibold">مجاني</span>
                     )}
@@ -372,7 +372,7 @@ export default function ProductDetailPage() {
                   <div className="flex justify-between border-t border-gray-200 pt-2">
                     <span className="font-bold text-gray-900">الإجمالي</span>
                     <span className="font-extrabold text-xl text-primary">
-                      {(productTotal + (deliveryFee ?? 0)).toLocaleString('ar-DZ')} دج
+                      {(productTotal + (deliveryFee ?? 0)).toLocaleString('fr-DZ')} دج
                     </span>
                   </div>
                 </div>

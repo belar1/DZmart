@@ -638,6 +638,86 @@ class OrderShipment(models.Model):
         return f"شحنة #{self.tracking_id or self.pk} — طلب #{self.order_id}"
 
 
+# ==================== Shipping Profile & Rates ====================
+
+class ShippingProfile(models.Model):
+    """ملف تعريف الشحن للبائع — يحوي إعدادات التسعير والتوصيل"""
+    supplier = models.ForeignKey(
+        Supplier, on_delete=models.CASCADE,
+        related_name='shipping_profiles',
+        verbose_name=_('البائع')
+    )
+    name = models.CharField(max_length=100, verbose_name=_('اسم الملف'))
+    description = models.TextField(blank=True, verbose_name=_('الوصف'))
+    is_default = models.BooleanField(default=False, verbose_name=_('ملف افتراضي'))
+    is_active = models.BooleanField(default=True, verbose_name=_('مفعل'))
+    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
+    modified_on = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التعديل'))
+
+    class Meta:
+        verbose_name = _('ملف شحن')
+        verbose_name_plural = _('ملفات الشحن')
+        ordering = ['-is_default', 'name']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['supplier', 'name'],
+                name='unique_profile_per_supplier'
+            ),
+            models.UniqueConstraint(
+                fields=['supplier'],
+                condition=models.Q(is_default=True),
+                name='unique_default_profile_per_supplier'
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.supplier})"
+
+
+class ShippingRule(models.Model):
+    """قاعدة تسعير التوصيل لولاية معينة ضمن ملف شحن"""
+    profile = models.ForeignKey(
+        ShippingProfile, on_delete=models.CASCADE,
+        related_name='rules',
+        verbose_name=_('ملف الشحن')
+    )
+    wilaya_id = models.IntegerField(verbose_name=_('كود الولاية'))
+    wilaya_name = models.CharField(max_length=64, verbose_name=_('اسم الولاية'))
+    
+    # أسعار التوصيل
+    home_price = models.DecimalField(
+        max_digits=10, decimal_places=2, default=0,
+        verbose_name=_('سعر التوصيل المنزلي')
+    )
+    stop_desk_price = models.DecimalField(
+        max_digits=10, decimal_places=2, default=0,
+        verbose_name=_('سعر مكتب التوصيل (Stop Desk)')
+    )
+    
+    # تفعيل/تعطيل
+    home_enabled = models.BooleanField(default=True, verbose_name=_('توصيل منزلي مفعل'))
+    stop_desk_enabled = models.BooleanField(default=False, verbose_name=_('مكتب التوصيل مفعل'))
+    
+    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
+    modified_on = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التعديل'))
+
+    class Meta:
+        verbose_name = _('قاعدة شحن')
+        verbose_name_plural = _('قواعد الشحن')
+        ordering = ['wilaya_id']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['profile', 'wilaya_id'],
+                name='unique_wilaya_per_profile'
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.wilaya_name} — {self.profile.name}"
+
+
+
+
 # ==================== Advertisement ====================
 
 class Advertisement(models.Model):

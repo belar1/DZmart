@@ -102,8 +102,8 @@ export default function ProductsPage() {
       <div>
         <h4 className="text-sm font-semibold text-gray-700 mb-3">نطاق السعر</h4>
         <div className="text-xs text-gray-500 mb-2 flex justify-between">
-          <span>{priceRange[0].toLocaleString()} دج</span>
-          <span>{priceRange[1].toLocaleString()} دج</span>
+          <span>{priceRange[0].toLocaleString('fr-DZ')} دج</span>
+          <span>{priceRange[1].toLocaleString('fr-DZ')} دج</span>
         </div>
         <input type="range" min={0} max={100000} step={500} value={priceRange[1]}
           onChange={e => setPriceRange([priceRange[0], +e.target.value])}
@@ -228,7 +228,7 @@ export default function ProductsPage() {
                       <p className="text-xs text-gray-400 line-clamp-1 mb-2">{product.short_description}</p>
                     )}
                     <div className="flex items-center justify-between mt-auto">
-                      <span className="text-base font-extrabold text-primary">{price.toLocaleString('ar-DZ')} دج</span>
+                      <span className="text-base font-extrabold text-primary">{price.toLocaleString('fr-DZ')} دج</span>
                       <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => navigate(`/products/${product.slug}#order-form`)}

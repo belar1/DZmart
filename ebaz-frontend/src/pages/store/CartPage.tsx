@@ -51,7 +51,7 @@ export default function CartPage() {
                   </Link>
                   <div className="text-xs text-gray-400 mt-1 mb-3">البائع: {item.vendor_name}</div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xl font-extrabold text-primary">{(item.price * item.quantity).toLocaleString('ar-DZ')} دج</span>
+                    <span className="text-xl font-extrabold text-primary">{(item.price * item.quantity).toLocaleString('fr-DZ')} دج</span>
                     <div className="flex items-center gap-3">
                       <div className="flex items-center gap-1 border border-gray-200 rounded-xl p-1">
                         <button onClick={() => updateQty(item.id, item.quantity - 1)} className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-gray-100 transition">
@@ -80,7 +80,7 @@ export default function CartPage() {
                 {items.map(item => (
                   <div key={item.id} className="flex justify-between text-sm text-gray-600">
                     <span className="line-clamp-1 flex-1 ml-4">{item.name} ×{item.quantity}</span>
-                    <span className="font-medium shrink-0">{(item.price * item.quantity).toLocaleString('ar-DZ')} دج</span>
+                    <span className="font-medium shrink-0">{(item.price * item.quantity).toLocaleString('fr-DZ')} دج</span>
                   </div>
                 ))}
               </div>
@@ -92,7 +92,7 @@ export default function CartPage() {
                 </div>
                 <div className="flex justify-between items-center mt-2">
                   <span className="font-bold text-gray-900 text-lg">الإجمالي</span>
-                  <span className="font-extrabold text-2xl text-primary">{total().toLocaleString('ar-DZ')} دج</span>
+                  <span className="font-extrabold text-2xl text-primary">{total().toLocaleString('fr-DZ')} دج</span>
                 </div>
               </div>
 

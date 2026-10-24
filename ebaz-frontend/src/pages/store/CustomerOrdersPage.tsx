@@ -66,7 +66,7 @@ export default function CustomerOrdersPage() {
                   <div className="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 pt-4 md:pt-0">
                     <div className="text-left md:text-right">
                       <div className="text-xs text-muted-foreground mb-0.5">الإجمالي</div>
-                      <div className="font-extrabold text-primary">{order.total.toLocaleString()} دج</div>
+                      <div className="font-extrabold text-primary">{order.total.toLocaleString('fr-DZ')} دج</div>
                     </div>
                     <Button
                       variant="ghost"
@@ -119,7 +119,7 @@ export default function CustomerOrdersPage() {
                 </div>
                 <div className="flex justify-between text-lg font-extrabold pt-2 border-t border-border">
                   <span>الإجمالي</span>
-                  <span className="text-primary">{selectedOrder.total.toLocaleString()} دج</span>
+                  <span className="text-primary">{selectedOrder.total.toLocaleString('fr-DZ')} دج</span>
                 </div>
               </div>
 

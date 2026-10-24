@@ -395,7 +395,7 @@ export default function VendorProductsPage() {
                           {sp.physical_count} متوفر
                         </Badge>
                       </td>
-                      <td className="px-5 py-4 font-bold text-primary">{Number(sp.selling_price).toLocaleString('ar-DZ')} دج</td>
+                      <td className="px-5 py-4 font-bold text-primary">{Number(sp.selling_price).toLocaleString('fr-DZ')} دج</td>
                       <td className="px-5 py-4">
                         <div className="flex items-center justify-end gap-1">
                           <Button

@@ -136,7 +136,7 @@ export default function VendorDashboard() {
                           </td>
                           <td className="px-6 py-4 text-slate-600 max-w-[150px] truncate">{order.product}</td>
                           <td className="px-6 py-4 font-bold text-primary">
-                            {Number(order.price).toLocaleString('ar-DZ')} دج
+                            {Number(order.price).toLocaleString('fr-DZ')} دج
                           </td>
                           <td className="px-6 py-4">
                             <Badge variant={s.variant}>{s.label}</Badge>

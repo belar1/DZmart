@@ -432,16 +432,28 @@ class SuppliedProductViewSet(viewsets.ModelViewSet):
 
 def _quote_delivery_fee(supplier_ids, wilaya_code, delivery_type):
     """
-    تعريفة التوصيل الحقيقية من الشركات المفعّلة لكل بائع مشارك في السلة.
-    تُجرّب شركات البائع بالترتيب حتى يرد سعر — و0 إن لم تتوفر تعريفة.
+    تعريفة التوصيل الحقيقية لكل بائع مشارك في السلة — أولوية لأسعار البائع ثم الشركة.
     """
     if not wilaya_code or not supplier_ids:
         return 0
     from ebaz_app.delivery import instantiate_provider
     from ebaz_app.models import VendorDeliverySetting
+    from ebaz_app.api.delivery_views import _vendor_shipping_fee, _vendor_rule_enabled
 
     total = 0.0
     for sid in set(supplier_ids):
+        # 1) أولوية لسعر البائع اليدوي
+        try:
+            from ebaz_app.models import Supplier
+            supplier_obj = Supplier.objects.get(pk=int(sid))
+            fee = _vendor_shipping_fee(supplier_obj, int(wilaya_code), delivery_type)
+            if fee is not None:
+                # الولاية معطلة = غير مدعومة -> 0 لهذا البائع (لا نلجأ للشركة)
+                total += float(fee) if _vendor_rule_enabled(supplier_obj, int(wilaya_code), delivery_type) else 0.0
+                continue
+        except Exception:
+            pass
+        # 2) الاحتياط: API الشركة
         qs = VendorDeliverySetting.objects.filter(is_enabled=True, provider__is_active=True)
         settings_list = list(qs.filter(supplier_id=sid)) or list(qs.filter(supplier__isnull=True))
         for setting in settings_list:

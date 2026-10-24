@@ -2,7 +2,7 @@ import * as React from 'react'
 import { X } from 'lucide-react'
 
 import { cn } from '../../lib/utils'
-import { NavItem, type SidebarNavItem } from './NavItem'
+import { NavItem, NavGroup, isNavGroup, type SidebarNavItem, type SidebarNavGroup } from './NavItem'
 
 export interface SidebarBadgeMap {
   /** خريطة مسار → شارة لعرضها على العنصر (مثل عدد غير المقروء) */
@@ -10,7 +10,7 @@ export interface SidebarBadgeMap {
 }
 
 export interface SidebarProps {
-  items: SidebarNavItem[]
+  items: (SidebarNavItem | SidebarNavGroup)[]
   /** عناصر تُعرض في رأس الـ Sidebar (شعار/لوجو/بطاقة المستخدم) */
   header?: React.ReactNode
   /** عناصر تُعرض في تذييل الـ Sidebar (روابط + تسجيل الخروج) */
@@ -25,9 +25,9 @@ export interface SidebarProps {
 }
 
 /**
- * Sidebar موحد (شادكن) — يحل تكرار VendorLayout و UserLayout و Navbar
+ * Sidebar موحد (شادكن) — يدعم العناصر الفردية والمجموعات المنسدلة
  * - على md+: sticky على اليمين داخل flex container (لا يطفو فوق المحتوى)
- * - على الجوال: drawer ينزلق من اليمين مع overlay (يغطي المحتوى)
+ * - على الجوال: drawer ينزلق من اليمين مع overlay
  */
 export function Sidebar({ items, header, footer, badges, open, onClose, className }: SidebarProps) {
   const location = window.location
@@ -35,6 +35,29 @@ export function Sidebar({ items, header, footer, badges, open, onClose, classNam
     onClose?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname])
+
+  // المجموعات المفتوحة — تفتح تلقائياً عند نشاط مسار فرعي
+  const [openGroups, setOpenGroups] = React.useState<Set<string>>(() => {
+    const initial = new Set<string>()
+    for (const item of items) {
+      if (isNavGroup(item)) {
+        const hasActive = item.children.some(child =>
+          location.pathname === child.path || location.pathname.startsWith(child.path + '/')
+        )
+        if (hasActive) initial.add(item.label)
+      }
+    }
+    return initial
+  })
+
+  const toggleGroup = (label: string) => {
+    setOpenGroups(prev => {
+      const next = new Set(prev)
+      if (next.has(label)) next.delete(label)
+      else next.add(label)
+      return next
+    })
+  }
 
   return (
     <>
@@ -49,11 +72,10 @@ export function Sidebar({ items, header, footer, badges, open, onClose, classNam
 
       <aside
         className={cn(
-          // على الجوال: drawer ثابت ينزلق
           'fixed inset-y-0 right-0 z-50 w-64 bg-slate-900 text-slate-100 border-l border-slate-700 flex flex-col transition-transform duration-300 md:transition-none shadow-2xl',
           // على md+: sticky داخل flex container (لا يطفو فوق المحتوى)
-          'md:sticky md:top-0 md:h-screen md:shrink-0 md:translate-x-0',
-          // على الجوال: منقل/مُترجم حسب open
+          'md:sticky md:top-0 md:h-screen md:shrink-0 md:translate-x-0 md:shadow-none',
+          // على الجوال: ينزلق من اليمين
           open ? 'translate-x-0 shadow-2xl' : 'translate-x-full',
           className,
         )}
@@ -70,15 +92,25 @@ export function Sidebar({ items, header, footer, badges, open, onClose, classNam
         {header && <div className="shrink-0">{header}</div>}
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {items.map(item => (
-            <NavItem
-              key={item.path}
-              path={item.path}
-              label={item.label}
-              icon={item.icon}
-              badge={badges?.[item.path]}
-            />
-          ))}
+          {items.map((item, idx) =>
+            isNavGroup(item) ? (
+              <NavGroup
+                key={item.label}
+                group={item}
+                isOpen={openGroups.has(item.label)}
+                onToggle={() => toggleGroup(item.label)}
+              />
+            ) : (
+              <NavItem
+                key={item.path || `nav-${idx}`}
+                path={item.path}
+                label={item.label}
+                icon={item.icon}
+                badge={badges?.[item.path]}
+                exact={item.exact}
+              />
+            ),
+          )}
         </nav>
 
         {footer && <div className="shrink-0 border-t border-slate-700 p-3 space-y-1">{footer}</div>}

@@ -1,24 +1,44 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Store, LayoutDashboard, Package, BarChart3, ShoppingBag, Truck, ChevronRight, MessageSquare, Target } from 'lucide-react'
+import { Store, LayoutDashboard, Package, BarChart3, ShoppingBag, Truck, ChevronRight, MessageSquare, Target, Coins } from 'lucide-react'
 
 import { useAuth } from '../../store/authStore'
 import api from '../../lib/api'
 import { Sidebar, SidebarTrigger } from './Sidebar'
-import type { SidebarNavItem } from './NavItem'
+import type { SidebarNavItem, SidebarNavGroup } from './NavItem'
 import { LogoutButton } from './LogoutButton'
 import { FacebookPixel } from '../../components/ui/facebook-pixel'
 
-const NAV_ITEMS: SidebarNavItem[] = [
+const NAV_ITEMS: (SidebarNavItem | SidebarNavGroup)[] = [
   { label: 'لوحة التحكم', path: '/vendor/dashboard', icon: LayoutDashboard },
   { label: 'منتجاتي', path: '/vendor/products', icon: Package },
   { label: 'المخزون', path: '/vendor/inventory', icon: BarChart3 },
   { label: 'الطلبات', path: '/vendor/orders', icon: ShoppingBag },
   { label: 'الرسائل', path: '/vendor/messages', icon: MessageSquare },
-  { label: 'شركات التوصيل', path: '/vendor/delivery', icon: Truck },
+  {
+    label: 'التوصيل',
+    icon: Truck,
+    children: [
+      { label: 'شركات التوصيل', path: '/vendor/delivery', icon: Truck, exact: true },
+      { label: 'أسعار الشحن', path: '/vendor/delivery/rates', icon: Coins },
+    ],
+  },
   { label: 'الإعدادات', path: '/vendor/settings', icon: Store },
   { label: 'إعدادات البكسل', path: '/vendor/pixel-settings', icon: Target },
 ]
+
+// breadcrumb: يبحث في العناصر الفردية + أبناء المجموعات
+function findNavLabel(pathname: string): string {
+  for (const item of NAV_ITEMS) {
+    if ('children' in item) {
+      const child = item.children.find(c => c.path === pathname)
+      if (child) return child.label
+    } else if (item.path === pathname) {
+      return item.label
+    }
+  }
+  return 'لوحة التحكم'
+}
 
 export default function VendorLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -123,7 +143,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
             <Link to="/vendor/dashboard" className="hover:text-slate-200">البائع</Link>
             <ChevronRight size={14} className="rotate-180" />
             <span className="text-slate-100 font-medium">
-              {NAV_ITEMS.find(n => n.path === location.pathname)?.label || 'لوحة التحكم'}
+              {findNavLabel(location.pathname)}
             </span>
           </div>
           <Link to="/products" className="text-sm text-slate-300 hover:text-slate-100 hover:underline hidden md:block">← المتجر</Link>

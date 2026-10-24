@@ -46,6 +46,7 @@ import VendorInventoryPage from './pages/vendor/VendorInventoryPage'
 import VendorSettingsPage from './pages/vendor/VendorSettingsPage'
 import VendorPixelSettingsPage from './pages/vendor/VendorPixelSettingsPage'
 import VendorDeliveryPage from './pages/vendor/VendorDeliveryPage'
+import VendorDeliveryRatesPage from './pages/vendor/VendorDeliveryRatesPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import { useAuth } from './store/authStore'
@@ -96,6 +97,7 @@ export default function App() {
         <Route path="/vendor/orders" element={<ProtectedVendorRoute><VendorOrdersPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/messages" element={<ProtectedVendorRoute><VendorMessagesPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/delivery" element={<ProtectedVendorRoute><VendorDeliveryPage /></ProtectedVendorRoute>} />
+        <Route path="/vendor/delivery/rates" element={<ProtectedVendorRoute><VendorDeliveryRatesPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/settings" element={<ProtectedVendorRoute><VendorSettingsPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/pixel-settings" element={<ProtectedVendorRoute><VendorPixelSettingsPage /></ProtectedVendorRoute>} />
 

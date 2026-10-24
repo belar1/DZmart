@@ -66,7 +66,7 @@ export default function VendorInventoryPage() {
         <StatCard
           icon={Boxes}
           label="إجمالي القطع"
-          value={totalPieces.toLocaleString('ar-DZ')}
+          value={totalPieces.toLocaleString('fr-DZ')}
           color="blue"
         />
         <StatCard

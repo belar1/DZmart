@@ -10,7 +10,9 @@ from ebaz_app.models import (
     ProductCategory, Product, ProductImage,
     SuppliedProduct, ShopProduct,
     Order, OrderLine,
+    ShippingProfile, ShippingRule,
     Advertisement,
+    Wilaya, Commune,
 )
 
 
@@ -416,11 +418,96 @@ class OrderSerializer(serializers.ModelSerializer):
         }
 
 
+# ==================== Shipping Profile & Rules ====================
+
+class ShippingRuleSerializer(serializers.ModelSerializer):
+    wilaya_name = serializers.CharField(read_only=True)
+    wilaya_id = serializers.IntegerField()
+
+    class Meta:
+        model = ShippingRule
+        fields = [
+            'id', 'wilaya_id', 'wilaya_name',
+            'home_price', 'stop_desk_price',
+            'home_enabled', 'stop_desk_enabled',
+        ]
+        read_only_fields = ['id', 'wilaya_name']
+
+
+class ShippingRuleCreateSerializer(serializers.ModelSerializer):
+    wilaya_id = serializers.IntegerField()
+    home_price = serializers.DecimalField(max_digits=10, decimal_places=2, default=0)
+    stop_desk_price = serializers.DecimalField(max_digits=10, decimal_places=2, default=0)
+    home_enabled = serializers.BooleanField(default=True)
+    stop_desk_enabled = serializers.BooleanField(default=False)
+
+    class Meta:
+        model = ShippingRule
+        fields = [
+            'wilaya_id', 'wilaya_name', 'home_price', 'stop_desk_price',
+            'home_enabled', 'stop_desk_enabled',
+        ]
+        read_only_fields = ['wilaya_name']
+
+    def create(self, validated_data):
+        if not validated_data.get('wilaya_name'):
+            from ebaz_app.models import Wilaya
+            wilaya = Wilaya.objects.filter(code=validated_data['wilaya_id']).first()
+            validated_data['wilaya_name'] = wilaya.name_ar if wilaya else str(validated_data['wilaya_id'])
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        if 'wilaya_id' in validated_data and not validated_data.get('wilaya_name'):
+            from ebaz_app.models import Wilaya
+            wilaya = Wilaya.objects.filter(code=validated_data['wilaya_id']).first()
+            if wilaya:
+                validated_data['wilaya_name'] = wilaya.name_ar
+        return super().update(instance, validated_data)
+
+
+class ShippingProfileSerializer(serializers.ModelSerializer):
+    rules = ShippingRuleSerializer(many=True, read_only=True)
+    supplier_name = serializers.CharField(source='supplier.name', read_only=True)
+
+    class Meta:
+        model = ShippingProfile
+        fields = [
+            'id', 'name', 'description', 'is_default', 'is_active',
+            'rules', 'supplier_name',
+            'created_on', 'modified_on',
+        ]
+
+
+class ShippingProfileCreateSerializer(serializers.ModelSerializer):
+    rules = serializers.ListField(
+        child=serializers.DictField(), write_only=True, required=False
+    )
+
+    class Meta:
+        model = ShippingProfile
+        fields = ['id', 'name', 'description', 'is_default', 'is_active', 'rules']
+
+
+class WilayaSerializer(serializers.ModelSerializer):
+    name_ar = serializers.CharField(read_only=True)
+    name_fr = serializers.CharField(read_only=True)
+
+    class Meta:
+        model = Wilaya
+        fields = ['code', 'name_ar', 'name_fr']
+
+
+class CommuneSerializer(serializers.ModelSerializer):
+    name_ar = serializers.CharField(read_only=True)
+    name_fr = serializers.CharField(read_only=True)
+
+    class Meta:
+        model = Commune
+        fields = ['code_commune', 'name_ar', 'name_fr', 'wilaya_id']
+
 # ==================== Advertisement ====================
 
 class AdvertisementSerializer(serializers.ModelSerializer):
-    # رابط نسبي (/media/...) — يمر عبر بروكسي Vite في التطوير
-    # وعلى نفس الأصل في الإنتاج، فلا يعتمد على مضيف الطلب
     image_url = serializers.SerializerMethodField()
 
     class Meta:
@@ -429,3 +516,5 @@ class AdvertisementSerializer(serializers.ModelSerializer):
 
     def get_image_url(self, obj):
         return obj.image.url if obj.image else None
+
+# Add these at the end of the file

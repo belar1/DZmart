@@ -181,7 +181,7 @@ export default function HomePage() {
                     <h3 className="font-bold text-gray-800 line-clamp-2 text-sm leading-tight mb-2 hover:text-primary transition">{product.name}</h3>
                   </Link>
                   <div className="flex items-center justify-between mt-auto">
-                    <span className="text-lg font-extrabold text-primary">{product.price.toLocaleString('ar-DZ')} دج</span>
+                    <span className="text-lg font-extrabold text-primary">{product.price.toLocaleString('fr-DZ')} دج</span>
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => navigate(`/products/${product.slug}#order-form`)}

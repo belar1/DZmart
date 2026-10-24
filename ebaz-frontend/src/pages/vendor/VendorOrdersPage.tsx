@@ -399,7 +399,7 @@ export default function VendorOrdersPage() {
                           <div className="line-clamp-1">{productsSummary}</div>
                           <div className="text-xs text-gray-400">{order.lines.reduce((a, l) => a + l.quantity, 0)} قطعة</div>
                         </td>
-                        <td className="px-5 py-4 font-bold text-primary">{Number(order.total_price).toLocaleString('ar-DZ')} دج</td>
+                        <td className="px-5 py-4 font-bold text-primary">{Number(order.total_price).toLocaleString('fr-DZ')} دج</td>
                         <td className="px-5 py-4">
                           <Badge variant={s.variant}>{s.label}</Badge>
                         </td>
@@ -573,8 +573,8 @@ export default function VendorOrdersPage() {
                   ['العميل', detailOrder.customer_name], ['الهاتف', detailOrder.shipping_phone],
                   ['الولاية', detailOrder.shipping_wilaya], ['المدينة', detailOrder.shipping_city],
                   ['العنوان', detailOrder.shipping_address],
-                  ['سعر التوصيل', `${Number(detailOrder.delivery_price || 0).toLocaleString('ar-DZ')} دج (${detailOrder.delivery_type === 'desk' ? 'مكتب' : 'منزلي'})`],
-                  ['الإجمالي', `${Number(detailOrder.total_price).toLocaleString('ar-DZ')} دج`], ['التاريخ', formatDate(detailOrder.created_on)],
+                  ['سعر التوصيل', `${Number(detailOrder.delivery_price || 0).toLocaleString('fr-DZ')} دج (${detailOrder.delivery_type === 'desk' ? 'مكتب' : 'منزلي'})`],
+                  ['الإجمالي', `${Number(detailOrder.total_price).toLocaleString('fr-DZ')} دج`], ['التاريخ', formatDate(detailOrder.created_on)],
                 ].map(([k, v]) => (
                   <div key={k as string}><div className="text-gray-400 text-xs">{k}</div><div className="font-semibold text-gray-800 mt-0.5">{v}</div></div>
                 ))}
@@ -586,7 +586,7 @@ export default function VendorOrdersPage() {
                 {detailOrder.lines.map((l, i) => (
                   <div key={i} className="flex justify-between text-gray-700">
                     <span>{l.product_name} × {l.quantity}</span>
-                    <span className="font-medium">{(Number(l.unit_price) * l.quantity).toLocaleString('ar-DZ')} دج</span>
+                    <span className="font-medium">{(Number(l.unit_price) * l.quantity).toLocaleString('fr-DZ')} دج</span>
                   </div>
                 ))}
               </div>
