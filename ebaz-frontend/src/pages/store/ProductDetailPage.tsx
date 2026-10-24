@@ -294,10 +294,10 @@ export default function ProductDetailPage() {
           <span className="text-gray-800 font-medium truncate max-w-[200px]">{product.name}</span>
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <div className="md:grid md:grid-cols-5 gap-6">
 
           {/* ═══ الصور — يمين ═══ */}
-          <div className="lg:sticky lg:top-24 space-y-4">
+          <div className="lg:sticky lg:top-24 md:col-span-2 space-y-4">
             <div className="relative bg-white rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/60 p-3 overflow-hidden group">
               <div className="aspect-square rounded-2xl overflow-hidden bg-gray-50 flex items-center justify-center">
                 {gallery.length > 0 ? (
@@ -344,7 +344,7 @@ export default function ProductDetailPage() {
           </div>
 
           {/* ═══ البطاقة الموحدة: معلومات المنتج + نموذج الطلب ═══ */}
-          <div id="order-form" className="bg-white rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/60 overflow-hidden scroll-mt-24">
+          <div id="order-form" className="bg-white rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/60 overflow-hidden scroll-mt-24 md:col-span-3">
 
             {/* ─── القسم الأول: معلومات المنتج ─── */}
             <div className="p-6 md:p-7 pb-6">
@@ -372,8 +372,34 @@ export default function ProductDetailPage() {
                 </div>
               )}
 
-              {/* السعر + الكمية */}
-              <div className="flex flex-wrap items-center justify-between gap-4 bg-gradient-to-l from-primary/[0.07] to-transparent rounded-2xl p-5">
+              {/* خصائص المنتج */}
+              {product.attributes && Object.keys(product.attributes).length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-5">
+                  {Object.entries(product.attributes).map(([k, v]) => (
+                    <span key={k} className="px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-100 text-[13px] text-gray-700">
+                      <span className="text-gray-400">{k}:</span> <span className="font-bold text-gray-900">{v as string}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* ─── شريط فاصل متدرج: اطلب الآن ─── */}
+            <div className="bg-gradient-to-l from-primary to-primary/80 px-6 md:px-7 py-4 text-white">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-lg font-extrabold flex items-center gap-2">
+                    <Zap size={19} /> اطلب الآن
+                  </h2>
+                  <p className="text-white/80 text-xs mt-0.5">املأ البيانات وسنتصل بك للتأكيد — الدفع عند الاستلام</p>
+                </div>
+                <ShieldCheck size={32} className="text-white/40" />
+              </div>
+            </div>
+
+            {/* السعر + الكمية */}
+            <div className="px-6 md:px-7">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
                 <div>
                   <div className="text-xs text-gray-400 mb-1">السعر</div>
                   <div className="flex items-baseline gap-2">
@@ -397,30 +423,6 @@ export default function ProductDetailPage() {
                     </button>
                   </div>
                 </div>
-              </div>
-
-              {/* خصائص المنتج */}
-              {product.attributes && Object.keys(product.attributes).length > 0 && (
-                <div className="flex flex-wrap gap-2 mt-5">
-                  {Object.entries(product.attributes).map(([k, v]) => (
-                    <span key={k} className="px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-100 text-[13px] text-gray-700">
-                      <span className="text-gray-400">{k}:</span> <span className="font-bold text-gray-900">{v as string}</span>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* ─── شريط فاصل متدرج: اطلب الآن ─── */}
-            <div className="bg-gradient-to-l from-primary to-primary/80 px-6 md:px-7 py-4 text-white">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-lg font-extrabold flex items-center gap-2">
-                    <Zap size={19} /> اطلب الآن
-                  </h2>
-                  <p className="text-white/80 text-xs mt-0.5">املأ البيانات وسنتصل بك للتأكيد — الدفع عند الاستلام</p>
-                </div>
-                <ShieldCheck size={32} className="text-white/40" />
               </div>
             </div>
 
@@ -595,7 +597,7 @@ export default function ProductDetailPage() {
         </div>
 
         {/* الوصف */}
-        <div className="mt-10 bg-white rounded-3xl p-6 md:p-8 shadow-xl shadow-gray-200/60 border border-gray-100">
+        <div className="mt-10 bg-white rounded-3xl p-6 md:p-8 shadow-xl shadow-gray-200/60 border border-gray-100 md:col-span-5">
           <h2 className="text-xl font-extrabold text-gray-900 mb-5 flex items-center gap-2.5">
             <span className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
               <FileText size={18} className="text-primary" />
