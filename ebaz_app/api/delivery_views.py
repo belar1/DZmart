@@ -2,6 +2,7 @@
 """
 API views لنظام شركات التوصيل
 """
+import os
 import re
 from typing import Optional
 
@@ -39,6 +40,21 @@ def _normalize_dz_phone(raw) -> str:
     return digits
 
 
+def _logo_url_with_version(filename: str) -> str:
+    """
+    رابط الشعار + بصمة الإصدار (mtime) حتى يتجدد كاش المتصفح
+    تلقائياً عند استبدال ملف الشعار بمحتوى جديد بنفس الاسم.
+    """
+    url = f"{settings.STATIC_URL}delivery/{filename}"
+    try:
+        mtime = os.path.getmtime(
+            os.path.join(settings.BASE_DIR, 'assets', 'delivery', filename)
+        )
+        return f"{url}?v={int(mtime)}"
+    except OSError:
+        return url
+
+
 def _logo_urls_from_registry():
     """
     خريطة provider_id → رابط الشعار من الملفات الثابتة (assets/delivery/)
@@ -46,7 +62,7 @@ def _logo_urls_from_registry():
     غير مرفوع إلى git وبالتالي غير موجود في بيئة الإنتاج.
     """
     return {
-        p['id']: f"{settings.STATIC_URL}delivery/{p['logo'].rsplit('/', 1)[-1]}"
+        p['id']: _logo_url_with_version(p['logo'].rsplit('/', 1)[-1])
         for p in get_all_providers() if p.get('logo')
     }
 
