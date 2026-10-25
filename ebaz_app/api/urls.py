@@ -17,6 +17,11 @@ from ebaz_app.api.views import (
     VendorShopView,
     AdvertisementViewSet,
 )
+from ebaz_app.api.abandoned_views import (
+    capture_upsert,
+    vendor_abandoned_list,
+    vendor_abandoned_action,
+)
 from ebaz_app.api.auth_views import (
     RegisterView,
     VendorRegisterView,
@@ -109,6 +114,11 @@ urlpatterns = [
 
     # سعر الشحن — للمتجر (Checkout)
     path('delivery/shipping-cost/', get_shipping_cost, name='shipping-cost'),
+
+    # السلة المهجورة
+    path('abandoned/capture/', capture_upsert, name='abandoned-capture'),
+    path('vendor/abandoned/', vendor_abandoned_list, name='vendor-abandoned-list'),
+    path('vendor/abandoned/<int:record_id>/action/', vendor_abandoned_action, name='vendor-abandoned-action'),
 
     # مسارات الموارد
     path('', include(router.urls)),

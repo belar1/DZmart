@@ -638,6 +638,81 @@ class OrderShipment(models.Model):
         return f"شحنة #{self.tracking_id or self.pk} — طلب #{self.order_id}"
 
 
+# ==================== السلة المهجورة ====================
+
+class AbandonedCheckout(models.Model):
+    """
+    طلب شبه مكتمل: زبون كتب بياناته (اسم/هاتف على الأقل) ولم يُتمّ الطلب.
+    يلتقطه الخادم من الواجهة تلقائياً — البائع يراه في صفحة «الطلبات المهجورة»
+    ويتصرف فيه: يتواصل، يحوّله لطلب حقيقي، أو يحذفه.
+    """
+    class Status(models.TextChoices):
+        PENDING = 'pending', _('جديد')
+        CONTACTED = 'contacted', _('تم التواصل')
+        CONVERTED = 'converted', _('تحوّل لطلب')
+
+    session_key = models.CharField(
+        max_length=64, unique=True,
+        verbose_name=_('مفتاح الجلسة'),
+        help_text=_('معرف تبويب المتصفح — كل تحديث يعيد كتابة نفس السجل')
+    )
+    supplier = models.ForeignKey(
+        Supplier, on_delete=models.CASCADE, related_name='abandoned_checkouts',
+        verbose_name=_('البائع'),
+        help_text=_('بائع أول منتج في السلة — السجلات لا تُخلط بين البائعين')
+    )
+    customer = models.ForeignKey(
+        Customer, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='abandoned_checkouts',
+        verbose_name=_('العميل')
+    )
+    customer_name = models.CharField(max_length=128, blank=True, verbose_name=_('اسم الزبون'))
+    phone = models.CharField(max_length=20, blank=True, verbose_name=_('الهاتف'))
+    wilaya = models.CharField(max_length=64, blank=True, verbose_name=_('الولاية'))
+    commune = models.CharField(max_length=64, blank=True, verbose_name=_('البلدية'))
+    address = models.TextField(blank=True, verbose_name=_('العنوان'))
+    delivery_type = models.CharField(
+        max_length=10,
+        choices=[('home', _('منزلي')), ('desk', _('مكتب'))],
+        default='home', verbose_name=_('نوع التوصيل')
+    )
+    items = models.JSONField(
+        default=list, blank=True,
+        verbose_name=_('محتوى السلة'),
+        help_text=_('[{product_id, name, quantity, unit_price}, ...]')
+    )
+    total_value = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0,
+        verbose_name=_('قيمة ما تُرك')
+    )
+    status = models.CharField(
+        max_length=20, choices=Status.choices,
+        default=Status.PENDING, verbose_name=_('الحالة')
+    )
+    converted_order = models.ForeignKey(
+        Order, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='from_abandoned',
+        verbose_name=_('الطلب الناتج'),
+        help_text=_('يُملأ عند تحويل السجل إلى طلب حقيقي')
+    )
+    created_on = models.DateTimeField(auto_now_add=True)
+    modified_on = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _('طلب مهجور')
+        verbose_name_plural = _('الطلبات المهجورة')
+        ordering = ['-modified_on']
+
+    def __str__(self):
+        return f"مهجور #{self.pk} — {self.customer_name or 'بدون اسم'} ({self.phone})"
+
+    def recalc_total(self):
+        self.total_value = sum(
+            (item.get('unit_price') or 0) * (item.get('quantity') or 1)
+            for item in self.items if isinstance(item, dict)
+        )
+
+
 # ==================== Shipping Profile & Rates ====================
 
 class ShippingProfile(models.Model):

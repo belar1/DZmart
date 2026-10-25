@@ -19,7 +19,7 @@ from unfold.forms import ActionForm as UnfoldActionForm
 from .models import (
     Supplier, SupplierShop, Shop, ShopStaff, Product, ProductType,
     SuppliedProduct, ShopProduct, ProductCategory,
-    DeliveryProvider, VendorDeliverySetting, OrderShipment,
+    DeliveryProvider, VendorDeliverySetting, OrderShipment, AbandonedCheckout,
     Advertisement, Message,
 )
 
@@ -372,6 +372,15 @@ class OrderShipmentAdmin(ModelAdmin):
 
 
 # ==================== Advertisements Admin ====================
+
+@admin.register(AbandonedCheckout)
+class AbandonedCheckoutAdmin(ModelAdmin):
+    list_display = ['customer_name', 'phone', 'supplier', 'total_value', 'status', 'modified_on']
+    list_filter = ['status', 'delivery_type']
+    search_fields = ['customer_name', 'phone', 'wilaya']
+    readonly_fields = ['created_on', 'modified_on']
+    compressed_fields = True
+
 
 @admin.register(Advertisement)
 class AdvertisementAdmin(ModelAdmin):
