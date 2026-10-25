@@ -8,7 +8,7 @@ export interface SidebarUser {
   email: string
   first_name?: string
   last_name?: string
-  role?: 'customer' | 'vendor' | 'admin'
+  role?: 'customer' | 'vendor' | 'admin' | 'staff'
   supplier_name?: string
   is_approved?: boolean
   supplier_id?: number

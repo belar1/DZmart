@@ -42,6 +42,7 @@ import VendorDashboard from './pages/vendor/VendorDashboard'
 import VendorProductsPage from './pages/vendor/VendorProductsPage'
 import VendorOrdersPage from './pages/vendor/VendorOrdersPage'
 import VendorAbandonedPage from './pages/vendor/VendorAbandonedPage'
+import VendorTeamPage from './pages/vendor/VendorTeamPage'
 import VendorMessagesPage from './pages/vendor/VendorMessagesPage'
 import VendorInventoryPage from './pages/vendor/VendorInventoryPage'
 import VendorSettingsPage from './pages/vendor/VendorSettingsPage'
@@ -54,10 +55,10 @@ import { useAuth } from './store/authStore'
 import { initAnalytics, trackPageView } from './lib/analytics'
 
 function ProtectedVendorRoute({ children }: { children: React.ReactNode }) {
-  const { isLoggedIn, isVendor, isAdmin } = useAuth()
+  const { isLoggedIn, isVendor, isAdmin, isStaff } = useAuth()
   if (!isLoggedIn()) return <Navigate to="/vendor/login" replace />
-  // البائع أو الأدمن (للمعاينة من لوحة الإدارة) يدخلان منطقة البائع
-  if (!isVendor() && !isAdmin()) return <Navigate to="/" replace />
+  // البائع أو الأدمن (للمعاينة من لوحة الإدارة) أو المساعد يدخلون منطقة البائع
+  if (!isVendor() && !isAdmin() && !isStaff()) return <Navigate to="/" replace />
   return <>{children}</>
 }
 
@@ -97,6 +98,7 @@ export default function App() {
         <Route path="/vendor/inventory" element={<ProtectedVendorRoute><VendorInventoryPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/orders" element={<ProtectedVendorRoute><VendorOrdersPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/abandoned" element={<ProtectedVendorRoute><VendorAbandonedPage /></ProtectedVendorRoute>} />
+        <Route path="/vendor/team" element={<ProtectedVendorRoute><VendorTeamPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/messages" element={<ProtectedVendorRoute><VendorMessagesPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/delivery" element={<ProtectedVendorRoute><VendorDeliveryPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/delivery/rates" element={<ProtectedVendorRoute><VendorDeliveryRatesPage /></ProtectedVendorRoute>} />

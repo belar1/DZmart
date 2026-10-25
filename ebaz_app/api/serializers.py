@@ -385,6 +385,8 @@ class OrderSerializer(serializers.ModelSerializer):
     customer_name = serializers.CharField(source='customer.__str__', read_only=True)
     shipment = serializers.SerializerMethodField()
     order_number = serializers.SerializerMethodField()
+    assigned_to_name = serializers.CharField(
+        source='assigned_to.first_name', read_only=True, default=None)
 
     def get_order_number(self, obj):
         """رقم عرض قصير بنمط ORD-0042"""
@@ -397,6 +399,7 @@ class OrderSerializer(serializers.ModelSerializer):
             'shipping_address', 'shipping_city',
             'shipping_wilaya', 'shipping_phone',
             'delivery_type', 'delivery_price', 'total_price', 'customer_notes',
+            'assigned_to', 'assigned_to_name',
             'lines', 'shipment', 'created_on', 'modified_on',
         ]
         read_only_fields = ['id', 'total_price', 'created_on', 'modified_on']

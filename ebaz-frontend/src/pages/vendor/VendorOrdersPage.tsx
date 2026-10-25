@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle, Clock, Package, XCircle, Eye, ChevronDown, Printer, Truck, Loader2, RotateCcw, RefreshCcw, Pencil, Inbox } from 'lucide-react'
+import { CheckCircle, Clock, Package, XCircle, Eye, ChevronDown, Printer, Truck, Loader2, RotateCcw, RefreshCcw, Pencil, Inbox, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../store/authStore'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { Card, CardContent } from '../../components/ui/card'
@@ -39,6 +40,8 @@ interface VendorOrder {
   created_on: string
   lines: OrderLine[]
   shipment: Shipment | null
+  assigned_to?: number | null
+  assigned_to_name?: string | null
 }
 
 interface DeliveryProviderInfo {
@@ -92,8 +95,11 @@ export default function VendorOrdersPage() {
   const [syncingId, setSyncingId] = useState(0)
   // تعديل بيانات توصيل الطلب من بطاقة التفاصيل
   const [editingShipping, setEditingShipping] = useState(false)
-  // الطباعة الجماعية — تعليم طلبات مشحونة لها ملصق ثم دمجها في PDF واحد
-  const [selectedLabels, setSelectedLabels] = useState<Set<number>>(new Set())
+  // تعليم الطلبات (الطباعة الجماعية + التعيين للمساعدين) — للبائع فقط
+  const isVendorUser = useAuth(s => s.isVendor())
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
+  const [team, setTeam] = useState<Array<{ user_id: number; name: string; role: string; is_active: boolean }>>([])
+  const [assignTo, setAssignTo] = useState('')
   const [shipForm, setShipForm] = useState({ shipping_phone: '', shipping_address: '', shipping_city: '', shipping_wilaya: '', delivery_type: 'home', delivery_price: '', customer_notes: '' })
 
   const openEditShipping = () => {
@@ -200,6 +206,13 @@ export default function VendorOrdersPage() {
         setProviders(list.filter((p) => p.is_enabled && p.is_configured))
       })
       .catch(() => {})
+    // فريق البائع — لقائمة التعيين
+    if (isVendorUser) {
+      api.get('/vendor/team/')
+        .then((res) => setTeam(Array.isArray(res.data) ? res.data : []))
+        .catch(() => {})
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const filtered = activeFilter === 'all' ? orders : orders.filter((o) => o.status === activeFilter)
@@ -268,10 +281,14 @@ export default function VendorOrdersPage() {
     }
   }
 
-  // الطباعة الجماعية — تدمج ملصقات المحدد في PDF واحد يفتح للطباعة
+  // الطباعة الجماعية — تدمج ملصقات المحدد الذي له شحنة في PDF واحد
   const printBulkLabels = async () => {
-    const ids = [...selectedLabels]
-    if (ids.length === 0) return
+    const ids = [...selectedIds].filter(id =>
+      orders.some(o => o.id === id && o.shipment?.has_label && o.shipment?.tracking_id))
+    if (ids.length === 0) {
+      setMessage({ type: 'error', text: 'المحدد لا يحتوي طلبات مشحونة ذات ملصق — اشحن أولاً' })
+      return
+    }
     setBusy(true)
     try {
       const { data } = await api.post('/vendor/orders/labels-bulk/', { order_ids: ids })
@@ -286,7 +303,7 @@ export default function VendorOrdersPage() {
         ? ` — فشل ${data.failed.length} (${data.failed.map((f: { order_id: number }) => '#' + f.order_id).join('، ')})`
         : ''
       setMessage({ type: 'success', text: `دمج ${data.merged} ملصق في ملف واحد${failedNote}` })
-      setSelectedLabels(new Set())
+      setSelectedIds(new Set())
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string } } }
       setMessage({
@@ -298,26 +315,59 @@ export default function VendorOrdersPage() {
     }
   }
 
-  const toggleLabelSelection = (order: VendorOrder) => {
-    setSelectedLabels(prev => {
+  const toggleSelection = (orderId: number) => {
+    setSelectedIds(prev => {
       const next = new Set(prev)
-      if (next.has(order.id)) next.delete(order.id)
-      else next.add(order.id)
+      if (next.has(orderId)) next.delete(orderId)
+      else next.add(orderId)
       return next
     })
   }
 
-  const toggleAllLabelSelection = () => {
-    const labelable = filtered.filter(o => o.shipment?.has_label && o.shipment?.tracking_id)
-    const allSelected = labelable.length > 0 && labelable.every(o => selectedLabels.has(o.id))
-    setSelectedLabels(prev => {
+  const toggleAllSelection = () => {
+    const allSelected = filtered.length > 0 && filtered.every(o => selectedIds.has(o.id))
+    setSelectedIds(prev => {
       const next = new Set(prev)
-      for (const o of labelable) {
+      for (const o of filtered) {
         if (allSelected) next.delete(o.id)
         else next.add(o.id)
       }
       return next
     })
+  }
+
+  // التعيين للمساعدين — البائع يوزع الطلبات المحددة أو يقسمها تلقائياً
+  const assignSelected = async (staffUserId: string) => {
+    if (selectedIds.size === 0) return
+    setBusy(true)
+    try {
+      const { data } = await api.post('/vendor/team/assign/', {
+        order_ids: [...selectedIds],
+        staff_user_id: staffUserId ? Number(staffUserId) : null,
+      })
+      setMessage({ type: 'success', text: `تم تحديث ${data.assigned} طلب` })
+      setSelectedIds(new Set())
+      loadOrders()
+    } catch (err: unknown) {
+      const e = err as { response?: { data?: { error?: string } } }
+      setMessage({ type: 'error', text: e.response?.data?.error || 'تعذر التعيين' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const autoSplit = async () => {
+    setBusy(true)
+    try {
+      const { data } = await api.post('/vendor/team/assign/', { auto: true })
+      setMessage({ type: 'success', text: `قُسمت ${data.assigned} طلباً على ${data.staff_count} مساعد بالتساوي` })
+      loadOrders()
+    } catch (err: unknown) {
+      const e = err as { response?: { data?: { error?: string } } }
+      setMessage({ type: 'error', text: e.response?.data?.error || 'تعذر التقسيم' })
+    } finally {
+      setBusy(false)
+    }
   }
 
   const [cancelingShipment, setCancelingShipment] = useState(false)
@@ -412,20 +462,40 @@ export default function VendorOrdersPage() {
       </div>
 
       {/* شريط الطباعة الجماعية — يظهر عند تعليم طلبات لها ملصق */}
-      {selectedLabels.size > 0 && (
+      {selectedIds.size > 0 && (
         <div className="flex flex-wrap items-center gap-3 mb-4 bg-purple-50 border border-purple-200 rounded-xl px-4 py-3">
-          <span className="text-sm font-bold text-purple-800">المحدد: {selectedLabels.size} طلب</span>
+          <span className="text-sm font-bold text-purple-800">المحدد: {selectedIds.size} طلب</span>
           <Button onClick={printBulkLabels} disabled={busy} size="sm" className="gap-1.5 bg-purple-600 hover:bg-purple-700">
-            <Printer size={14} /> {busy ? 'جارٍ الدمج…' : `طباعة ${selectedLabels.size} ملصق في ملف واحد`}
+            <Printer size={14} /> {busy ? 'جارٍ الدمج…' : `طباعة الملصقات (${selectedIds.size})`}
           </Button>
           <Button
             variant="outline" size="sm"
-            onClick={() => toggleAllLabelSelection()}
+            onClick={() => toggleAllSelection()}
             className="border-purple-300 text-purple-700 hover:bg-purple-100"
           >
-            علّم كل المشحون في هذه القائمة
+            علّم كل الظاهر
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => setSelectedLabels(new Set())} className="text-gray-500">
+          {team.filter(m => m.is_active).length > 0 && (
+            <>
+              <span className="text-purple-300">|</span>
+              <select
+                value={assignTo}
+                onChange={e => { setAssignTo(e.target.value); if (e.target.value) assignSelected(e.target.value) }}
+                className="border border-purple-300 rounded-lg px-3 py-2 text-sm bg-white text-purple-800"
+              >
+                <option value="">عيّن المحدد لمساعد…</option>
+                {team.filter(m => m.is_active).map(m => (
+                  <option key={m.user_id} value={m.user_id}>{m.name}</option>
+                ))}
+                <option value="0">إلغاء التعيين (للقائمة العامة)</option>
+              </select>
+              <Button variant="outline" size="sm" disabled={busy} onClick={autoSplit}
+                className="border-purple-300 text-purple-700 hover:bg-purple-100" title="توزيع طلبات «في الانتظار» غير المسندة بالتساوي">
+                <Users size={14} /> قسّم تلقائياً
+              </Button>
+            </>
+          )}
+          <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())} className="text-gray-500">
             مسح التحديد
           </Button>
         </div>
@@ -438,16 +508,17 @@ export default function VendorOrdersPage() {
             <table className="w-full text-sm">
               <thead className="bg-gray-50 border-b border-gray-100">
                 <tr>
-                  <th className="text-right px-3 py-3.5 w-10">
-                    <input
-                      type="checkbox"
-                      className="w-4 h-4 accent-purple-600 cursor-pointer"
-                      checked={filtered.some(o => o.shipment?.has_label && o.shipment?.tracking_id)
-                        && filtered.filter(o => o.shipment?.has_label && o.shipment?.tracking_id).every(o => selectedLabels.has(o.id))}
-                      onChange={toggleAllLabelSelection}
-                      title="تعليم كل الطلبات المشحونة ذات الملصق"
-                    />
-                  </th>
+                  {isVendorUser && (
+                    <th className="text-right px-3 py-3.5 w-10">
+                      <input
+                        type="checkbox"
+                        className="w-4 h-4 accent-purple-600 cursor-pointer"
+                        checked={filtered.length > 0 && filtered.every(o => selectedIds.has(o.id))}
+                        onChange={toggleAllSelection}
+                        title="تعليم كل الظاهر (طباعة ملصقات / تعيين لمساعد)"
+                      />
+                    </th>
+                  )}
                   <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">#</th>
                   <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">العميل</th>
                   <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">المنتجات</th>
@@ -460,10 +531,10 @@ export default function VendorOrdersPage() {
               </thead>
               <tbody className="divide-y divide-gray-50">
                 {loading ? (
-                  <tr><td colSpan={9} className="text-center py-16 text-gray-400"><Loader2 size={32} className="mx-auto animate-spin" /></td></tr>
+                  <tr><td colSpan={isVendorUser ? 9 : 8} className="text-center py-16 text-gray-400"><Loader2 size={32} className="mx-auto animate-spin" /></td></tr>
                 ) : filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="p-0">
+                    <td colSpan={isVendorUser ? 9 : 8} className="p-0">
                       <EmptyState icon={Inbox} title="لا توجد طلبات" description="ستظهر الطلبات هنا فور وصولها" />
                     </td>
                   </tr>
@@ -474,19 +545,26 @@ export default function VendorOrdersPage() {
                     const productsSummary = order.lines.map(l => l.product_name).join('، ')
                     return (
                       <tr key={order.id} className="hover:bg-gray-50/50 transition">
-                        <td className="px-3 py-4">
-                          {order.shipment?.has_label && order.shipment?.tracking_id ? (
+                        {isVendorUser && (
+                          <td className="px-3 py-4">
                             <input
                               type="checkbox"
                               className="w-4 h-4 accent-purple-600 cursor-pointer"
-                              checked={selectedLabels.has(order.id)}
-                              onChange={() => toggleLabelSelection(order)}
+                              checked={selectedIds.has(order.id)}
+                              onChange={() => toggleSelection(order.id)}
                             />
-                          ) : null}
-                        </td>
+                          </td>
+                        )}
                         <td className="px-5 py-4 text-gray-400 font-mono">#{order.id}</td>
                         <td className="px-5 py-4">
-                          <div className="font-semibold text-gray-800">{order.customer_name}</div>
+                          <div className="font-semibold text-gray-800 flex items-center gap-1.5">
+                            {order.customer_name}
+                            {order.assigned_to_name && (
+                              <span className="text-[10px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-200 rounded-full px-2 py-0.5" title="المساعد المكلَّف">
+                                {order.assigned_to_name}
+                              </span>
+                            )}
+                          </div>
                           <div className="text-gray-400 text-xs">{order.shipping_wilaya} — {order.shipping_phone}</div>
                         </td>
                         <td className="px-5 py-4 text-gray-600 max-w-[160px]">
@@ -514,7 +592,7 @@ export default function VendorOrdersPage() {
                                   <RefreshCcw size={12} className={syncingId === order.id ? 'animate-spin' : ''} /> مزامنة
                                 </Button>
                               )}
-                              {order.shipment.has_label && (
+                              {isVendorUser && order.shipment.has_label && (
                                 <Button
                                   size="sm"
                                   variant="secondary"
@@ -531,6 +609,7 @@ export default function VendorOrdersPage() {
                               size="sm"
                               variant="secondary"
                               onClick={() => { setShipTarget(order); setShipProvider(enabledProviders[0]?.provider_id || '') }}
+                              hidden={!isVendorUser}
                               disabled={enabledProviders.length === 0}
                               title={enabledProviders.length === 0 ? 'فعّل شركة توصيل من إعدادات التوصيل أولاً' : ''}
                               className="h-7 text-xs gap-1 bg-primary/10 text-primary hover:bg-primary/20"

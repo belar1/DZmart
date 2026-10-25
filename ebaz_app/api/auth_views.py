@@ -106,6 +106,13 @@ class LoginView(APIView):
             role = 'vendor'
             extra['is_approved'] = user.supplier.is_approved
             extra['supplier_id'] = user.supplier.id
+        elif getattr(user, 'staff_of', None) and user.staff_of.is_active:
+            # حساب مساعد تابع لبائع — نفس بوابة الدخول
+            role = 'staff'
+            staff = user.staff_of
+            extra['staff_role'] = staff.role
+            extra['supplier_id'] = staff.supplier_id
+            extra['supplier_name'] = staff.supplier.name
 
         return Response({
             'tokens': tokens,
@@ -145,6 +152,13 @@ class MeView(APIView):
             shop_link = user.supplier.supplier_shops.select_related('shop').first()
             if shop_link:
                 extra['shop_id'] = shop_link.shop_id
+        elif getattr(user, 'staff_of', None) and user.staff_of.is_active:
+            # حساب مساعد تابع لبائع — يدخل من نفس صفحة الدخول
+            role = 'staff'
+            staff = user.staff_of
+            extra['staff_role'] = staff.role
+            extra['supplier_id'] = staff.supplier_id
+            extra['supplier_name'] = staff.supplier.name
 
         # ملف العميل (هاتف/عنوان) — يُنشأ تلقائياً عند أول طلب أو تعديل
         if hasattr(user, 'customer'):

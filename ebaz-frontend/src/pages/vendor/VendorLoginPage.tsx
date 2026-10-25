@@ -20,13 +20,15 @@ export default function VendorLoginPage() {
     setError('')
     try {
       const { data } = await api.post('/auth/login/', form)
-      if (data.user.role !== 'vendor' && data.user.role !== 'admin') {
+      const role = data.user.role
+      if (role !== 'vendor' && role !== 'admin' && role !== 'staff') {
         setError('هذا الحساب ليس حساب بائع')
         setLoading(false)
         return
       }
       login(data.user, data.tokens.access, data.tokens.refresh)
-      navigate('/vendor/dashboard')
+      // المساعد يدخل من نفس الباب — يوجّه لطلباته مباشرة
+      navigate(role === 'staff' ? '/vendor/orders' : '/vendor/dashboard')
     } catch (err: any) {
       setError(err.response?.data?.error || 'بيانات تسجيل الدخول غير صحيحة')
     } finally {

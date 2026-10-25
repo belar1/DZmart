@@ -7,11 +7,12 @@ interface User {
   email: string
   first_name: string
   last_name: string
-  role: 'customer' | 'vendor' | 'admin'
+  role: 'customer' | 'vendor' | 'admin' | 'staff'
   supplier_id?: number
   shop_id?: number
   is_approved?: boolean
   supplier_name?: string
+  staff_role?: 'orders' | 'full'
 }
 
 interface AuthStore {
@@ -24,6 +25,9 @@ interface AuthStore {
   isLoggedIn: () => boolean
   isVendor: () => boolean
   isAdmin: () => boolean
+  isStaff: () => boolean
+  /** المساعد بصلاحية الطلبات فقط */
+  isOrdersStaff: () => boolean
 }
 
 export const useAuth = create<AuthStore>()(
@@ -46,6 +50,8 @@ export const useAuth = create<AuthStore>()(
       isLoggedIn: () => !!get().user,
       isVendor: () => get().user?.role === 'vendor',
       isAdmin: () => get().user?.role === 'admin',
+      isStaff: () => get().user?.role === 'staff',
+      isOrdersStaff: () => get().user?.role === 'staff' && get().user?.staff_role === 'orders',
     }),
     { name: 'ebaz-auth' }
   )

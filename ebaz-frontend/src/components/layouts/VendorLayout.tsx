@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Store, LayoutDashboard, Package, BarChart3, ShoppingBag, Truck, ChevronRight, MessageSquare, Target, Coins, ShoppingCart } from 'lucide-react'
+import { Store, LayoutDashboard, Package, BarChart3, ShoppingBag, Truck, ChevronRight, MessageSquare, Target, Coins, ShoppingCart, Users } from 'lucide-react'
 
 import { useAuth } from '../../store/authStore'
 import api from '../../lib/api'
@@ -15,6 +15,7 @@ const NAV_ITEMS: (SidebarNavItem | SidebarNavGroup)[] = [
   { label: 'المخزون', path: '/vendor/inventory', icon: BarChart3 },
   { label: 'الطلبات', path: '/vendor/orders', icon: ShoppingBag },
   { label: 'الطلبات المهجورة', path: '/vendor/abandoned', icon: ShoppingCart },
+  { label: 'فريقي', path: '/vendor/team', icon: Users },
   { label: 'الرسائل', path: '/vendor/messages', icon: MessageSquare },
   {
     label: 'التوصيل',
@@ -26,6 +27,11 @@ const NAV_ITEMS: (SidebarNavItem | SidebarNavGroup)[] = [
   },
   { label: 'الإعدادات', path: '/vendor/settings', icon: Store },
   { label: 'إعدادات البكسل', path: '/vendor/pixel-settings', icon: Target },
+]
+
+// قائمة المساعد (صلاحية الطلبات) — طلباته المسندة فقط
+const STAFF_NAV_ITEMS: SidebarNavItem[] = [
+  { label: 'الطلبات', path: '/vendor/orders', icon: ShoppingBag },
 ]
 
 // breadcrumb: يبحث في العناصر الفردية + أبناء المجموعات
@@ -47,6 +53,8 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   const [pixelId, setPixelId] = useState<string>('')
   const { user, setUser } = useAuth()
   const location = useLocation()
+  const isOrdersStaff = useAuth((s) => s.isOrdersStaff())
+  const navItems = isOrdersStaff ? STAFF_NAV_ITEMS : NAV_ITEMS
 
   // تحديث حالة الموافقة من الخادم — النسخة المحفوظة محلياً (localStorage)
   useEffect(() => {
@@ -90,7 +98,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     <div className="min-h-screen bg-slate-50 flex" dir="rtl">
       {/* Sidebar موحد — يستجيب لرابط الصفحة الحالي تلقائياً */}
       <Sidebar
-        items={NAV_ITEMS}
+        items={navItems}
         badges={{ '/vendor/messages': unread }}
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}

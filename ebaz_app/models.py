@@ -112,6 +112,41 @@ class Supplier(models.Model):
         return self.supplied_products.filter(is_active=True).count()
 
 
+class SupplierStaff(models.Model):
+    """
+    مساعد تابع لبائع — حساب فرعي يدخل من نفس صفحة دخول البائع.
+    orders: يرى الطلبات المسندة إليه فقط ويؤكدها. full: تحكم كامل بلوحة البائع.
+    """
+    class Role(models.TextChoices):
+        ORDERS = 'orders', _('مساعد طلبات')
+        FULL = 'full', _('تحكم كامل')
+
+    supplier = models.ForeignKey(
+        Supplier, on_delete=models.CASCADE, related_name='staff_members',
+        verbose_name=_('البائع')
+    )
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name='staff_of',
+        verbose_name=_('الحساب'),
+        help_text=_('حساب فرعي ينشئه البائع — لا يملك ملف بائع مستقلاً')
+    )
+    name = models.CharField(max_length=64, verbose_name=_('اسم المساعد'))
+    role = models.CharField(
+        max_length=10, choices=Role.choices,
+        default=Role.ORDERS, verbose_name=_('الصلاحية')
+    )
+    is_active = models.BooleanField(default=True, verbose_name=_('مفعل'))
+    created_on = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _('مساعد بائع')
+        verbose_name_plural = _('مساعدو البائعين')
+        ordering = ['name']
+
+    def __str__(self):
+        return f"{self.name} ← {self.supplier.name}"
+
+
 # ==================== Shop ====================
 
 class Shop(models.Model):
@@ -472,6 +507,12 @@ class Order(models.Model):
         choices=[('home', _('منزلي')), ('desk', _('مكتب'))],
         default='home',
         verbose_name=_('نوع التوصيل')
+    )
+    # المساعد المكلَّف بالطلب — يحدده البائع أو التقسيم التلقائي
+    assigned_to = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='assigned_orders',
+        verbose_name=_('المكلَّف')
     )
     delivery_price = models.DecimalField(
         max_digits=10, decimal_places=2, default=0,

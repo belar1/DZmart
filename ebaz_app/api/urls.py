@@ -16,6 +16,10 @@ from ebaz_app.api.views import (
     OrderViewSet,
     VendorShopView,
     AdvertisementViewSet,
+    vendor_team_list,
+    vendor_team_create,
+    vendor_team_toggle,
+    vendor_team_assign,
 )
 from ebaz_app.api.abandoned_views import (
     capture_upsert,
@@ -121,6 +125,12 @@ urlpatterns = [
     path('abandoned/capture/', capture_upsert, name='abandoned-capture'),
     path('vendor/abandoned/', vendor_abandoned_list, name='vendor-abandoned-list'),
     path('vendor/abandoned/<int:record_id>/action/', vendor_abandoned_action, name='vendor-abandoned-action'),
+
+    # فريق البائع (المساعدون)
+    path('vendor/team/', vendor_team_list, name='vendor-team-list'),
+    path('vendor/team/create/', vendor_team_create, name='vendor-team-create'),
+    path('vendor/team/<int:staff_id>/toggle/', vendor_team_toggle, name='vendor-team-toggle'),
+    path('vendor/team/assign/', vendor_team_assign, name='vendor-team-assign'),
 
     # مسارات الموارد
     path('', include(router.urls)),

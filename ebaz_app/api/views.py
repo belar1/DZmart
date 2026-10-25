@@ -5,7 +5,7 @@ API Views لمتجر ebaz
 
 from rest_framework import viewsets, status, filters
 from rest_framework_simplejwt.authentication import JWTAuthentication
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
 from rest_framework.views import APIView
@@ -17,7 +17,7 @@ from ebaz_app.models import (
     ProductCategory, Product, ProductImage,
     SuppliedProduct, ShopProduct,
     Order, OrderLine, Customer,
-    Advertisement,
+    Advertisement, SupplierStaff,
 )
 from ebaz_app.api.serializers import (
     SupplierSerializer,
@@ -34,6 +34,20 @@ from ebaz_app.api.serializers import (
     CustomerSerializer,
     AdvertisementSerializer,
 )
+
+
+def effective_supplier(request):
+    """
+    (البائع الفعلي، دور الموظف) — حسابات المساعدين تابعة لبائع:
+    بائع حقيقي → (supplier, None). مساعد → (بائعه, 'orders'|'full').
+    """
+    user = request.user
+    if hasattr(user, 'supplier'):
+        return user.supplier, None
+    staff = getattr(user, 'staff_of', None)
+    if staff and staff.is_active:
+        return staff.supplier, staff.role
+    return None, None
 
 
 # ==================== Supplier ====================
@@ -131,21 +145,23 @@ class SupplierViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'], url_path='me/orders')
     def my_orders(self, request):
-        """طلبات البائع الحالي"""
-        try:
-            supplier = request.user.supplier
-            if not supplier.is_approved or not supplier.enabled:
-                return Response(
-                    {'error': 'حسابك في انتظار موافقة الإدارة', 'pending_approval': True},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
-        except Supplier.DoesNotExist:
+        """طلبات البائع الحالي — أو الطلبات المسندة للمساعد"""
+        supplier, staff_role = effective_supplier(request)
+        if not supplier:
             return Response({'error': 'لستَ بائعاً'}, status=status.HTTP_403_FORBIDDEN)
+        if not staff_role and (not supplier.is_approved or not supplier.enabled):
+            return Response(
+                {'error': 'حسابك في انتظار موافقة الإدارة', 'pending_approval': True},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         lines = OrderLine.objects.filter(
             supplier=supplier
         ).select_related('order', 'product').order_by('-order__created_on')
         orders_ids = lines.values_list('order_id', flat=True).distinct()
         orders = Order.objects.filter(id__in=orders_ids).prefetch_related('lines')
+        if staff_role:
+            # المساعد: طلباته المكلَّف بها فقط
+            orders = orders.filter(assigned_to=request.user)
         serializer = OrderSerializer(orders, many=True, context={'request': request})
         return Response(serializer.data)
 
@@ -480,7 +496,8 @@ class OrderViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if user.is_staff:
             return Order.objects.prefetch_related('lines').all()
-        # العميل يرى طلباته، والبائع يرى الطلبات التي تحتوي منتجاته
+        # العميل يرى طلباته، والبائع يرى الطلبات التي تحتوي منتجاته،
+        # والمساعد يرى طلباته المسندة إليه فقط
         qs = Order.objects.none()
         try:
             qs |= Order.objects.filter(customer=user.customer)
@@ -490,12 +507,20 @@ class OrderViewSet(viewsets.ModelViewSet):
             qs |= Order.objects.filter(lines__supplier=user.supplier)
         except Supplier.DoesNotExist:
             pass
+        supplier, staff_role = effective_supplier(self.request)
+        if supplier and staff_role:
+            qs |= Order.objects.filter(
+                lines__supplier=supplier, assigned_to=user)
         return qs.prefetch_related('lines')
 
     def _can_manage_order(self, request, order) -> bool:
-        """تعديل/حذف الطلب للمسؤول أو للبائع الذي يملك سطراً فيه (العميل لا يغيّر حالته)"""
+        """تعديل/حذف الطلب للمسؤول أو للبائع الذي يملك سطراً فيه،
+        أو للمساعد المكلَّف بالطلب (العميل لا يغيّر حالته)"""
         if request.user.is_staff:
             return True
+        supplier, staff_role = effective_supplier(request)
+        if supplier and staff_role:
+            return order.assigned_to_id == request.user.pk
         try:
             supplier = request.user.supplier
         except Supplier.DoesNotExist:
@@ -659,3 +684,115 @@ class OrderViewSet(viewsets.ModelViewSet):
         order.save(update_fields=['status', 'modified_on'])
         serializer = self.get_serializer(order)
         return Response(serializer.data)
+
+# ==================== فريق البائع (المساعدون) ====================
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def vendor_team_list(request):
+    """قائمة مساعدي البائع الحالي"""
+    supplier, staff_role = effective_supplier(request)
+    if not supplier or staff_role:
+        return Response({'error': 'لستَ بائعاً'}, status=403)
+    data = [{
+        'id': s.pk,
+        'user_id': s.user_id,
+        'username': s.user.username,
+        'name': s.name,
+        'role': s.role,
+        'is_active': s.is_active,
+        'created_on': s.created_on,
+    } for s in supplier.staff_members.all()]
+    return Response(data)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def vendor_team_create(request):
+    """إنشاء حساب مساعد جديد — بيانات دخله من نفس صفحة دخول البائع"""
+    supplier, staff_role = effective_supplier(request)
+    if not supplier or staff_role:
+        return Response({'error': 'لستَ بائعاً'}, status=403)
+
+    from django.contrib.auth.models import User
+    from django.db import transaction
+
+    username = str(request.data.get('username') or '').strip()
+    password = str(request.data.get('password') or '')
+    name = str(request.data.get('name') or '').strip()[:64]
+    role = request.data.get('role') if request.data.get('role') in ('orders', 'full') else 'orders'
+
+    if len(username) < 3 or not username.replace('_', '').replace('.', '').isalnum():
+        return Response({'error': 'اسم المستخدم: 3 أحرف على الأقل (حروف/أرقام/_ فقط)'}, status=400)
+    if len(password) < 6:
+        return Response({'error': 'كلمة المرور: 6 أحرف على الأقل'}, status=400)
+    if not name:
+        return Response({'error': 'اسم المساعد مطلوب'}, status=400)
+    if User.objects.filter(username=username).exists():
+        return Response({'error': 'اسم المستخدم محجوز — اختر غيره'}, status=400)
+
+    with transaction.atomic():
+        user = User.objects.create_user(username=username, password=password, first_name=name)
+        staff = SupplierStaff.objects.create(
+            supplier=supplier, user=user, name=name, role=role)
+    return Response({'id': staff.pk, 'user_id': user.pk, 'username': username,
+                     'name': name, 'role': role, 'is_active': True}, status=201)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def vendor_team_toggle(request, staff_id):
+    """تفعيل/تعطيل مساعد"""
+    supplier, staff_role = effective_supplier(request)
+    if not supplier or staff_role:
+        return Response({'error': 'لستَ بائعاً'}, status=403)
+    staff = supplier.staff_members.filter(pk=staff_id).first()
+    if not staff:
+        return Response({'error': 'غير موجود'}, status=404)
+    staff.is_active = not staff.is_active
+    staff.save(update_fields=['is_active'])
+    return Response({'id': staff.pk, 'is_active': staff.is_active})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def vendor_team_assign(request):
+    """
+    تعيين طلبات لمساعد أو تقسيمها تلقائياً.
+    Body: {"order_ids": [..], "staff_user_id": 5} أو {"auto": true} — تقسيم
+    كل طلبات «في الانتظار» غير المسندة بالتساوي على المساعدين المفعلين.
+    staff_user_id = null يعني إرجاع الطلبات للقائمة العامة (إلغاء التعيين).
+    """
+    supplier, staff_role = effective_supplier(request)
+    if not supplier or staff_role:
+        return Response({'error': 'لستَ بائعاً'}, status=403)
+
+    from django.db import transaction
+    order_ids = request.data.get('order_ids') or []
+    if not isinstance(order_ids, list):
+        return Response({'error': 'order_ids غير صالح'}, status=400)
+
+    my_orders = Order.objects.filter(lines__supplier=supplier).distinct()
+
+    if request.data.get('auto'):
+        staff_users = [s.user for s in supplier.staff_members.filter(is_active=True)]
+        if not staff_users:
+            return Response({'error': 'لا يوجد مساعدون مفعّلون'}, status=400)
+        pool = my_orders.filter(status='pending', assigned_to=None)
+        ids = list(pool.values_list('pk', flat=True))
+        with transaction.atomic():
+            for i, oid in enumerate(ids):
+                Order.objects.filter(pk=oid).update(
+                    assigned_to=staff_users[i % len(staff_users)])
+        return Response({'assigned': len(ids), 'staff_count': len(staff_users)})
+
+    staff_user_id = request.data.get('staff_user_id')
+    if not order_ids:
+        return Response({'error': 'حدد طلبات أولاً'}, status=400)
+    if staff_user_id:
+        staff = supplier.staff_members.filter(user_id=staff_user_id, is_active=True).first()
+        if not staff:
+            return Response({'error': 'المساعد غير موجود أو معطل'}, status=400)
+    target = staff_user_id or None
+    updated = my_orders.filter(pk__in=order_ids).update(assigned_to=target)
+    return Response({'assigned': updated, 'to': staff_user_id})
