@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CheckCircle, MapPin, Phone, User, ShoppingBag, ChevronRight, Truck } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
+import { useAbandonTracking } from '../../lib/abandonment'
 import api from '../../lib/api'
 
 export default function CheckoutPage() {
@@ -20,6 +21,24 @@ export default function CheckoutPage() {
   const [orderNumber, setOrderNumber] = useState('')
 
   const supplierIds = [...new Set(items.map(i => i.supplier_id))]
+
+  // تتبع السلة المهجورة — يلتقط النموذج بعد 3 ثوانٍ من اكتمال الاسم والهاتف
+  const { scheduleCapture, markComplete } = useAbandonTracking(() => {
+    if (items.length === 0) return null
+    return {
+      customer_name: `${form.first_name} ${form.last_name}`.trim(),
+      phone: form.phone,
+      wilaya: form.wilaya,
+      commune: form.city,
+      address: form.address,
+      delivery_type: form.delivery_type as 'home' | 'desk',
+      items: items.map(i => ({
+        product_id: i.id, supplier_id: i.supplier_id, quantity: i.quantity,
+      })),
+    }
+  })
+
+  useEffect(() => { scheduleCapture() }, [form, items, scheduleCapture])
 
   // جلب تعريفة التوصيل عند تغيّر الولاية أو نوع التوصيل
   useEffect(() => {
@@ -70,6 +89,7 @@ export default function CheckoutPage() {
         })),
       })
       clear()
+      markComplete()
       setOrderNumber(res.data?.order_number || '')
       setStep('success')
     } catch (err) {

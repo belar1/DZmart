@@ -3,6 +3,7 @@ import { useParams, Link, useLocation } from 'react-router-dom'
 import { ShoppingCart, Store, Truck, Package, ChevronRight, ChevronDown, Check, Minus, Plus, MapPin, FileText, CheckCircle, User, Phone, StickyNote, BadgeCheck, ShieldCheck, Zap, RotateCcw, Search } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
+import { useAbandonTracking } from '../../lib/abandonment'
 import api from '../../lib/api'
 
 // عرض البائع كما يرجعه ProductDetailSerializer — مرتب من الأرخص
@@ -129,6 +130,22 @@ export default function ProductDetailPage() {
     wilaya: '', city: '', delivery_type: 'home', address: '', notes: '',
   })
 
+  // تتبع الطلب المباشر المهجور — يلتقط النموذج بعد 3 ثوانٍ من اكتمال الاسم والهاتف
+  const { scheduleCapture, markComplete } = useAbandonTracking(() => {
+    if (!product || !offer) return null
+    return {
+      customer_name: `${orderForm.first_name} ${orderForm.last_name}`.trim(),
+      phone: orderForm.phone,
+      wilaya: orderForm.wilaya,
+      commune: orderForm.city,
+      address: orderForm.address,
+      delivery_type: orderForm.delivery_type as 'home' | 'desk',
+      items: [{ product_id: product.id, supplier_id: offer.supplier_id, quantity: qty }],
+    }
+  })
+
+  useEffect(() => { scheduleCapture() }, [orderForm, qty, scheduleCapture])
+
   useEffect(() => {
     setProduct(null)
     setNotFound(false)
@@ -227,6 +244,7 @@ export default function ProductDetailPage() {
         lines: [{ product_id: product.id, supplier_id: offer.supplier_id, quantity: qty }],
       })
       setStep('success')
+      markComplete()
       window.scrollTo(0, 0)
     } catch (err) {
       console.error('Order failed:', err)
