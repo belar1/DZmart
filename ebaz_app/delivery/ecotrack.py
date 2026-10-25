@@ -206,7 +206,7 @@ class ConexlogProvider(BaseEcotrackProvider):
     provider_id = "ecotrack_conexlog"
     name = "Conexlog"
     description = "توصيل عبر Conexlog(نظام Ecotrack)"
-    logo = "delivery/ups_conexlog.png"
+    logo = "delivery/ups.png"
 
 @register_provider
 class MsmGoProvider(BaseEcotrackProvider):
@@ -262,7 +262,7 @@ class WorldexpressProvider(BaseEcotrackProvider):
     provider_id = "ecotrack_worldexpress"
     name = "WorldExpress"
     description = "توصيل عبر WorldExpress(نظام Ecotrack)"
-    logo = "delivery/worldexpress.png"
+    logo = "delivery/world-express.png"
 
 @register_provider
 class BaConsultProvider(BaseEcotrackProvider):
@@ -395,7 +395,7 @@ class HhdExpressProvider(BaseEcotrackProvider):
     provider_id = "ecotrack_hhd_express"
     name = "HHD Express"
     description = "توصيل عبر HHD Express (نظام Ecotrack)"
-    logo = "delivery/hhexpress.png"
+    logo = "delivery/hhdexpress.png"
 
 @register_provider
 class ImirLogisticsProvider(BaseEcotrackProvider):
