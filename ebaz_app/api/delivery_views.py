@@ -617,6 +617,88 @@ def order_shipping_label(request, order_id):
     return Response(result)
 
 
+MAX_BULK_LABELS = 50
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def bulk_shipping_labels(request):
+    """
+    طباعة جماعية: يجلب ملصقات عدة طلبات ويدمجها في PDF واحد.
+    Body: {"order_ids": [..]} — بحد أقصى 50 طلباً في الدفعة.
+    يرجع {"pdf_base64": ..., "merged": n, "failed": [{order_id, error}]}
+    — الطلبات الفاشلة لا تُسقط الدفعة، تُذكر في القائمة.
+    """
+    import base64
+    from io import BytesIO
+    from pypdf import PdfReader, PdfWriter
+
+    order_ids = request.data.get('order_ids') or []
+    if not isinstance(order_ids, list) or not order_ids:
+        return Response({'error': 'order_ids مطلوب'}, status=400)
+    order_ids = list(dict.fromkeys(order_ids))[:MAX_BULK_LABELS]
+
+    writer = PdfWriter()
+    merged, failed = 0, []
+    from django.http import Http404
+    for oid in order_ids:
+        try:
+            try:
+                order, _supplier = _order_for_vendor(request, oid)
+            except Http404:
+                failed.append({'order_id': oid, 'error': 'الطلب غير موجود'})
+                continue
+            if order is None:
+                failed.append({'order_id': oid, 'error': 'غير مسموح'})
+                continue
+            shipment = getattr(order, 'shipment', None)
+            if not shipment or not shipment.tracking_id:
+                failed.append({'order_id': oid, 'error': 'لا شحنة'})
+                continue
+
+            from ebaz_app.delivery import get_provider_class
+            cls = get_provider_class(shipment.provider.provider_id)
+            if not cls or not hasattr(cls, 'get_label'):
+                failed.append({'order_id': oid, 'error': f'{shipment.provider.name} بلا ملصق'})
+                continue
+
+            qs = VendorDeliverySetting.objects.filter(provider=shipment.provider, is_enabled=True)
+            supplier = _get_supplier(request)
+            if supplier:
+                qs = qs.filter(supplier=supplier)
+            setting = qs.first()
+            provider_obj = instantiate_provider(
+                shipment.provider.provider_id,
+                setting.credentials if setting else {})
+            if not provider_obj:
+                failed.append({'order_id': oid, 'error': 'إعدادات الشركة ناقصة'})
+                continue
+
+            result = provider_obj.get_label(shipment.tracking_id)
+            pdf_b64 = result.get('pdf_base64') or result.get('label_base64')
+            if not result.get('success') or not pdf_b64:
+                failed.append({'order_id': oid, 'error': result.get('error') or 'تعذّر جلب الملصق'})
+                continue
+
+            reader = PdfReader(BytesIO(base64.b64decode(pdf_b64)))
+            for page in reader.pages:
+                writer.add_page(page)
+            merged += 1
+        except Exception as exc:  # فشل طلب واحد لا يُسقط الدفعة
+            failed.append({'order_id': oid, 'error': str(exc)[:120]})
+
+    if merged == 0:
+        return Response({'error': 'لم ينجح أي ملصق', 'failed': failed}, status=502)
+
+    buf = BytesIO()
+    writer.write(buf)
+    return Response({
+        'pdf_base64': base64.b64encode(buf.getvalue()).decode(),
+        'merged': merged,
+        'failed': failed,
+    })
+
+
 def _carrier_provider_for(request, shipment):
     """ينشئ كائن شركة التوصيل من إعدادات البائع لمزامنة الحالة"""
     from ebaz_app.delivery import get_provider_class

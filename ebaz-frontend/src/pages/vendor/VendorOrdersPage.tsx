@@ -92,6 +92,8 @@ export default function VendorOrdersPage() {
   const [syncingId, setSyncingId] = useState(0)
   // تعديل بيانات توصيل الطلب من بطاقة التفاصيل
   const [editingShipping, setEditingShipping] = useState(false)
+  // الطباعة الجماعية — تعليم طلبات مشحونة لها ملصق ثم دمجها في PDF واحد
+  const [selectedLabels, setSelectedLabels] = useState<Set<number>>(new Set())
   const [shipForm, setShipForm] = useState({ shipping_phone: '', shipping_address: '', shipping_city: '', shipping_wilaya: '', delivery_type: 'home', delivery_price: '', customer_notes: '' })
 
   const openEditShipping = () => {
@@ -266,6 +268,58 @@ export default function VendorOrdersPage() {
     }
   }
 
+  // الطباعة الجماعية — تدمج ملصقات المحدد في PDF واحد يفتح للطباعة
+  const printBulkLabels = async () => {
+    const ids = [...selectedLabels]
+    if (ids.length === 0) return
+    setBusy(true)
+    try {
+      const { data } = await api.post('/vendor/orders/labels-bulk/', { order_ids: ids })
+      const byteChars = atob(data.pdf_base64)
+      const bytes = new Uint8Array(byteChars.length)
+      for (let i = 0; i < byteChars.length; i++) bytes[i] = byteChars.charCodeAt(i)
+      const blob = new Blob([bytes], { type: 'application/pdf' })
+      const url = URL.createObjectURL(blob)
+      window.open(url, '_blank')
+      setTimeout(() => URL.revokeObjectURL(url), 60_000)
+      const failedNote = data.failed?.length
+        ? ` — فشل ${data.failed.length} (${data.failed.map((f: { order_id: number }) => '#' + f.order_id).join('، ')})`
+        : ''
+      setMessage({ type: 'success', text: `دمج ${data.merged} ملصق في ملف واحد${failedNote}` })
+      setSelectedLabels(new Set())
+    } catch (err: unknown) {
+      const e = err as { response?: { data?: { error?: string } } }
+      setMessage({
+        type: 'error',
+        text: e.response?.data?.error || 'تعذّر جلب الملصقات الجماعية',
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const toggleLabelSelection = (order: VendorOrder) => {
+    setSelectedLabels(prev => {
+      const next = new Set(prev)
+      if (next.has(order.id)) next.delete(order.id)
+      else next.add(order.id)
+      return next
+    })
+  }
+
+  const toggleAllLabelSelection = () => {
+    const labelable = filtered.filter(o => o.shipment?.has_label && o.shipment?.tracking_id)
+    const allSelected = labelable.length > 0 && labelable.every(o => selectedLabels.has(o.id))
+    setSelectedLabels(prev => {
+      const next = new Set(prev)
+      for (const o of labelable) {
+        if (allSelected) next.delete(o.id)
+        else next.add(o.id)
+      }
+      return next
+    })
+  }
+
   const [cancelingShipment, setCancelingShipment] = useState(false)
 
   const handleCancelShipment = async () => {
@@ -357,6 +411,26 @@ export default function VendorOrdersPage() {
         </Button>
       </div>
 
+      {/* شريط الطباعة الجماعية — يظهر عند تعليم طلبات لها ملصق */}
+      {selectedLabels.size > 0 && (
+        <div className="flex flex-wrap items-center gap-3 mb-4 bg-purple-50 border border-purple-200 rounded-xl px-4 py-3">
+          <span className="text-sm font-bold text-purple-800">المحدد: {selectedLabels.size} طلب</span>
+          <Button onClick={printBulkLabels} disabled={busy} size="sm" className="gap-1.5 bg-purple-600 hover:bg-purple-700">
+            <Printer size={14} /> {busy ? 'جارٍ الدمج…' : `طباعة ${selectedLabels.size} ملصق في ملف واحد`}
+          </Button>
+          <Button
+            variant="outline" size="sm"
+            onClick={() => toggleAllLabelSelection()}
+            className="border-purple-300 text-purple-700 hover:bg-purple-100"
+          >
+            علّم كل المشحون في هذه القائمة
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setSelectedLabels(new Set())} className="text-gray-500">
+            مسح التحديد
+          </Button>
+        </div>
+      )}
+
       {/* Table — شادكن Card */}
       <Card className="overflow-hidden">
         <CardContent className="p-0">
@@ -364,6 +438,16 @@ export default function VendorOrdersPage() {
             <table className="w-full text-sm">
               <thead className="bg-gray-50 border-b border-gray-100">
                 <tr>
+                  <th className="text-right px-3 py-3.5 w-10">
+                    <input
+                      type="checkbox"
+                      className="w-4 h-4 accent-purple-600 cursor-pointer"
+                      checked={filtered.some(o => o.shipment?.has_label && o.shipment?.tracking_id)
+                        && filtered.filter(o => o.shipment?.has_label && o.shipment?.tracking_id).every(o => selectedLabels.has(o.id))}
+                      onChange={toggleAllLabelSelection}
+                      title="تعليم كل الطلبات المشحونة ذات الملصق"
+                    />
+                  </th>
                   <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">#</th>
                   <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">العميل</th>
                   <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">المنتجات</th>
@@ -376,10 +460,10 @@ export default function VendorOrdersPage() {
               </thead>
               <tbody className="divide-y divide-gray-50">
                 {loading ? (
-                  <tr><td colSpan={8} className="text-center py-16 text-gray-400"><Loader2 size={32} className="mx-auto animate-spin" /></td></tr>
+                  <tr><td colSpan={9} className="text-center py-16 text-gray-400"><Loader2 size={32} className="mx-auto animate-spin" /></td></tr>
                 ) : filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="p-0">
+                    <td colSpan={9} className="p-0">
                       <EmptyState icon={Inbox} title="لا توجد طلبات" description="ستظهر الطلبات هنا فور وصولها" />
                     </td>
                   </tr>
@@ -390,6 +474,16 @@ export default function VendorOrdersPage() {
                     const productsSummary = order.lines.map(l => l.product_name).join('، ')
                     return (
                       <tr key={order.id} className="hover:bg-gray-50/50 transition">
+                        <td className="px-3 py-4">
+                          {order.shipment?.has_label && order.shipment?.tracking_id ? (
+                            <input
+                              type="checkbox"
+                              className="w-4 h-4 accent-purple-600 cursor-pointer"
+                              checked={selectedLabels.has(order.id)}
+                              onChange={() => toggleLabelSelection(order)}
+                            />
+                          ) : null}
+                        </td>
                         <td className="px-5 py-4 text-gray-400 font-mono">#{order.id}</td>
                         <td className="px-5 py-4">
                           <div className="font-semibold text-gray-800">{order.customer_name}</div>
