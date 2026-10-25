@@ -10,7 +10,7 @@
  * كل فشل يُبتلع — التتبع لا يجوز أن يضر بتدفق الطلب إطلاقاً.
  */
 import { useCallback, useEffect, useRef } from 'react'
-import { useAuthStore } from '../store/authStore'
+import { useAuth } from "../store/authStore"
 import api from './api'
 
 const DEBOUNCE_MS = 3000
@@ -62,7 +62,7 @@ export function useAbandonTracking(getSnapshot: () => AbandonSnapshot | null) {
 
   const maybeSend = useCallback((beacon = false) => {
     if (completed.current) return
-    if (!useAuthStore.getState().isLoggedIn()) return
+    if (!useAuth.getState().isLoggedIn()) return
     const snapshot = getSnapshotRef.current()
     if (!snapshot) return
     if (!isValidName(snapshot.customer_name) || !isValidPhone(snapshot.phone)) return
