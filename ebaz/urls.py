@@ -22,7 +22,10 @@ urlpatterns = [
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
 
-# مسار الواجهة الأمامية يلتقط كل الطلبات المتبقية فقط
-urlpatterns += [
-    re_path(r'^.*$', TemplateView.as_view(template_name='index.html')),
-]
+# مسار الواجهة الأمامية يلتقط كل الطلبات المتبقية — في الإنتاج فقط.
+# في التطوير الواجهة على 5173 (Vite) والمنفذ 8000 للخلفية وحدها،
+# لتجنّب خلط نسخة dist القديمة مع الكود الحي.
+if not settings.DEBUG:
+    urlpatterns += [
+        re_path(r'^.*$', TemplateView.as_view(template_name='index.html')),
+    ]

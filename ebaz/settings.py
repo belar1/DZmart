@@ -113,8 +113,10 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'  # لم ملفات Django (admin, unfold, etc.)
 
-# اجعل WhiteNoise يخدم ملفات الواجهة مباشرة من مجلد dist
-WHITENOISE_ROOT = BASE_DIR / 'ebaz-frontend' / 'dist'
+# اجعل WhiteNoise يخدم ملفات الواجهة من مجلد dist — في الإنتاج فقط.
+# في التطوير الواجهة على Vite (5173) والمنفذ 8000 خلفية فقط.
+if not DEBUG:
+    WHITENOISE_ROOT = BASE_DIR / 'ebaz-frontend' / 'dist'
 
 # ملفات ثابتة تُرفع مع الكود (شعارات شركات التوصيل) — يخدمها WhiteNoise في الإنتاج
 STATICFILES_DIRS = [BASE_DIR / 'assets']
