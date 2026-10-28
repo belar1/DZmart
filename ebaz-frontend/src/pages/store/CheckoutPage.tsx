@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle, MapPin, Phone, User, ShoppingBag, ChevronRight, Truck, Check, Store, StickyNote, FileText } from 'lucide-react'
+import { CheckCircle, MapPin, Phone, User, ShoppingBag, ChevronRight, Truck, Check, Store, StickyNote, FileText, ShieldCheck } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
 import { useAbandonTracking } from '../../lib/abandonment'
@@ -207,14 +207,29 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* يسار — أقسام النموذج (بنفس جمالية صفحة المنتج) */}
-            <div className="lg:col-span-3 space-y-6">
-                <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-5">
-                  <div className="flex items-center gap-2.5 mb-1">
-                    <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">1</span>
-                    <h3 className="font-extrabold text-gray-800 text-sm">بيانات التواصل</h3>
-                    <div className="flex-1 h-px bg-gray-100" />
-                  </div>
+            {/* يسار — البطاقة الكبيرة (نمط COD المرجعي) */}
+            <div className="lg:col-span-3">
+              <div className="rounded-3xl bg-white shadow-2xl shadow-blue-900/10 border border-gray-100 overflow-hidden">
+                {/* الشريط العلوي الأزرق */}
+                <div className="bg-gradient-to-l from-primary to-primary/80 text-white px-5 md:px-7 py-4 flex items-center justify-between">
+                  <span className="flex items-center gap-2 font-extrabold text-sm">
+                    <ShieldCheck size={18} /> دفع آمن 100%
+                  </span>
+                  <span className="flex items-center gap-2 font-extrabold text-sm">
+                    الدفع عند الاستلام <Truck size={18} />
+                  </span>
+                </div>
+
+                <div className="p-5 md:p-7 space-y-6">
+                  <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 text-center">أدخل معلوماتك لتأكيد الطلب</h2>
+
+                  {/* 1: بيانات التواصل */}
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">1</span>
+                      <h3 className="font-extrabold text-gray-800 text-sm">بيانات التواصل</h3>
+                      <div className="flex-1 h-px bg-gray-100" />
+                    </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="relative">
@@ -252,9 +267,9 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
-                {/* 2: عنوان التسليم */}
-                <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-5">
-                  <div className="flex items-center gap-2.5 mb-1">
+                  {/* 2: عنوان التسليم */}
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2.5">
                     <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">2</span>
                     <h3 className="font-extrabold text-gray-800 text-sm">عنوان التسليم</h3>
                     <div className="flex-1 h-px bg-gray-100" />
@@ -316,9 +331,9 @@ export default function CheckoutPage() {
                   )}
                 </div>
 
-              {/* 3: ملاحظات */}
-              <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-4">
-                <div className="flex items-center gap-2.5 mb-1">
+                  {/* 3: ملاحظات */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2.5">
                   <span className="w-6 h-6 rounded-full bg-gray-200 text-gray-500 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
                   <h3 className="font-extrabold text-gray-800 text-sm">ملاحظات <span className="text-gray-300 font-normal text-xs">(اختياري)</span></h3>
                   <div className="flex-1 h-px bg-gray-100" />
@@ -356,12 +371,6 @@ export default function CheckoutPage() {
                     <span className="text-emerald-600 font-extrabold">مجاني</span>
                   )}
                 </div>
-                <div className="border-t-2 border-dashed border-gray-200 pt-4 flex justify-between items-center">
-                  <span className="font-extrabold text-gray-900">الإجمالي عند الاستلام</span>
-                  <span className="font-extrabold text-2xl text-primary tracking-tight">
-                    {(total() + (deliveryFee ?? 0)).toLocaleString('fr-DZ')} <span className="text-sm">دج</span>
-                  </span>
-                </div>
               </div>
 
                 <button type="submit" disabled={loading || items.length === 0}
@@ -372,6 +381,16 @@ export default function CheckoutPage() {
                     <><CheckCircle size={22} /> تأكيد الطلب — الدفع عند الاستلام</>
                   )}
                 </button>
+                </div>
+
+                {/* شريط الإجمالي السفلي */}
+                <div className="bg-primary/5 border-t border-primary/10 px-5 md:px-7 py-4 flex justify-between items-center">
+                  <span className="font-extrabold text-gray-900">السعر الإجمالي</span>
+                  <span className="font-extrabold text-2xl text-primary tracking-tight">
+                    {(total() + (deliveryFee ?? 0)).toLocaleString('fr-DZ')} <span className="text-sm">دج</span>
+                  </span>
+                </div>
+              </div>
             </div>
 
           </div>
