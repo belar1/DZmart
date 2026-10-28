@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, Link, useLocation } from 'react-router-dom'
-import { ShoppingCart, Store, Truck, Package, ChevronRight, ChevronDown, Check, Minus, Plus, MapPin, FileText, CheckCircle, User, Phone, StickyNote, BadgeCheck, ShieldCheck, Zap, RotateCcw, Search } from 'lucide-react'
+import { ShoppingCart, Store, Truck, Package, ChevronRight, Check, Minus, Plus, MapPin, FileText, CheckCircle, User, Phone, StickyNote, BadgeCheck, ShieldCheck, Zap, RotateCcw } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
 import { useAbandonTracking } from '../../lib/abandonment'
+import SearchSelect from '../../components/ui/search-select'
 import api from '../../lib/api'
 
 // عرض البائع كما يرجعه ProductDetailSerializer — مرتب من الأرخص
@@ -27,86 +28,6 @@ interface DetailProduct {
   images: { image_url: string | null }[]
   min_price: string | null
   suppliers_available: SupplierOffer[]
-}
-
-// قائمة منسدلة مخصصة — تفتح للأسفل دائماً، نص أسود واضح، مع بحث
-function SearchSelect({ value, onChange, options, placeholder, disabled }: {
-  value: string
-  onChange: (v: string) => void
-  options: string[]
-  placeholder: string
-  disabled?: boolean
-}) {
-  const [open, setOpen] = useState(false)
-  const [query, setQuery] = useState('')
-  const ref = useRef<HTMLDivElement>(null)
-
-  // إغلاق عند النقر خارج القائمة
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [])
-
-  const filtered = options.filter(o => o.toLowerCase().includes(query.toLowerCase()))
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() => { setOpen(!open); setQuery('') }}
-        className={`w-full border rounded-xl pr-11 pl-10 py-3.5 text-sm bg-gray-50/50 transition flex items-center justify-between gap-2
-          ${open ? 'border-primary ring-4 ring-primary/10 bg-white' : 'border-gray-200'}
-          ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-gray-300'}`}
-      >
-        <MapPin size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-        <span className={`truncate font-medium ${value ? 'text-gray-900' : 'text-gray-400'}`}>
-          {value || placeholder}
-        </span>
-        <ChevronDown size={16} className={`text-gray-400 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-      </button>
-
-      {open && !disabled && (
-        <div className="absolute top-full right-0 left-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-2xl z-50 overflow-hidden animate-in slide-in-from-top-1 duration-150">
-          {/* بحث */}
-          <div className="p-2 border-b border-gray-100 bg-gray-50/50">
-            <div className="relative">
-              <Search size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                autoFocus
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder="ابحث..."
-                className="w-full pr-9 pl-3 py-2 text-sm text-gray-900 bg-white border border-gray-200 rounded-lg outline-none focus:border-primary placeholder:text-gray-400"
-              />
-            </div>
-          </div>
-          {/* الخيارات — تنسدل للأسفل بنص أسود */}
-          <div className="max-h-56 overflow-y-auto">
-            {filtered.length === 0 ? (
-              <div className="px-4 py-4 text-sm text-gray-400 text-center">لا توجد نتائج</div>
-            ) : (
-              filtered.map(o => (
-                <button
-                  key={o}
-                  type="button"
-                  onClick={() => { onChange(o); setOpen(false); setQuery('') }}
-                  className={`w-full text-right px-4 py-2.5 text-sm font-medium transition flex items-center justify-between gap-2
-                    ${o === value ? 'bg-primary/10 text-primary' : 'text-gray-900 hover:bg-gray-50'}`}
-                >
-                  <span className="truncate">{o}</span>
-                  {o === value && <Check size={15} className="shrink-0" />}
-                </button>
-              ))
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  )
 }
 
 export default function ProductDetailPage() {
@@ -557,7 +478,7 @@ export default function ProductDetailPage() {
               <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-4">
                 <div className="flex items-center gap-2.5 mb-1">
                   <span className="w-6 h-6 rounded-full bg-gray-200 text-gray-500 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
-                  <h3 className="font-extrabold text-gray-800 text-sm">ملاحظات <span className="text-gray-300 font-normal text-xs">(اختياري)</span></h3>
+                  <h3 className="font-extrabold text-gray-800 text-sm">ملاحظات <span className="text-gray-500 font-normal text-xs">(اختياري)</span></h3>
                   <div className="flex-1 h-px bg-gray-100" />
                 </div>
                 <div className="relative">

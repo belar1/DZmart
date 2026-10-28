@@ -4,6 +4,7 @@ import { CheckCircle, MapPin, Phone, User, ShoppingBag, ChevronRight, Truck, Che
 import { useCart } from '../../store/cartStore'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
 import { useAbandonTracking } from '../../lib/abandonment'
+import SearchSelect from '../../components/ui/search-select'
 import api from '../../lib/api'
 
 export default function CheckoutPage() {
@@ -275,18 +276,21 @@ export default function CheckoutPage() {
                     <div className="flex-1 h-px bg-gray-100" />
                   </div>
 
-                  {/* الولاية والبلدية — قوائم مخصصة تنسدل للأسفل بنص أسود واضح */}
+                  {/* الولاية والبلدية — قوائم تنسدل للأسفل دائماً مع بحث */}
                   <div className="grid grid-cols-2 gap-3">
-                    <select required value={form.wilaya} onChange={e => setForm({...form, wilaya: e.target.value, city: ''})}
-                      className={`${inputCls} cursor-pointer appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%239ca3af%22 stroke-width=%223%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-left-4 bg-no-repeat pl-10`}>
-                      <option value="">اختر الولاية</option>
-                      {Object.keys(ALGERIA_CITIES).map(w => <option key={w} value={w}>{w}</option>)}
-                    </select>
-                    <select required value={form.city} onChange={e => setForm({...form, city: e.target.value})} disabled={!form.wilaya}
-                      className={`${inputCls} cursor-pointer appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%239ca3af%22 stroke-width=%223%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-left-4 bg-no-repeat pl-10 ${!form.wilaya ? 'text-gray-400 cursor-not-allowed' : ''}`}>
-                      <option value="">اختر البلدية</option>
-                      {form.wilaya && ALGERIA_CITIES[form.wilaya]?.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
+                    <SearchSelect
+                      value={form.wilaya}
+                      onChange={w => setForm({...form, wilaya: w, city: ''})}
+                      options={Object.keys(ALGERIA_CITIES)}
+                      placeholder="الولاية"
+                    />
+                    <SearchSelect
+                      value={form.city}
+                      onChange={c => setForm({...form, city: c})}
+                      options={form.wilaya ? ALGERIA_CITIES[form.wilaya] ?? [] : []}
+                      placeholder="البلدية"
+                      disabled={!form.wilaya}
+                    />
                   </div>
                   {/* حقول إلزامية مخفية للتحقق من المتصفح */}
                   <input type="text" required value={form.wilaya} onChange={() => {}} className="sr-only" tabIndex={-1} aria-hidden="true" />
@@ -326,7 +330,7 @@ export default function CheckoutPage() {
                     <div className="relative animate-in slide-in-from-top-2 duration-200">
                       <MapPin size={16} className="absolute right-4 top-4 text-gray-400 pointer-events-none" />
                       <textarea required rows={2} value={form.address} onChange={e => setForm({...form, address: e.target.value})}
-                        className={`${inputCls} resize-none`} placeholder="العنوان التفصيلي: رقم الشارع، الحي، المبنى..." />
+                        className={`${inputClsIcon} resize-none`} placeholder="العنوان التفصيلي: رقم الشارع، الحي، المبنى..." />
                     </div>
                   )}
                 </div>
@@ -335,13 +339,13 @@ export default function CheckoutPage() {
                   <div className="space-y-3">
                     <div className="flex items-center gap-2.5">
                   <span className="w-6 h-6 rounded-full bg-gray-200 text-gray-500 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
-                  <h3 className="font-extrabold text-gray-800 text-sm">ملاحظات <span className="text-gray-300 font-normal text-xs">(اختياري)</span></h3>
+                  <h3 className="font-extrabold text-gray-800 text-sm">ملاحظات <span className="text-gray-500 font-normal text-xs">(اختياري)</span></h3>
                   <div className="flex-1 h-px bg-gray-100" />
                 </div>
                 <div className="relative">
                   <StickyNote size={16} className="absolute right-4 top-4 text-gray-400 pointer-events-none" />
                   <textarea rows={2} value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
-                    className={`${inputCls} resize-none`} placeholder="أي ملاحظات خاصة بطلبك (لون، مقاس، وقت الاتصال...)" />
+                    className={`${inputClsIcon} resize-none`} placeholder="أي ملاحظات خاصة بطلبك (لون، مقاس، وقت الاتصال...)" />
                 </div>
               </div>
 
@@ -357,7 +361,7 @@ export default function CheckoutPage() {
                 {items.map(i => (
                   <div key={i.id} className="flex justify-between text-sm">
                     <span className="text-gray-600 line-clamp-1 ml-2">
-                      {i.name} <span className="font-extrabold text-primary" dir="ltr">× {i.quantity}</span>
+                      {i.name} <span className="font-extrabold text-gray-900" dir="ltr">× {i.quantity}</span>
                     </span>
                     <span className="font-bold text-gray-900 shrink-0">{(i.price * i.quantity).toLocaleString('fr-DZ')} دج</span>
                   </div>
