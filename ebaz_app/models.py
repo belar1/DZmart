@@ -419,6 +419,51 @@ class SuppliedProduct(models.Model):
         self.save(update_fields=['physical_count', 'logical_count', 'modified_on'])
 
 
+class QuantityTier(models.Model):
+    """
+    درجة عرض كمية (باك العروض) لمنتج بائع: قطعتان بـ 150 بدل 200.
+    البائع يكتب الأسعار بيده — الخادم يرفض فقط إن كانت الدرجة أغلى
+    من الشراء المفرد (وإلا تصبح مشبوهاً أمام الزبون).
+    """
+    offer = models.ForeignKey(
+        SuppliedProduct, on_delete=models.CASCADE, related_name='quantity_tiers',
+        verbose_name=_('عرض البائع')
+    )
+    quantity = models.PositiveIntegerField(verbose_name=_('الكمية'))
+    price = models.DecimalField(
+        max_digits=12, decimal_places=2,
+        validators=[MinValueValidator(0)],
+        verbose_name=_('سعر الدرجة (الإجمالي)'),
+        help_text=_('السعر الإجمالي للكمية كاملة لا لكل قطعة')
+    )
+    is_most_popular = models.BooleanField(
+        default=False, verbose_name=_('الأكثر طلباً'),
+        help_text=_('الشارة الزرقاء على بطاقة هذه الدرجة عند الزبون')
+    )
+    is_active = models.BooleanField(default=True, verbose_name=_('مفعل'))
+    created_on = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _('درجة عرض كمية')
+        verbose_name_plural = _('درجات عروض الكمية')
+        ordering = ['quantity']
+        unique_together = [('offer', 'quantity')]
+
+    def __str__(self):
+        return f"{self.quantity}× {self.price} دج"
+
+    @property
+    def savings(self):
+        """ما يوفره الزبون مقارنة بشراء القطع منفردة"""
+        unit_total = self.offer.selling_price * self.quantity
+        return max(unit_total - self.price, 0)
+
+    @property
+    def unit_price(self):
+        """سعر القطعة الفعلي داخل هذه الدرجة — لسطر الطلب"""
+        return self.price / self.quantity if self.quantity else self.price
+
+
 # ==================== Shop Product ====================
 
 class ShopProduct(models.Model):

@@ -8,12 +8,20 @@ import SearchSelect from '../../components/ui/search-select'
 import api from '../../lib/api'
 
 // عرض البائع كما يرجعه ProductDetailSerializer — مرتب من الأرخص
+interface QuantityTier {
+  quantity: number
+  price: string
+  is_most_popular: boolean
+  savings: string
+}
+
 interface SupplierOffer {
   supplier_id: number
   supplier_name: string
   price: string
   stock: number
   stock_status: string
+  quantity_tiers?: QuantityTier[]
 }
 
 interface DetailProduct {
@@ -130,7 +138,9 @@ export default function ProductDetailPage() {
   // أرخص بائع متاح (يرتبه الخادم تصاعدياً)
   const offer = product.suppliers_available[0]
   const price = offer ? Number(offer.price) : 0
-  const productTotal = price * qty
+  // باك العروض: إن طابقت الكمية درجة، الإجمالي = سعر الدرجة — وإلا سعر الوحدة × الكمية
+  const activeTier = offer?.quantity_tiers?.find(t => t.quantity === qty)
+  const productTotal = activeTier ? Number(activeTier.price) : price * qty
   const grandTotal = productTotal + (deliveryFee ?? 0)
 
   const handleAddToCart = () => {
@@ -367,6 +377,58 @@ export default function ProductDetailPage() {
 
             {/* ─── القسم الثاني: نموذج الطلب ─── */}
             <form onSubmit={handleOrder} className="p-6 md:p-7 space-y-6">
+
+              {/* العرض — بطاقات عروض الكمية (باك العروض) */}
+              {(offer?.quantity_tiers?.length ?? 0) > 0 && (
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-3">
+                  <div className="flex items-center gap-2.5 mb-1">
+                    <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">⚡</span>
+                    <h3 className="font-extrabold text-gray-800 text-sm">العرض</h3>
+                    <div className="flex-1 h-px bg-gray-100" />
+                  </div>
+                  {offer!.quantity_tiers!.map(t => {
+                    const selected = qty === t.quantity
+                    const oldTotal = Number(offer!.price) * t.quantity
+                    const savings = Number(t.savings)
+                    const label = t.quantity === 1 ? 'قطعة واحدة'
+                      : t.quantity === 2 ? 'قطعتان'
+                      : `${t.quantity} قطع`
+                    return (
+                      <label key={t.quantity}
+                        className={`relative flex items-center justify-between gap-3 py-3.5 px-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${selected
+                          ? 'border-primary bg-primary/[0.05] shadow-md shadow-primary/10'
+                          : 'border-gray-200 bg-white hover:border-gray-300'}`}>
+                        <input type="radio" name="qty_tier" className="hidden"
+                          checked={selected} onChange={() => setQty(t.quantity)} />
+                        {selected && (
+                          <span className="absolute top-2.5 left-2.5 w-5 h-5 bg-primary rounded-full flex items-center justify-center shadow-sm">
+                            <Check size={12} className="text-white" strokeWidth={3} />
+                          </span>
+                        )}
+                        <span className="flex items-center gap-2.5">
+                          <span className={`font-extrabold text-sm ${selected ? 'text-primary' : 'text-gray-700'}`}>{label}</span>
+                          {t.is_most_popular && (
+                            <span className="bg-primary text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-sm">الأكثر طلباً</span>
+                          )}
+                        </span>
+                        <span className="text-left shrink-0">
+                          {savings > 0 && (
+                            <span className="block text-xs text-gray-400 line-through leading-none mb-1" dir="ltr">
+                              {oldTotal.toLocaleString('fr-DZ')} دج
+                            </span>
+                          )}
+                          <span className={`font-extrabold text-base ${selected ? 'text-primary' : 'text-gray-900'}`} dir="ltr">
+                            {Number(t.price).toLocaleString('fr-DZ')} دج
+                          </span>
+                          {savings > 0 && (
+                            <span className="block text-[10px] font-bold text-emerald-600 mt-0.5">وفّر {savings.toLocaleString('fr-DZ')} دج</span>
+                          )}
+                        </span>
+                      </label>
+                    )
+                  })}
+                </div>
+              )}
 
               {/* 1: بيانات التواصل */}
               <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-5">

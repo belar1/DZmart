@@ -581,14 +581,23 @@ class OrderViewSet(viewsets.ModelViewSet):
                 supplier_id=line_data['supplier_id'],
             )
             qty = line_data['quantity']
-            line_total = sp.selling_price * qty
+            # سعر الدرجة يحسم إن وجدت (باك العروض) — وإلا سعر الوحدة × الكمية.
+            # unit_price هنا = سعر الدرجة ÷ كميتها، فيبقى line_total = سعر الدرجة.
+            from ebaz_app.models import QuantityTier
+            tier = QuantityTier.objects.filter(
+                offer=sp, quantity=qty, is_active=True).first()
+            if tier:
+                unit_price = tier.unit_price
+            else:
+                unit_price = sp.selling_price
+            line_total = unit_price * qty
             total += line_total
             OrderLine.objects.create(
                 order=order,
                 product=sp.product,
                 supplier=sp.supplier,
                 quantity=qty,
-                unit_price=sp.selling_price,
+                unit_price=unit_price,
             )
             # خصم من المخزون
             sp.adjust_stock(-qty)

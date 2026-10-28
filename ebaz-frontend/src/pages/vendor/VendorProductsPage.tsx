@@ -24,12 +24,19 @@ interface ProductDef {
   primary_image?: { image_url: string } | null
 }
 
+interface QuantityTierDef {
+  quantity: number
+  price: string
+  is_most_popular: boolean
+}
+
 interface SuppliedProduct {
   id: number
   sku: string
   selling_price: string
   physical_count: number
   product: ProductDef
+  quantity_tiers?: QuantityTierDef[]
 }
 
 // الحد الأقصى لعدد صور المنتج (مطابق لحد الباكند)
@@ -67,6 +74,21 @@ export default function VendorProductsPage() {
   const [editingSp, setEditingSp] = useState<SuppliedProduct | null>(null)
 
   const [variations, setVariations] = useState<{name: string, sku: string, price: string, stock: string, color: string, size: string}[]>([])
+
+  // عروض الكمية (باك العروض) — البائع يكتب الأسعار بيده
+  const [tiersEnabled, setTiersEnabled] = useState(false)
+  const [tiers, setTiers] = useState<{ quantity: string; price: string; is_most_popular: boolean }[]>([])
+  const addTier = () => setTiers([...tiers, { quantity: '', price: '', is_most_popular: false }])
+  const removeTier = (idx: number) => setTiers(tiers.filter((_, i) => i !== idx))
+  const updateTier = (idx: number, patch: Partial<{ quantity: string; price: string; is_most_popular: boolean }>) =>
+    setTiers(tiers.map((t, i) => i === idx ? { ...t, ...patch } : t))
+  // بناء حقل tiers_input للخادم — يرفض الدرجات الفارغة
+  const buildTiersInput = () => {
+    if (!tiersEnabled) return []
+    return tiers
+      .filter(t => t.quantity && t.price)
+      .map(t => ({ quantity: parseInt(t.quantity), price: t.price, is_most_popular: t.is_most_popular }))
+  }
 
   useEffect(() => {
     fetchProducts()
@@ -119,6 +141,11 @@ export default function VendorProductsPage() {
       category: sp.product.category ? String(sp.product.category) : '',
       description: sp.product.description || '',
     })
+    const existingTiers = (sp.quantity_tiers || [])
+    setTiersEnabled(existingTiers.length > 0)
+    setTiers(existingTiers.map(t => ({
+      quantity: String(t.quantity), price: String(t.price), is_most_popular: t.is_most_popular,
+    })))
     setShowModal(true)
   }
 
@@ -197,7 +224,7 @@ export default function VendorProductsPage() {
           description: form.description,
           description_format: 'html',
         })
-        await api.patch(`/supplied-products/${editingSp.id}/`, { selling_price: form.price })
+        await api.patch(`/supplied-products/${editingSp.id}/`, { selling_price: form.price, tiers_input: buildTiersInput() })
         const delta = (parseInt(form.stock) || 0) - editingSp.physical_count
         if (delta !== 0) {
           await api.post(`/supplied-products/${editingSp.id}/adjust-stock/`, { delta })
@@ -225,6 +252,7 @@ export default function VendorProductsPage() {
           product_id: prodRes.data.id,
           sku: form.sku,
           selling_price: form.price,
+          tiers_input: buildTiersInput(),
         })
         await api.post(`/supplied-products/${spRes.data.id}/adjust-stock/`, { delta: parseInt(form.stock) || 0 })
         // رفع الصور المختارة إلى المنتج
@@ -589,6 +617,7 @@ export default function VendorProductsPage() {
 
                 {/* Normal Product Pricing */}
                 {!isVariable && (
+                <>
                   <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 grid grid-cols-2 gap-4">
                     <div>
                       <label className="text-sm font-medium text-gray-700 mb-1 block">السعر (دج) *</label>
@@ -601,6 +630,70 @@ export default function VendorProductsPage() {
                         placeholder="10" />
                     </div>
                   </div>
+
+                  {/* عروض الكمية (باك العروض) — البائع يكتب كل سعر بيده */}
+                  <div className="border border-gray-100 rounded-xl p-4 space-y-3 bg-white">
+                      <label className="flex items-center justify-between cursor-pointer">
+                        <div>
+                          <span className="text-sm font-bold text-gray-800 flex items-center gap-2">
+                            <Package size={16} className="text-primary" /> عروض الكمية (باك العروض)
+                          </span>
+                          <span className="text-xs text-gray-400 block mt-0.5">
+                            مثال: قطعة بـ 100، قطعتان بـ 150 — الزبون يختار الباك ويرتفع متوسط طلبك
+                          </span>
+                        </div>
+                        <input type="checkbox" className="w-5 h-5 accent-primary cursor-pointer"
+                          checked={tiersEnabled} onChange={e => {
+                            setTiersEnabled(e.target.checked)
+                            if (e.target.checked && tiers.length === 0) setTiers([{ quantity: '2', price: '', is_most_popular: true }])
+                          }} />
+                      </label>
+
+                      {tiersEnabled && (
+                        <div className="space-y-2.5 pt-2 border-t border-gray-100">
+                          <div className="grid grid-cols-[70px_1fr_1fr_40px_36px] gap-2 text-[11px] font-bold text-gray-400 px-1">
+                            <span>الكمية</span><span>سعر الباك (إجمالي)</span><span>الوفر</span><span className="text-center">شارة</span><span />
+                          </div>
+                          {tiers.map((t, i) => {
+                            const qty = parseInt(t.quantity) || 0
+                            const price = parseFloat(t.price) || 0
+                            const unitTotal = qty * (parseFloat(form.price) || 0)
+                            const savings = qty > 0 && price > 0 ? Math.max(unitTotal - price, 0) : 0
+                            const pct = qty > 0 && unitTotal > 0 && savings > 0 ? Math.round((savings / unitTotal) * 100) : 0
+                            return (
+                              <div key={i} className="grid grid-cols-[70px_1fr_1fr_40px_36px] gap-2 items-center">
+                                <Input type="number" min={1} value={t.quantity}
+                                  onChange={e => updateTier(i, { quantity: e.target.value })} placeholder="2" className="h-10 text-sm" />
+                                <Input type="number" min={0} value={t.price}
+                                  onChange={e => updateTier(i, { price: e.target.value })} placeholder="150" className="h-10 text-sm" />
+                                <div className="text-xs font-bold text-center">
+                                  {savings > 0
+                                    ? <span className="text-emerald-600">يوفر {savings.toLocaleString('fr-DZ')} دج ({pct}%)</span>
+                                    : <span className="text-gray-300">—</span>}
+                                </div>
+                                <div className="flex justify-center">
+                                  <input type="radio" name="most_popular_tier" className="w-4 h-4 accent-primary cursor-pointer"
+                                    checked={t.is_most_popular} onChange={() => {
+                                      // شارة واحدة فقط — النقر يعيد توزيعها
+                                      setTiers(tiers.map((x, j) => ({ ...x, is_most_popular: j === i })))
+                                    }} title="الأكثر طلباً" />
+                                </div>
+                                <Button type="button" size="icon" variant="ghost" onClick={() => removeTier(i)}
+                                  className="h-9 w-9 text-red-400 hover:text-red-600 hover:bg-red-50">✕</Button>
+                              </div>
+                            )
+                          })}
+                          <Button type="button" variant="outline" size="sm" onClick={addTier} className="gap-1 w-full border-dashed">
+                            <Plus size={14} /> إضافة درجة
+                          </Button>
+                          <p className="text-[11px] text-gray-400">
+                            السعر هو إجمالي الباك لا سعر القطعة — لا يجوز أن يكون الباك أغلى من شراء القطع منفردة.
+                            الشارة = «الأكثر طلباً» عند الزبون.
+                          </p>
+                        </div>
+                      )}
+                  </div>
+                </>
                 )}
 
                 {/* Variations Editor */}

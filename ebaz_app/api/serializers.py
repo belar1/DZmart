@@ -4,6 +4,7 @@ API Serializers لمتجر ebaz
 """
 
 from rest_framework import serializers
+from django.db import transaction
 from django.contrib.auth.models import User
 from ebaz_app.models import (
     Customer, Supplier, Shop, SupplierShop,
@@ -196,7 +197,7 @@ def _suppliers_payload(obj):
     supplied = obj.supplied_products.filter(
         is_active=True, logical_count__gt=0,
         supplier__enabled=True, supplier__is_approved=True
-    ).select_related('supplier').order_by('selling_price')
+    ).select_related('supplier').prefetch_related('quantity_tiers').order_by('selling_price')
     return [
         {
             'supplier_id': sp.supplier.id,
@@ -205,6 +206,16 @@ def _suppliers_payload(obj):
             'price': str(sp.selling_price),
             'stock': sp.logical_count,
             'stock_status': sp.stock_status,
+            # درجات عروض الكمية المفعلة — بطاقات «باك العروض» عند الزبون
+            'quantity_tiers': [
+                {
+                    'quantity': t.quantity,
+                    'price': str(t.price),
+                    'is_most_popular': t.is_most_popular,
+                    'savings': str(t.savings),
+                }
+                for t in sp.quantity_tiers.filter(is_active=True).order_by('quantity')
+            ],
         }
         for sp in supplied
     ]
@@ -299,12 +310,49 @@ class ProductWriteSerializer(serializers.ModelSerializer):
 
 # ==================== SuppliedProduct ====================
 
+class QuantityTierSerializer(serializers.ModelSerializer):
+    """درجة عرض كمية — قراءة وكتابة متداخلة داخل عرض البائع"""
+    savings = serializers.ReadOnlyField()
+
+    class Meta:
+        from ebaz_app.models import QuantityTier
+        model = QuantityTier
+        fields = ['id', 'quantity', 'price', 'is_most_popular', 'is_active', 'savings']
+
+    def validate(self, attrs):
+        from ebaz_app.models import SuppliedProduct
+        # السعر لا يجوز أن يزيد عن شراء القطع منفردة — وإلا تصبح الدرجة مشبوهاً
+        quantity = attrs.get('quantity')
+        price = attrs.get('price')
+        offer = None
+        if self.instance:
+            offer = self.instance.offer
+            quantity = attrs.get('quantity', self.instance.quantity)
+            price = attrs.get('price', self.instance.price)
+        elif 'offer' in self.context:
+            offer = self.context['offer']
+        if offer and quantity and price is not None:
+            if price > offer.selling_price * quantity:
+                raise serializers.ValidationError({
+                    'price': 'سعر الدرجة أغلى من الشراء المفرد — يجب أن يكون الباك أرخص'
+                })
+            if quantity < 1 or quantity > 999:
+                raise serializers.ValidationError({'quantity': 'الكمية بين 1 و 999'})
+        return attrs
+
+
 class SuppliedProductSerializer(serializers.ModelSerializer):
     product = ProductListSerializer(read_only=True)
     product_id = serializers.PrimaryKeyRelatedField(
         queryset=Product.objects.all(), source='product', write_only=True
     )
     stock_status = serializers.ReadOnlyField()
+    quantity_tiers = QuantityTierSerializer(many=True, read_only=True)
+    # الكتابة المتداخلة: قائمة الدرجات تُستبدل كاملة عند كل حفظ
+    tiers_input = serializers.ListField(
+        child=serializers.DictField(), write_only=True, required=False,
+        help_text='[{quantity, price, is_most_popular}] — تُستبدل كاملة عند الحفظ'
+    )
 
     class Meta:
         model = SuppliedProduct
@@ -314,9 +362,62 @@ class SuppliedProductSerializer(serializers.ModelSerializer):
             'physical_count', 'logical_count',
             'cost_price', 'selling_price',
             'stock_status', 'is_active',
+            'quantity_tiers', 'tiers_input',
             'created_on', 'modified_on',
         ]
         read_only_fields = ['id', 'created_on', 'modified_on']
+
+    def _save_tiers(self, offer, tiers_data):
+        """استبدال الدرجات كاملة — بسيط وآمن، والتحقق بسيال الكمية المكرر"""
+        from ebaz_app.models import QuantityTier
+        if tiers_data is None:
+            return
+        seen_qty = set()
+        cleaned = []
+        for row in tiers_data:
+            try:
+                qty = int(row.get('quantity'))
+                price = float(row.get('price') or 0)
+            except (TypeError, ValueError):
+                raise serializers.ValidationError({'tiers_input': 'درجة غير صالحة'})
+            if qty < 1 or qty > 999:
+                raise serializers.ValidationError({'tiers_input': f'الكمية بين 1 و 999 ({qty})'})
+            if qty in seen_qty:
+                raise serializers.ValidationError({'tiers_input': f'الكمية {qty} مكررة'})
+            if price <= 0:
+                raise serializers.ValidationError({'tiers_input': f'سعر الدرجة {qty} غير صالح'})
+            if price > float(offer.selling_price) * qty:
+                raise serializers.ValidationError({
+                    'tiers_input': f'سعر الدرجة {qty} أغلى من الشراء المفرد'
+                })
+            seen_qty.add(qty)
+            cleaned.append({'quantity': qty, 'price': price,
+                            'is_most_popular': bool(row.get('is_most_popular'))})
+
+        with transaction.atomic():
+            offer.quantity_tiers.all().delete()
+            popular = [c for c in cleaned if c['is_most_popular']]
+            # شارة واحدة فقط — إن علّم أكثر من درجة نأخذ الأولى
+            popular_qty = popular[0]['quantity'] if popular else None
+            for c in cleaned:
+                QuantityTier.objects.create(
+                    offer=offer,
+                    quantity=c['quantity'],
+                    price=c['price'],
+                    is_most_popular=(c['quantity'] == popular_qty),
+                )
+
+    def create(self, validated_data):
+        tiers_data = validated_data.pop('tiers_input', None)
+        offer = super().create(validated_data)
+        self._save_tiers(offer, tiers_data)
+        return offer
+
+    def update(self, instance, validated_data):
+        tiers_data = validated_data.pop('tiers_input', None)
+        offer = super().update(instance, validated_data)
+        self._save_tiers(offer, tiers_data)
+        return offer
 
 
 class StockAdjustSerializer(serializers.Serializer):
