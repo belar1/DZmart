@@ -346,17 +346,22 @@ export default function CheckoutPage() {
               </div>
 
               {/* ملخص الطلب — إيصال */}
-              <div className="border-2 border-dashed border-gray-200 rounded-2xl p-5 md:p-6 space-y-4 bg-gradient-to-br from-gray-50/50 to-white/80">
+              <div className="border-2 border-dashed border-gray-200 rounded-2xl p-5 md:p-6 space-y-3 bg-gradient-to-br from-gray-50/50 to-white/80">
                 <div className="text-xs font-extrabold text-gray-400 tracking-wide mb-1 flex items-center gap-2">
                   <span className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center">
                     <FileText size={12} className="text-gray-400" />
                   </span>
                   ملخص الطلب
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600 line-clamp-1 ml-2">{items.map(i => i.name).join('، ')}</span>
-                  <span className="font-bold text-gray-900 shrink-0">{total().toLocaleString('fr-DZ')} دج</span>
-                </div>
+                {/* كل منتج في سطر مع كميته: حذاء × 2 */}
+                {items.map(i => (
+                  <div key={i.id} className="flex justify-between text-sm">
+                    <span className="text-gray-600 line-clamp-1 ml-2">
+                      {i.name} <span className="font-extrabold text-primary" dir="ltr">× {i.quantity}</span>
+                    </span>
+                    <span className="font-bold text-gray-900 shrink-0">{(i.price * i.quantity).toLocaleString('fr-DZ')} دج</span>
+                  </div>
+                ))}
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">التوصيل — {form.delivery_type === 'desk' ? 'مكتب' : 'منزل'}</span>
                   {quoting ? (
@@ -373,6 +378,14 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
+              {/* السعر الإجمالي — قبل زر التأكيد */}
+              <div className="bg-primary/5 border border-primary/10 rounded-2xl px-5 md:px-6 py-4 flex justify-between items-center">
+                <span className="font-extrabold text-gray-900">السعر الإجمالي</span>
+                <span className="font-extrabold text-2xl text-primary tracking-tight">
+                  {(total() + (deliveryFee ?? 0)).toLocaleString('fr-DZ')} <span className="text-sm">دج</span>
+                </span>
+              </div>
+
                 <button type="submit" disabled={loading || items.length === 0}
                   className="w-full bg-gradient-to-l from-primary to-primary/85 hover:to-primary disabled:opacity-60 disabled:cursor-not-allowed text-white py-4 rounded-2xl text-lg font-extrabold shadow-xl shadow-primary/30 transition-all hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/40 active:translate-y-0 flex items-center justify-center gap-2.5 focus:ring-2 focus:ring-primary/30 focus:outline-none">
                   {loading ? (
@@ -381,14 +394,6 @@ export default function CheckoutPage() {
                     <><CheckCircle size={22} /> تأكيد الطلب — الدفع عند الاستلام</>
                   )}
                 </button>
-                </div>
-
-                {/* شريط الإجمالي السفلي */}
-                <div className="bg-primary/5 border-t border-primary/10 px-5 md:px-7 py-4 flex justify-between items-center">
-                  <span className="font-extrabold text-gray-900">السعر الإجمالي</span>
-                  <span className="font-extrabold text-2xl text-primary tracking-tight">
-                    {(total() + (deliveryFee ?? 0)).toLocaleString('fr-DZ')} <span className="text-sm">دج</span>
-                  </span>
                 </div>
               </div>
             </div>
