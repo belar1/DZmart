@@ -925,13 +925,6 @@ class ELogisticaProvider(BaseEcotrackProvider):
     logo = "delivery/e-logistica.png"
 
 
-@register_provider
-class ElogistiaProvider(BaseEcotrackProvider):
-    provider_id = "ecotrack_elogistia"
-    name = "Elogistia"
-    description = "توصيل عبر Elogistia (نظام Ecotrack)"
-    logo = "delivery/elogistia.png"
-
 
 @register_provider
 class EaglesProvider(BaseEcotrackProvider):
@@ -956,13 +949,6 @@ class EasyExpressProvider(BaseEcotrackProvider):
     description = "توصيل عبر Easy Express (نظام Ecotrack)"
     logo = "delivery/easyexpress.png"
 
-
-@register_provider
-class EcomDzProvider(BaseEcotrackProvider):
-    provider_id = "ecotrack_ecom_dz"
-    name = "Ecom DZ"
-    description = "توصيل عبر Ecom DZ (نظام Ecotrack)"
-    logo = "delivery/ecom_dz.png"
 
 
 @register_provider
@@ -1069,13 +1055,6 @@ class MagicExpressProvider(BaseEcotrackProvider):
     logo = "delivery/magicexpress.png"
 
 
-@register_provider
-class MaystroDeliveryProvider(BaseEcotrackProvider):
-    provider_id = "ecotrack_maystro_delivery"
-    name = "Maystro Delivery"
-    description = "توصيل عبر Maystro Delivery (نظام Ecotrack)"
-    logo = "delivery/maystro_delivery.png"
-
 
 @register_provider
 class MehariProvider(BaseEcotrackProvider):
@@ -1100,13 +1079,6 @@ class MylerzProvider(BaseEcotrackProvider):
     description = "توصيل عبر Mylerz (نظام Ecotrack)"
     logo = "delivery/mylerz.png"
 
-
-@register_provider
-class NearDeliveryProvider(BaseEcotrackProvider):
-    provider_id = "ecotrack_near_delivery"
-    name = "Near Delivery"
-    description = "توصيل عبر Near Delivery (نظام Ecotrack)"
-    logo = "delivery/near_delivery.png"
 
 
 @register_provider
@@ -1204,11 +1176,4 @@ class YounexExpressProvider(BaseEcotrackProvider):
     description = "توصيل عبر Younex Express (نظام Ecotrack)"
     logo = "delivery/younexexpress.png"
 
-
-@register_provider
-class ZimouExpressProvider(BaseEcotrackProvider):
-    provider_id = "ecotrack_zimou_express"
-    name = "Zimou Express"
-    description = "توصيل عبر Zimou Express (نظام Ecotrack)"
-    logo = "delivery/zimouexpress.png"
 
