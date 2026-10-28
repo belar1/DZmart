@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle, MapPin, Phone, User, ShoppingBag, ChevronRight, Truck, Check, Store, StickyNote, FileText, ShieldCheck } from 'lucide-react'
 import { useCart, lineTotal } from '../../store/cartStore'
+import { perPiecePrice } from '../../lib/pricing'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
 import { useAbandonTracking } from '../../lib/abandonment'
 import SearchSelect from '../../components/ui/search-select'
@@ -366,7 +367,10 @@ export default function CheckoutPage() {
                     <span className="text-gray-600 line-clamp-1 ml-2">
                       {i.name} <span className="font-extrabold text-gray-900" dir="ltr">× {i.quantity}</span>
                     </span>
-                    <span className="font-bold text-gray-900 shrink-0">{lineTotal(i).toLocaleString('fr-DZ')} دج</span>
+                    <span className="text-left shrink-0">
+                      <span className="block font-bold text-gray-900">{lineTotal(i).toLocaleString('fr-DZ')} دج</span>
+                      <span className="block text-[10px] text-gray-400" dir="ltr">≈ {perPiecePrice(lineTotal(i), i.quantity).toLocaleString('fr-DZ')} دج / القطعة</span>
+                    </span>
                   </div>
                 ))}
                 <div className="flex justify-between text-sm">

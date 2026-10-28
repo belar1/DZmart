@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { resolveLineTotal } from '../lib/pricing'
 
 export interface CartTier {
   quantity: number
@@ -20,11 +21,9 @@ export interface CartItem {
   quantity_tiers?: CartTier[]
 }
 
-/** إجمالي السطر: سعر الدرجة إن طابقت الكمية، وإلا سعر الوحدة × الكمية */
-export const lineTotal = (item: CartItem): number => {
-  const tier = item.quantity_tiers?.find(t => t.quantity === item.quantity)
-  return tier ? Number(tier.price) : item.price * item.quantity
-}
+/** إجمالي السطر: التفكيك الذكي عبر درجات العرض (نفس خوارزمية الخادم) */
+export const lineTotal = (item: CartItem): number =>
+  resolveLineTotal(item.price, item.quantity_tiers, item.quantity)
 
 interface CartStore {
   items: CartItem[]

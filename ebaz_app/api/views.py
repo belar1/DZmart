@@ -581,16 +581,22 @@ class OrderViewSet(viewsets.ModelViewSet):
                 supplier_id=line_data['supplier_id'],
             )
             qty = line_data['quantity']
-            # سعر الدرجة يحسم إن وجدت (باك العروض) — وإلا سعر الوحدة × الكمية.
-            # unit_price هنا = سعر الدرجة ÷ كميتها، فيبقى line_total = سعر الدرجة.
+            # التفكيك الذكي (باك العروض): أكبر باك يغطي الكمية أولاً ثم يكمل بأسعار
+            # أصغر — لا يظهر في الإجمالي إلا أسعار البائع نفسه، ولا تُعاقَب الكمية
+            # الأكبر (4 قطط لا تدفع أكثر من 3 + قطعة).
             from ebaz_app.models import QuantityTier
-            tier = QuantityTier.objects.filter(
-                offer=sp, quantity=qty, is_active=True).first()
-            if tier:
-                unit_price = tier.unit_price
-            else:
-                unit_price = sp.selling_price
-            line_total = unit_price * qty
+            tiers = list(QuantityTier.objects.filter(
+                offer=sp, is_active=True, quantity__lte=qty,
+            ).order_by('-quantity'))
+            remaining = qty
+            line_total = 0.0
+            for t in tiers:
+                if remaining >= t.quantity:
+                    count = remaining // t.quantity
+                    line_total += float(t.price) * count
+                    remaining -= count * t.quantity
+            line_total += float(sp.selling_price) * remaining
+            unit_price = round(line_total / qty, 2) if qty else sp.selling_price
             total += line_total
             OrderLine.objects.create(
                 order=order,

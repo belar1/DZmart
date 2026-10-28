@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, Package, Zap } from 'lucide-react'
 import { useCart, lineTotal } from '../../store/cartStore'
+import { perPiecePrice } from '../../lib/pricing'
 
 export default function CartPage() {
   const { items, removeItem, updateQty, total, clear, hydrateTiers } = useCart()
@@ -55,7 +56,10 @@ export default function CartPage() {
                   </Link>
                   <div className="text-xs text-gray-400 mt-1 mb-3">البائع: {item.vendor_name}</div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xl font-extrabold text-primary">{lineTotal(item).toLocaleString('fr-DZ')} دج</span>
+                    <span className="text-left">
+                        <span className="block text-xl font-extrabold text-primary leading-tight">{lineTotal(item).toLocaleString('fr-DZ')} دج</span>
+                        <span className="block text-[10px] text-gray-400" dir="ltr">≈ {perPiecePrice(lineTotal(item), item.quantity).toLocaleString('fr-DZ')} دج / القطعة</span>
+                      </span>
                     <div className="flex items-center gap-3">
                       <div className="flex items-center gap-1 border border-gray-200 rounded-xl p-1">
                         <button onClick={() => updateQty(item.id, item.quantity - 1)} className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-gray-100 transition">

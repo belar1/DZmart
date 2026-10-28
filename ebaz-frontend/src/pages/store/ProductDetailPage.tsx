@@ -4,6 +4,7 @@ import { ShoppingCart, Store, Truck, Package, ChevronRight, Check, Minus, Plus, 
 import { useCart } from '../../store/cartStore'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
 import { useAbandonTracking } from '../../lib/abandonment'
+import { resolveLineTotal, perPiecePrice } from '../../lib/pricing'
 import SearchSelect from '../../components/ui/search-select'
 import api from '../../lib/api'
 
@@ -138,9 +139,8 @@ export default function ProductDetailPage() {
   // أرخص بائع متاح (يرتبه الخادم تصاعدياً)
   const offer = product.suppliers_available[0]
   const price = offer ? Number(offer.price) : 0
-  // باك العروض: إن طابقت الكمية درجة، الإجمالي = سعر الدرجة — وإلا سعر الوحدة × الكمية
-  const activeTier = offer?.quantity_tiers?.find(t => t.quantity === qty)
-  const productTotal = activeTier ? Number(activeTier.price) : price * qty
+  // باك العروض: التفكيك الذكي — نفس خوارزمية الخادم
+  const productTotal = resolveLineTotal(price, offer?.quantity_tiers, qty)
   const grandTotal = productTotal + (deliveryFee ?? 0)
 
   const handleAddToCart = () => {
@@ -423,6 +423,9 @@ export default function ProductDetailPage() {
                           )}
                           <span className="font-extrabold text-base text-gray-900" dir="ltr">
                             {Number(t.price).toLocaleString('fr-DZ')} دج
+                          </span>
+                          <span className="block text-[10px] text-gray-400 mt-0.5" dir="ltr">
+                            ≈ {perPiecePrice(Number(t.price), t.quantity).toLocaleString('fr-DZ')} دج / القطعة
                           </span>
                         </span>
                       </label>
