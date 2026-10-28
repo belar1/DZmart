@@ -18,6 +18,7 @@ Endpoint map:
 """
 import requests
 from .base import BaseDeliveryProvider, register_provider
+from .geo import resolve_commune_fr
 
 BASE_URL = "https://zimou.express/api"
 
@@ -79,7 +80,7 @@ class ZimouProvider(BaseDeliveryProvider):
                 "phone": str(order_data.get("phone", "")),
                 "address": order_data.get("address", ""),
                 "to_wilaya_id": int(order_data.get("wilaya_id") or 0),
-                "to_commune": order_data.get("commune", ""),
+                "to_commune": resolve_commune_fr(self.provider_id, order_data.get("wilaya_id"), order_data.get("commune", "")),
                 "product_description": order_data.get("product_name", ""),
                 "price": float(order_data.get("total") or 0),
                 "delivery_type": 2 if order_data.get("delivery_type") == "desk" else 1,

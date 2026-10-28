@@ -22,6 +22,7 @@ import base64
 
 import requests
 from .base import BaseDeliveryProvider, register_provider
+from .geo import resolve_commune_fr
 
 BASE_URL = "https://api.neardelivery.app/api/v1"
 
@@ -105,7 +106,7 @@ class NearProvider(BaseDeliveryProvider):
                 "recipient_name": order_data.get("client_name", ""),
                 "recipient_phone": str(order_data.get("phone", "")),
                 "recipient_wilaya": str(order_data.get("wilaya_id") or ""),
-                "recipient_commune": order_data.get("commune", ""),
+                "recipient_commune": resolve_commune_fr(self.provider_id, order_data.get("wilaya_id"), order_data.get("commune", "")),
                 "payment_preference": 1,  # COD عند الاستلام
                 "pickup_location_type": 2 if order_data.get("delivery_type") == "desk" else 1,
                 "buralist_id": buralist,

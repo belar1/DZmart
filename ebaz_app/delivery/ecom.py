@@ -16,6 +16,7 @@ Endpoint map:
 """
 import requests
 from .base import BaseDeliveryProvider, register_provider
+from .geo import resolve_commune_fr, resolve_wilaya_fr
 
 BASE_URL = "https://ecom-dz.net"
 
@@ -84,8 +85,8 @@ class EcomDeliveryProvider(BaseDeliveryProvider):
                 "nomComplet": order_data.get("client_name", ""),
                 "mobile1": str(order_data.get("phone", "")),
                 "adresse": order_data.get("address", ""),
-                "wilaya": order_data.get("wilaya_name") or str(order_data.get("wilaya_id") or ""),
-                "commune": order_data.get("commune", ""),
+                "wilaya": resolve_wilaya_fr(self.provider_id, int(order_data.get("wilaya_id") or 0)),
+                "commune": resolve_commune_fr(self.provider_id, order_data.get("wilaya_id"), order_data.get("commune", "")),
                 "article": order_data.get("product_name", ""),
                 "refArticle": str(order_data.get("external_id", "")),
                 "noteFournisseur": order_data.get("note", "") or None,

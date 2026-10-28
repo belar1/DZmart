@@ -4,6 +4,7 @@
 """
 import requests
 from .base import BaseDeliveryProvider, register_provider
+from .geo import resolve_commune_fr
 
 class BaseEcotrackProvider(BaseDeliveryProvider):
     is_ecotrack = True
@@ -55,7 +56,7 @@ class BaseEcotrackProvider(BaseDeliveryProvider):
             "nom_client": order_data.get("client_name", ""),
             "telephone": order_data.get("phone", ""),
             "adresse": order_data.get("address", ""),
-            "commune": order_data.get("commune", ""),
+            "commune": resolve_commune_fr(self.provider_id, order_data.get("wilaya_id"), order_data.get("commune", "")),
             "code_wilaya": str(order_data.get("wilaya_id", "")),
             "montant": str(order_data.get("total", 0)),
             "remarque": order_data.get("note", ""),

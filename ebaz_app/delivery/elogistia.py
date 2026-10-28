@@ -19,6 +19,7 @@ import base64
 
 import requests
 from .base import BaseDeliveryProvider, register_provider
+from .geo import resolve_commune_fr, resolve_wilaya_fr
 
 BASE_URL = "https://api.elogistia.com"
 
@@ -105,8 +106,8 @@ class ElogistiaProvider(BaseDeliveryProvider):
                 "firstname": firstname,
                 "phone": str(order_data.get("phone", "")),
                 "address": order_data.get("address", ""),
-                "commune": order_data.get("commune", ""),
-                "wilaya": WILAYA_FR.get(wilaya_code, f"Wilaya {wilaya_code}"),
+                "commune": resolve_commune_fr(self.provider_id, order_data.get("wilaya_id"), order_data.get("commune", "")),
+                "wilaya": resolve_wilaya_fr(self.provider_id, wilaya_code) or WILAYA_FR.get(wilaya_code, f"Wilaya {wilaya_code}"),
                 "modeDeLivraison": 1 if order_data.get("delivery_type") == "desk" else 0,
                 "price": float(order_data.get("total") or 0),
                 "remarque": order_data.get("note", "") or None,

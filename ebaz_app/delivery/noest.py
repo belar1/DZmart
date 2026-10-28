@@ -25,6 +25,7 @@ import base64
 
 import requests
 from .base import BaseDeliveryProvider, register_provider
+from .geo import resolve_commune_fr
 
 BASE_URL = "https://app.noest-dz.com"
 
@@ -106,7 +107,7 @@ class NoestProvider(BaseDeliveryProvider):
                 "phone": str(order_data.get("phone", "")),
                 "adresse": order_data.get("address", ""),
                 "wilaya_id": int(order_data.get("wilaya_id") or 0),
-                "commune": order_data.get("commune", ""),
+                "commune": resolve_commune_fr(self.provider_id, order_data.get("wilaya_id"), order_data.get("commune", "")),
                 "montant": float(order_data.get("total") or 0),
                 "produit": order_data.get("product_name", ""),
                 "type_id": 1,
