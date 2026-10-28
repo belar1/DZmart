@@ -395,20 +395,24 @@ export default function ProductDetailPage() {
                       : `${t.quantity} قطع`
                     return (
                       <label key={t.quantity}
-                        className={`relative flex items-center justify-between gap-3 py-3.5 px-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${selected
+                        className={`flex items-center gap-3 py-3.5 px-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${selected
                           ? 'border-primary bg-primary/[0.05] shadow-md shadow-primary/10'
                           : 'border-gray-200 bg-white hover:border-gray-300'}`}>
                         <input type="radio" name="qty_tier" className="hidden"
                           checked={selected} onChange={() => setQty(t.quantity)} />
-                        {selected && (
-                          <span className="absolute top-2.5 left-2.5 w-5 h-5 bg-primary rounded-full flex items-center justify-center shadow-sm">
-                            <Check size={12} className="text-white" strokeWidth={3} />
-                          </span>
-                        )}
-                        <span className="flex items-center gap-2.5">
-                          <span className={`font-extrabold text-sm ${selected ? 'text-primary' : 'text-gray-700'}`}>{label}</span>
+                        {/* دائرة الراديو — يمين كما في المرجع */}
+                        <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${selected ? 'border-primary bg-primary' : 'border-gray-300 bg-white'}`}>
+                          {selected && <span className="w-2 h-2 bg-white rounded-full" />}
+                        </span>
+                        <span className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
+                          <span className="font-extrabold text-sm text-gray-900">{label}</span>
                           {t.is_most_popular && (
                             <span className="bg-primary text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-sm">الأكثر طلباً</span>
+                          )}
+                          {savings > 0 && (
+                            <span className="bg-primary/10 text-primary text-[10px] font-extrabold px-2.5 py-1 rounded-full" dir="ltr">
+                              وفّر {savings.toLocaleString('fr-DZ')} دج
+                            </span>
                           )}
                         </span>
                         <span className="text-left shrink-0">
@@ -417,12 +421,9 @@ export default function ProductDetailPage() {
                               {oldTotal.toLocaleString('fr-DZ')} دج
                             </span>
                           )}
-                          <span className={`font-extrabold text-base ${selected ? 'text-primary' : 'text-gray-900'}`} dir="ltr">
+                          <span className="font-extrabold text-base text-gray-900" dir="ltr">
                             {Number(t.price).toLocaleString('fr-DZ')} دج
                           </span>
-                          {savings > 0 && (
-                            <span className="block text-[10px] font-bold text-emerald-600 mt-0.5">وفّر {savings.toLocaleString('fr-DZ')} دج</span>
-                          )}
                         </span>
                       </label>
                     )

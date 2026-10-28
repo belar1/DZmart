@@ -645,7 +645,7 @@ export default function VendorProductsPage() {
                         <input type="checkbox" className="w-5 h-5 accent-primary cursor-pointer"
                           checked={tiersEnabled} onChange={e => {
                             setTiersEnabled(e.target.checked)
-                            if (e.target.checked && tiers.length === 0) setTiers([{ quantity: '2', price: '', is_most_popular: true }])
+                            if (e.target.checked && tiers.length === 0) setTiers([{ quantity: '', price: '', is_most_popular: true }])
                           }} />
                       </label>
 
@@ -663,7 +663,7 @@ export default function VendorProductsPage() {
                             return (
                               <div key={i} className="grid grid-cols-[70px_1fr_1fr_40px_36px] gap-2 items-center">
                                 <Input type="number" min={1} value={t.quantity}
-                                  onChange={e => updateTier(i, { quantity: e.target.value })} placeholder="2" className="h-10 text-sm" />
+                                  onChange={e => updateTier(i, { quantity: e.target.value })} placeholder={String(i + 2)} className="h-10 text-sm" />
                                 <Input type="number" min={0} value={t.price}
                                   onChange={e => updateTier(i, { price: e.target.value })} placeholder="150" className="h-10 text-sm" />
                                 <div className="text-xs font-bold text-center">
