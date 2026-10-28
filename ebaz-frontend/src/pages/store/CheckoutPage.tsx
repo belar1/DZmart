@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle, MapPin, Phone, User, ShoppingBag, ChevronRight, Truck } from 'lucide-react'
+import { CheckCircle, MapPin, Phone, User, ShoppingBag, ChevronRight, Truck, Check, Store, StickyNote, FileText } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
 import { useAbandonTracking } from '../../lib/abandonment'
@@ -19,6 +19,8 @@ export default function CheckoutPage() {
   const [deliveryFee, setDeliveryFee] = useState<number | null>(null)
   const [quoting, setQuoting] = useState(false)
   const [orderNumber, setOrderNumber] = useState('')
+
+  const inputCls = 'w-full border border-gray-200 rounded-xl px-4 py-3.5 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200 text-sm text-gray-900 bg-gray-50/50 focus:bg-white placeholder:text-gray-400 hover:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400'
 
   const supplierIds = [...new Set(items.map(i => i.supplier_id))]
 
@@ -168,8 +170,10 @@ export default function CheckoutPage() {
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
             {/* يمين — صور منتجات السلة */}
             <div className="lg:col-span-2">
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 sticky top-24">
-                <h2 className="font-bold text-gray-900 mb-4 pb-4 border-b border-gray-100">منتجات السلة</h2>
+              <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 sticky top-24">
+                <h2 className="font-bold text-gray-900 mb-4 pb-4 border-b border-gray-100 flex items-center gap-2">
+                  <ShoppingBag className="text-primary" /> منتجات السلة
+                </h2>
                 <div className="space-y-5 mb-4 max-h-[28rem] overflow-y-auto">
                   {items.map(item => (
                     <div key={item.id} className="flex items-center gap-3">
@@ -200,133 +204,171 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* يسار — بطاقة النموذج الواحدة (مطابقة لصفحة الطلب المباشر) */}
-            <div className="lg:col-span-3">
-              <div className="bg-white rounded-2xl border-2 border-primary/20 p-6 space-y-5 shadow-sm">
-                <h2 className="font-bold text-gray-900 text-lg flex items-center gap-2">
-                  <User size={20} className="text-primary" /> إتمام الطلب — الدفع عند الاستلام
-                </h2>
+            {/* يسار — أقسام النموذج (بنفس جمالية صفحة المنتج) */}
+            <div className="lg:col-span-3 space-y-6">
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-5">
+                  <div className="flex items-center gap-2.5 mb-1">
+                    <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">1</span>
+                    <h3 className="font-extrabold text-gray-800 text-sm">بيانات التواصل</h3>
+                    <div className="flex-1 h-px bg-gray-100" />
+                  </div>
 
-                {/* معلومات شخصية */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">الاسم</label>
-                    <input required value={form.first_name} onChange={e => setForm({...form, first_name: e.target.value})}
-                      className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm" placeholder="الاسم الأول" />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="relative">
+                      <User size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                      <input required value={form.first_name} onChange={e => setForm({...form, first_name: e.target.value})}
+                        className={inputCls} placeholder="الاسم الأول" />
+                    </div>
+                    <div className="relative">
+                      <User size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                      <input required value={form.last_name} onChange={e => setForm({...form, last_name: e.target.value})}
+                        className={inputCls} placeholder="اللقب" />
+                    </div>
                   </div>
+
                   <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">اللقب</label>
-                    <input required value={form.last_name} onChange={e => setForm({...form, last_name: e.target.value})}
-                      className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm" placeholder="اللقب" />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">رقم الهاتف</label>
-                    <input required type="tel" inputMode="numeric" value={form.phone}
-                      onChange={e => setForm({...form, phone: e.target.value.replace(/\D/g, '').slice(0, 10)})}
-                      className={`w-full border rounded-xl px-4 py-3 outline-none focus:ring-2 transition text-sm ${phoneError ? 'border-red-400 focus:border-red-500 focus:ring-red-100' : 'border-gray-200 focus:border-primary focus:ring-primary/20'}`}
-                      placeholder="0662123456" />
+                    <div className="relative">
+                      <Phone size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                      <input required type="tel" inputMode="numeric" dir="ltr" value={form.phone}
+                        onChange={e => setForm({...form, phone: e.target.value.replace(/\D/g, '').slice(0, 10)})}
+                        className={`${inputCls} !pr-4 !pl-11 text-left font-mono tracking-[0.15em] ${phoneError ? '!border-red-400 !ring-red-100 bg-red-50/50' : ''}`}
+                        placeholder="0662123456" />
+                    </div>
                     {phoneError ? (
-                      <p className="text-xs text-red-600 mt-1">{phoneError}</p>
+                      <p className="text-xs text-red-600 mt-1.5 font-bold flex items-center gap-1">
+                        <span className="w-1 h-1 rounded-full bg-red-500" /> {phoneError}
+                      </p>
                     ) : (
-                      <p className="text-xs text-gray-400 mt-1">10 أرقام تبدأ بـ 0 — بدون +213 (شركات التوصيل تقبل الأرقام فقط)</p>
+                      <p className="text-[11px] text-gray-400 mt-1.5">10 أرقام تبدأ بـ 0 — بدون +213 (شركات التوصيل تقبل الأرقام فقط)</p>
                     )}
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-700 mb-1 block">البريد الإلكتروني (اختياري)</label>
                     <input type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})}
-                      className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm" placeholder="example@email.com" />
+                      className={inputCls} placeholder="example@email.com" />
                   </div>
                 </div>
 
-                <div className="border-t border-gray-100" />
+                {/* 2: عنوان التسليم */}
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-5">
+                  <div className="flex items-center gap-2.5 mb-1">
+                    <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">2</span>
+                    <h3 className="font-extrabold text-gray-800 text-sm">عنوان التسليم</h3>
+                    <div className="flex-1 h-px bg-gray-100" />
+                  </div>
 
-                {/* عنوان التوصيل */}
-                <h2 className="font-bold text-gray-900 text-lg flex items-center gap-2"><MapPin size={20} className="text-primary" /> عنوان التوصيل</h2>
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">الولاية</label>
-                      <select required value={form.wilaya} onChange={e => setForm({...form, wilaya: e.target.value, city: ''})}
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm bg-white">
-                        <option value="">اختر الولاية</option>
-                        {Object.keys(ALGERIA_CITIES).map(w => <option key={w} value={w}>{w}</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">المدينة / البلدية</label>
-                      <select required value={form.city} onChange={e => setForm({...form, city: e.target.value})} disabled={!form.wilaya}
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm bg-white disabled:bg-gray-50 disabled:text-gray-400">
-                        <option value="">اختر البلدية</option>
-                        {form.wilaya && ALGERIA_CITIES[form.wilaya]?.map(c => <option key={c} value={c}>{c}</option>)}
-                      </select>
-                    </div>
+                  {/* الولاية والبلدية — قوائم مخصصة تنسدل للأسفل بنص أسود واضح */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <select required value={form.wilaya} onChange={e => setForm({...form, wilaya: e.target.value, city: ''})}
+                      className={`${inputCls} bg-white`}>
+                      <option value="">اختر الولاية</option>
+                      {Object.keys(ALGERIA_CITIES).map(w => <option key={w} value={w}>{w}</option>)}
+                    </select>
+                    <select required value={form.city} onChange={e => setForm({...form, city: e.target.value})} disabled={!form.wilaya}
+                      className={`${inputCls} ${!form.wilaya ? 'bg-gray-50 text-gray-400 cursor-not-allowed' : ''}`}>
+                      <option value="">اختر البلدية</option>
+                      {form.wilaya && ALGERIA_CITIES[form.wilaya]?.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
                   </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">نوع التوصيل</label>
-                    <div className="flex items-center gap-4 border border-gray-200 rounded-xl p-1 bg-gray-50">
-                      <label className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold cursor-pointer transition ${form.delivery_type === 'home' ? 'bg-white shadow-sm text-primary' : 'text-gray-500 hover:text-gray-700'}`}>
-                        <input type="radio" name="delivery_type" value="home" className="hidden" checked={form.delivery_type === 'home'} onChange={(e) => setForm({...form, delivery_type: e.target.value})} />
-                        <Truck size={18} /> توصيل للمنزل
-                      </label>
-                      <label className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold cursor-pointer transition ${form.delivery_type === 'desk' ? 'bg-white shadow-sm text-primary' : 'text-gray-500 hover:text-gray-700'}`}>
-                        <input type="radio" name="delivery_type" value="desk" className="hidden" checked={form.delivery_type === 'desk'} onChange={(e) => setForm({...form, delivery_type: e.target.value})} />
-                        <MapPin size={18} /> مكتب التوصيل (Stop Desk)
-                      </label>
-                    </div>
+                  {/* حقول إلزامية مخفية للتحقق من المتصفح */}
+                  <input type="text" required value={form.wilaya} onChange={() => {}} className="sr-only" tabIndex={-1} aria-hidden="true" />
+                  <input type="text" required value={form.city} onChange={() => {}} className="sr-only" tabIndex={-1} aria-hidden="true" />
+
+                  {/* نوع التوصيل */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className={`relative flex flex-col items-center gap-1.5 py-4 px-3 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${form.delivery_type === 'home'
+                      ? 'border-primary bg-primary/[0.06] shadow-md shadow-primary/10'
+                      : 'border-gray-200 hover:border-gray-300 bg-white hover:bg-gray-50/50'}`}>
+                      <input type="radio" name="delivery_type" value="home" className="hidden" checked={form.delivery_type === 'home'} onChange={(e) => setForm({...form, delivery_type: e.target.value})} />
+                      {form.delivery_type === 'home' && (
+                        <span className="absolute top-2 left-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center shadow-sm">
+                          <Check size={12} className="text-white" strokeWidth={3} />
+                        </span>
+                      )}
+                      <Truck size={22} className={form.delivery_type === 'home' ? 'text-primary' : 'text-gray-400'} />
+                      <span className={`text-sm font-extrabold ${form.delivery_type === 'home' ? 'text-primary' : 'text-gray-600'}`}>توصيل للمنزل</span>
+                      <span className="text-[11px] text-gray-400">حتى باب المنزل</span>
+                    </label>
+                    <label className={`relative flex flex-col items-center gap-1.5 py-4 px-3 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${form.delivery_type === 'desk'
+                      ? 'border-primary bg-primary/[0.06] shadow-md shadow-primary/10'
+                      : 'border-gray-200 hover:border-gray-300 bg-white hover:bg-gray-50/50'}`}>
+                      <input type="radio" name="delivery_type" value="desk" className="hidden" checked={form.delivery_type === 'desk'} onChange={(e) => setForm({...form, delivery_type: e.target.value})} />
+                      {form.delivery_type === 'desk' && (
+                        <span className="absolute top-2 left-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center shadow-sm">
+                          <Check size={12} className="text-white" strokeWidth={3} />
+                        </span>
+                      )}
+                      <Store size={22} className={form.delivery_type === 'desk' ? 'text-primary' : 'text-gray-400'} />
+                      <span className={`text-sm font-extrabold ${form.delivery_type === 'desk' ? 'text-primary' : 'text-gray-600'}`}>مكتب التوصيل</span>
+                      <span className="text-[11px] text-gray-400">استلام من المكتب</span>
+                    </label>
                   </div>
+
                   {form.delivery_type === 'home' && (
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">العنوان التفصيلي</label>
+                    <div className="relative animate-in slide-in-from-top-2 duration-200">
+                      <MapPin size={16} className="absolute right-4 top-4 text-gray-400 pointer-events-none" />
                       <textarea required rows={2} value={form.address} onChange={e => setForm({...form, address: e.target.value})}
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm resize-none" placeholder="رقم الشارع، الحي، المبنى..." />
+                        className={`${inputCls} resize-none`} placeholder="العنوان التفصيلي: رقم الشارع، الحي، المبنى..." />
                     </div>
                   )}
                 </div>
 
-                <div className="border-t border-gray-100" />
-
-                {/* ملاحظات */}
-                <div>
-                  <label className="text-sm font-medium text-gray-700 mb-1 block">ملاحظات (اختياري)</label>
+              {/* 3: ملاحظات */}
+              <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-4">
+                <div className="flex items-center gap-2.5 mb-1">
+                  <span className="w-6 h-6 rounded-full bg-gray-200 text-gray-500 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+                  <h3 className="font-extrabold text-gray-800 text-sm">ملاحظات <span className="text-gray-300 font-normal text-xs">(اختياري)</span></h3>
+                  <div className="flex-1 h-px bg-gray-100" />
+                </div>
+                <div className="relative">
+                  <StickyNote size={16} className="absolute right-4 top-4 text-gray-400 pointer-events-none" />
                   <textarea rows={2} value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm resize-none" placeholder="أي ملاحظات خاصة بطلبك..." />
+                    className={`${inputCls} resize-none`} placeholder="أي ملاحظات خاصة بطلبك (لون، مقاس، وقت الاتصال...)" />
                 </div>
+              </div>
 
-                {/* الملخص الرمادي + التأكيد — نهاية النموذج كما في المرجع */}
-                <div className="bg-gray-50 rounded-xl p-4 space-y-2 text-sm border border-gray-100">
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">المنتجات</span>
-                    <span className="font-semibold text-gray-800">{total().toLocaleString('fr-DZ')} دج</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">التوصيل ({form.delivery_type === 'desk' ? 'إلى المكتب' : 'للمنزل'})</span>
-                    {quoting ? (
-                      <span className="text-gray-400">جارٍ الحساب…</span>
-                    ) : deliveryFee === null ? (
-                      <span className="text-gray-400">اختر الولاية</span>
-                    ) : deliveryFee > 0 ? (
-                      <span className="font-semibold text-gray-800">{deliveryFee.toLocaleString('fr-DZ')} دج</span>
-                    ) : (
-                      <span className="text-green-600 font-semibold">مجاني</span>
-                    )}
-                  </div>
-                  <div className="flex justify-between items-center border-t border-gray-200 pt-2">
-                    <span className="font-bold text-gray-900">الإجمالي</span>
-                    <span className="font-extrabold text-xl text-primary">
-                      {(total() + (deliveryFee ?? 0)).toLocaleString('fr-DZ')} دج
-                    </span>
-                  </div>
+              {/* ملخص الطلب — إيصال */}
+              <div className="border-2 border-dashed border-gray-200 rounded-2xl p-5 md:p-6 space-y-4 bg-gradient-to-br from-gray-50/50 to-white/80">
+                <div className="text-xs font-extrabold text-gray-400 tracking-wide mb-1 flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center">
+                    <FileText size={12} className="text-gray-400" />
+                  </span>
+                  ملخص الطلب
                 </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600 line-clamp-1 ml-2">{items.map(i => i.name).join('، ')}</span>
+                  <span className="font-bold text-gray-900 shrink-0">{total().toLocaleString('fr-DZ')} دج</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600">التوصيل — {form.delivery_type === 'desk' ? 'مكتب' : 'منزل'}</span>
+                  {quoting ? (
+                    <span className="text-gray-400 text-xs flex items-center gap-1.5">
+                      <span className="w-3 h-3 border-2 border-gray-300 border-t-primary rounded-full animate-spin" /> جارٍ الحساب
+                    </span>
+                  ) : !form.wilaya ? (
+                    <span className="text-gray-400 text-xs">اختر الولاية أولاً</span>
+                  ) : deliveryFee !== null && deliveryFee > 0 ? (
+                    <span className="font-bold text-gray-900">{deliveryFee.toLocaleString('fr-DZ')} دج</span>
+                  ) : (
+                    <span className="text-emerald-600 font-extrabold">مجاني</span>
+                  )}
+                </div>
+                <div className="border-t-2 border-dashed border-gray-200 pt-4 flex justify-between items-center">
+                  <span className="font-extrabold text-gray-900">الإجمالي عند الاستلام</span>
+                  <span className="font-extrabold text-2xl text-primary tracking-tight">
+                    {(total() + (deliveryFee ?? 0)).toLocaleString('fr-DZ')} <span className="text-sm">دج</span>
+                  </span>
+                </div>
+              </div>
 
                 <button type="submit" disabled={loading || items.length === 0}
-                  className="w-full bg-primary hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed text-white py-4 rounded-2xl font-bold text-lg shadow-lg transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                  className="w-full bg-gradient-to-l from-primary to-primary/85 hover:to-primary disabled:opacity-60 disabled:cursor-not-allowed text-white py-4 rounded-2xl text-lg font-extrabold shadow-xl shadow-primary/30 transition-all hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/40 active:translate-y-0 flex items-center justify-center gap-2.5 focus:ring-2 focus:ring-primary/30 focus:outline-none">
                   {loading ? (
                     <div className="flex items-center gap-2"><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> جاري الإرسال...</div>
                   ) : (
-                    <><CheckCircle size={22} /> تأكيد الطلب</>
+                    <><CheckCircle size={22} /> تأكيد الطلب — الدفع عند الاستلام</>
                   )}
                 </button>
-              </div>
             </div>
 
           </div>

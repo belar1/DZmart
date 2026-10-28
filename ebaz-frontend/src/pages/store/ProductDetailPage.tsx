@@ -262,7 +262,7 @@ export default function ProductDetailPage() {
     }
   }
 
-  const inputCls = 'w-full border border-gray-200 rounded-xl pr-11 pl-4 py-3.5 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition text-sm text-gray-900 bg-gray-50/50 focus:bg-white placeholder:text-gray-400'
+  const inputCls = 'w-full border border-gray-200 rounded-xl pr-11 pl-4 py-3.5 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200 text-sm text-gray-900 bg-gray-50/50 focus:bg-white placeholder:text-gray-400 hover:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400'
 
   if (step === 'success') {
     return (
@@ -448,9 +448,9 @@ export default function ProductDetailPage() {
             <form onSubmit={handleOrder} className="p-6 md:p-7 space-y-6">
 
               {/* 1: بيانات التواصل */}
-              <div className="space-y-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+              <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-5">
+                <div className="flex items-center gap-2.5 mb-1">
+                  <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">1</span>
                   <h3 className="font-extrabold text-gray-800 text-sm">بيانات التواصل</h3>
                   <div className="flex-1 h-px bg-gray-100" />
                 </div>
@@ -487,9 +487,9 @@ export default function ProductDetailPage() {
               </div>
 
               {/* 2: عنوان التسليم */}
-              <div className="space-y-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+              <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-5">
+                <div className="flex items-center gap-2.5 mb-1">
+                  <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">2</span>
                   <h3 className="font-extrabold text-gray-800 text-sm">عنوان التسليم</h3>
                   <div className="flex-1 h-px bg-gray-100" />
                 </div>
@@ -518,10 +518,10 @@ export default function ProductDetailPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <label className={`relative flex flex-col items-center gap-1.5 py-4 px-3 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${orderForm.delivery_type === 'home'
                     ? 'border-primary bg-primary/[0.06] shadow-md shadow-primary/10'
-                    : 'border-gray-200 hover:border-gray-300 bg-white'}`}>
+                    : 'border-gray-200 hover:border-gray-300 bg-white hover:bg-gray-50/50'}`}>
                     <input type="radio" name="delivery_type" value="home" className="hidden" checked={orderForm.delivery_type === 'home'} onChange={(e) => setOrderForm({ ...orderForm, delivery_type: e.target.value })} />
                     {orderForm.delivery_type === 'home' && (
-                      <span className="absolute top-2 left-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
+                      <span className="absolute top-2 left-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center shadow-sm">
                         <Check size={12} className="text-white" strokeWidth={3} />
                       </span>
                     )}
@@ -531,10 +531,10 @@ export default function ProductDetailPage() {
                   </label>
                   <label className={`relative flex flex-col items-center gap-1.5 py-4 px-3 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${orderForm.delivery_type === 'desk'
                     ? 'border-primary bg-primary/[0.06] shadow-md shadow-primary/10'
-                    : 'border-gray-200 hover:border-gray-300 bg-white'}`}>
+                    : 'border-gray-200 hover:border-gray-300 bg-white hover:bg-gray-50/50'}`}>
                     <input type="radio" name="delivery_type" value="desk" className="hidden" checked={orderForm.delivery_type === 'desk'} onChange={(e) => setOrderForm({ ...orderForm, delivery_type: e.target.value })} />
                     {orderForm.delivery_type === 'desk' && (
-                      <span className="absolute top-2 left-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
+                      <span className="absolute top-2 left-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center shadow-sm">
                         <Check size={12} className="text-white" strokeWidth={3} />
                       </span>
                     )}
@@ -554,8 +554,8 @@ export default function ProductDetailPage() {
               </div>
 
               {/* 3: ملاحظات */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-2.5">
+              <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-4">
+                <div className="flex items-center gap-2.5 mb-1">
                   <span className="w-6 h-6 rounded-full bg-gray-200 text-gray-500 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
                   <h3 className="font-extrabold text-gray-800 text-sm">ملاحظات <span className="text-gray-300 font-normal text-xs">(اختياري)</span></h3>
                   <div className="flex-1 h-px bg-gray-100" />
@@ -568,8 +568,13 @@ export default function ProductDetailPage() {
               </div>
 
               {/* ملخص الطلب — إيصال */}
-              <div className="border-2 border-dashed border-gray-200 rounded-2xl p-5 space-y-3 bg-gray-50/50">
-                <div className="text-xs font-extrabold text-gray-400 tracking-wide mb-1">ملخص الطلب</div>
+              <div className="border-2 border-dashed border-gray-200 rounded-2xl p-5 md:p-6 space-y-4 bg-gradient-to-br from-gray-50/50 to-white/80">
+                <div className="text-xs font-extrabold text-gray-400 tracking-wide mb-1 flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center">
+                    <FileText size={12} className="text-gray-400" />
+                  </span>
+                  ملخص الطلب
+                </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600 line-clamp-1 ml-2">{product.name} × {qty}</span>
                   <span className="font-bold text-gray-900 shrink-0">{productTotal.toLocaleString('fr-DZ')} دج</span>
@@ -588,7 +593,7 @@ export default function ProductDetailPage() {
                     <span className="text-emerald-600 font-extrabold">مجاني</span>
                   )}
                 </div>
-                <div className="border-t-2 border-dashed border-gray-200 pt-3 flex justify-between items-center">
+                <div className="border-t-2 border-dashed border-gray-200 pt-4 flex justify-between items-center">
                   <span className="font-extrabold text-gray-900">الإجمالي عند الاستلام</span>
                   <span className="font-extrabold text-2xl text-primary tracking-tight">
                     {grandTotal.toLocaleString('fr-DZ')} <span className="text-sm">دج</span>
@@ -598,7 +603,7 @@ export default function ProductDetailPage() {
 
               {/* زر التأكيد */}
               <button type="submit" disabled={placing || !offer}
-                className="w-full bg-gradient-to-l from-primary to-primary/85 hover:to-primary disabled:opacity-60 disabled:cursor-not-allowed text-white py-4 rounded-2xl text-lg font-extrabold shadow-xl shadow-primary/30 transition-all hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/40 active:translate-y-0 flex items-center justify-center gap-2.5">
+                className="w-full bg-gradient-to-l from-primary to-primary/85 hover:to-primary disabled:opacity-60 disabled:cursor-not-allowed text-white py-4 rounded-2xl text-lg font-extrabold shadow-xl shadow-primary/30 transition-all hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/40 active:translate-y-0 flex items-center justify-center gap-2.5 focus:ring-2 focus:ring-primary/30 focus:outline-none">
                 {placing ? (
                   <><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> جاري إرسال الطلب...</>
                 ) : (
@@ -607,7 +612,7 @@ export default function ProductDetailPage() {
               </button>
 
               <button type="button" onClick={handleAddToCart} disabled={!offer}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl text-gray-500 font-bold hover:bg-gray-50 transition disabled:opacity-50 text-sm border border-transparent hover:border-gray-200">
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl text-gray-500 font-bold hover:bg-gray-50 transition disabled:opacity-50 text-sm border border-transparent hover:border-gray-200 focus:ring-2 focus:ring-gray-300 focus:outline-none">
                 {addedToCart ? <><Check size={18} className="text-emerald-500" /> تمت الإضافة للسلة!</> : <><ShoppingCart size={18} /> أو أضف إلى السلة واشتري لاحقاً</>}
               </button>
             </form>
