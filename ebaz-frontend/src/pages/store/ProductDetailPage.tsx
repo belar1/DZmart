@@ -262,7 +262,7 @@ export default function ProductDetailPage() {
     }
   }
 
-  const inputCls = 'w-full border border-gray-200 rounded-xl pr-11 pl-4 py-3.5 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200 text-sm text-gray-900 bg-gray-50/50 focus:bg-white placeholder:text-gray-400 hover:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400'
+  const inputCls = 'w-full rounded-xl pr-11 pl-4 py-3.5 bg-gray-100/80 border border-transparent outline-none focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200 text-sm text-gray-900 placeholder:text-gray-500 disabled:bg-gray-100 disabled:text-gray-400'
 
   if (step === 'success') {
     return (

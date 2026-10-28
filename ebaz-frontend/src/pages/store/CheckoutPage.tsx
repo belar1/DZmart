@@ -20,7 +20,10 @@ export default function CheckoutPage() {
   const [quoting, setQuoting] = useState(false)
   const [orderNumber, setOrderNumber] = useState('')
 
-  const inputCls = 'w-full border border-gray-200 rounded-xl px-4 py-3.5 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200 text-sm text-gray-900 bg-gray-50/50 focus:bg-white placeholder:text-gray-400 hover:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400'
+  // بطاقة حقل رمادية بلا إطار — مثل نموذج COD المرجعي
+  const inputCls = 'w-full rounded-xl px-4 py-3.5 bg-gray-100/80 border border-transparent outline-none focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200 text-sm text-gray-900 placeholder:text-gray-500 disabled:bg-gray-100 disabled:text-gray-400 cursor-text'
+  // نسخة بحجز مساحة للأيقونة اليمنى (RTL) — تمنع تداخل الأيقونة مع النص
+  const inputClsIcon = inputCls.replace('px-4 py-3.5', 'pr-11 pl-4 py-3.5')
 
   const supplierIds = [...new Set(items.map(i => i.supplier_id))]
 
@@ -217,12 +220,12 @@ export default function CheckoutPage() {
                     <div className="relative">
                       <User size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                       <input required value={form.first_name} onChange={e => setForm({...form, first_name: e.target.value})}
-                        className={inputCls} placeholder="الاسم الأول" />
+                        className={inputClsIcon} placeholder="الاسم الأول" />
                     </div>
                     <div className="relative">
                       <User size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                       <input required value={form.last_name} onChange={e => setForm({...form, last_name: e.target.value})}
-                        className={inputCls} placeholder="اللقب" />
+                        className={inputClsIcon} placeholder="اللقب" />
                     </div>
                   </div>
 
@@ -260,12 +263,12 @@ export default function CheckoutPage() {
                   {/* الولاية والبلدية — قوائم مخصصة تنسدل للأسفل بنص أسود واضح */}
                   <div className="grid grid-cols-2 gap-3">
                     <select required value={form.wilaya} onChange={e => setForm({...form, wilaya: e.target.value, city: ''})}
-                      className={`${inputCls} bg-white`}>
+                      className={`${inputCls} cursor-pointer appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%239ca3af%22 stroke-width=%223%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-left-4 bg-no-repeat pl-10`}>
                       <option value="">اختر الولاية</option>
                       {Object.keys(ALGERIA_CITIES).map(w => <option key={w} value={w}>{w}</option>)}
                     </select>
                     <select required value={form.city} onChange={e => setForm({...form, city: e.target.value})} disabled={!form.wilaya}
-                      className={`${inputCls} ${!form.wilaya ? 'bg-gray-50 text-gray-400 cursor-not-allowed' : ''}`}>
+                      className={`${inputCls} cursor-pointer appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%239ca3af%22 stroke-width=%223%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-left-4 bg-no-repeat pl-10 ${!form.wilaya ? 'text-gray-400 cursor-not-allowed' : ''}`}>
                       <option value="">اختر البلدية</option>
                       {form.wilaya && ALGERIA_CITIES[form.wilaya]?.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
