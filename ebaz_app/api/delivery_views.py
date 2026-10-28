@@ -180,6 +180,8 @@ def vendor_delivery_save(request, provider_id):
     """
     البائع يحفظ مفاتيح API الخاصة به لشركة توصيل
     Body: {"token": "xxx", "key": "yyy", "is_enabled": true}
+    التفعيل يُرفض إن نقص أي حقل إلزامي من تعريف الدرايفر — بلا تحقق
+    كانت الشركات تُفعَّل فارغة وتفشل الشحنة لاحقاً بعيداً عن العين.
     """
     supplier = _get_supplier(request)
     if not supplier:
@@ -190,6 +192,20 @@ def vendor_delivery_save(request, provider_id):
     is_enabled = request.data.get('is_enabled', True)
     # كل الحقول الأخرى هي credentials
     credentials = {k: v for k, v in request.data.items() if k != 'is_enabled'}
+
+    if is_enabled:
+        from ebaz_app.delivery import get_provider_class
+        cls = get_provider_class(provider.provider_id)
+        missing = [
+            field.get('label') or field['key']
+            for field in (cls.required_fields if cls else [])
+            if not str(credentials.get(field['key']) or '').strip()
+        ]
+        if missing:
+            return Response(
+                {'error': f"أكمل الحقول الإلزامية أولاً: {'، '.join(missing)}"},
+                status=400,
+            )
 
     setting, _ = VendorDeliverySetting.objects.update_or_create(
         supplier=supplier,
