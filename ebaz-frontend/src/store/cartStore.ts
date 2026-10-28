@@ -1,6 +1,13 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+export interface CartTier {
+  quantity: number
+  price: string
+  is_most_popular: boolean
+  savings: string
+}
+
 export interface CartItem {
   id: number
   name: string
@@ -9,6 +16,14 @@ export interface CartItem {
   image?: string
   vendor_name: string
   supplier_id: number
+  /** درجات عروض الكمية (باك العروض) — تُجلب تلقائياً إن غابت */
+  quantity_tiers?: CartTier[]
+}
+
+/** إجمالي السطر: سعر الدرجة إن طابقت الكمية، وإلا سعر الوحدة × الكمية */
+export const lineTotal = (item: CartItem): number => {
+  const tier = item.quantity_tiers?.find(t => t.quantity === item.quantity)
+  return tier ? Number(tier.price) : item.price * item.quantity
 }
 
 interface CartStore {
@@ -19,6 +34,8 @@ interface CartStore {
   clear: () => void
   total: () => number
   count: () => number
+  /** جلب درجات العروض للسلات القديمة أو المضافة من بطاقات بلا درجات */
+  hydrateTiers: () => Promise<void>
 }
 
 export const useCart = create<CartStore>()(
@@ -28,9 +45,9 @@ export const useCart = create<CartStore>()(
       addItem: (item) => {
         const existing = get().items.find((i) => i.id === item.id && i.supplier_id === item.supplier_id)
         if (existing) {
-          set({ items: get().items.map((i) => i.id === item.id && i.supplier_id === item.supplier_id ? { ...i, quantity: i.quantity + 1 } : i) })
+          set({ items: get().items.map((i) => i.id === item.id && i.supplier_id === item.supplier_id ? { ...i, quantity: i.quantity + 1, quantity_tiers: item.quantity_tiers ?? i.quantity_tiers } : i) })
         } else {
-          set({ items: [...get().items, { ...item, quantity: 1 }] })
+          set({ items: [...get().items, { ...item, quantity: item.quantity || 1 }] })
         }
       },
       removeItem: (id) => set({ items: get().items.filter((i) => i.id !== id) }),
@@ -42,8 +59,24 @@ export const useCart = create<CartStore>()(
         }
       },
       clear: () => set({ items: [] }),
-      total: () => get().items.reduce((sum, i) => sum + i.price * i.quantity, 0),
+      total: () => get().items.reduce((sum, i) => sum + lineTotal(i), 0),
       count: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
+      hydrateTiers: async () => {
+        const missing = get().items.filter(i => !i.quantity_tiers?.length)
+        await Promise.all(missing.map(async (item) => {
+          try {
+            const { default: api } = await import('../lib/api')
+            const res = await api.get(`/products/${item.id}/`)
+            const offer = (res.data.suppliers_available || [])
+              .find((o: { supplier_id: number }) => o.supplier_id === item.supplier_id)
+            if (offer?.quantity_tiers?.length) {
+              set({ items: get().items.map(i =>
+                i.id === item.id && i.supplier_id === item.supplier_id
+                  ? { ...i, quantity_tiers: offer.quantity_tiers } : i) })
+            }
+          } catch { /* سلة تتبع بدون درجات — لا شيء ينكسر */ }
+        }))
+      },
     }),
     { name: 'ebaz-cart' }
   )

@@ -145,7 +145,7 @@ export default function ProductDetailPage() {
 
   const handleAddToCart = () => {
     if (!offer) return
-    addItem({ id: product.id, name: product.name, price, quantity: qty, image: gallery[0], vendor_name: offer.supplier_name, supplier_id: offer.supplier_id })
+    addItem({ id: product.id, name: product.name, price, quantity: qty, image: gallery[0], vendor_name: offer.supplier_name, supplier_id: offer.supplier_id, quantity_tiers: offer.quantity_tiers })
     setAddedToCart(true)
     setTimeout(() => setAddedToCart(false), 2000)
   }

@@ -1,9 +1,13 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, Package } from 'lucide-react'
-import { useCart } from '../../store/cartStore'
+import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, Package, Zap } from 'lucide-react'
+import { useCart, lineTotal } from '../../store/cartStore'
 
 export default function CartPage() {
-  const { items, removeItem, updateQty, total, clear } = useCart()
+  const { items, removeItem, updateQty, total, clear, hydrateTiers } = useCart()
+
+  // سلات قديمة أو منتجات أضيفت من البطاقات — نجيب درجات عروضها
+  useEffect(() => { hydrateTiers() }, [])
 
   if (items.length === 0) {
     return (
@@ -51,7 +55,7 @@ export default function CartPage() {
                   </Link>
                   <div className="text-xs text-gray-400 mt-1 mb-3">البائع: {item.vendor_name}</div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xl font-extrabold text-primary">{(item.price * item.quantity).toLocaleString('fr-DZ')} دج</span>
+                    <span className="text-xl font-extrabold text-primary">{lineTotal(item).toLocaleString('fr-DZ')} دج</span>
                     <div className="flex items-center gap-3">
                       <div className="flex items-center gap-1 border border-gray-200 rounded-xl p-1">
                         <button onClick={() => updateQty(item.id, item.quantity - 1)} className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-gray-100 transition">
@@ -67,6 +71,33 @@ export default function CartPage() {
                       </button>
                     </div>
                   </div>
+
+                  {/* عروض الكمية — تحت محدد الكمية مباشرة */}
+                  {(item.quantity_tiers?.length ?? 0) > 0 && (
+                    <div className="mt-3 pt-3 border-t border-dashed border-gray-100">
+                      <div className="text-[11px] font-extrabold text-gray-400 mb-2 flex items-center gap-1">
+                        <Zap size={12} className="text-primary" /> عروض الكمية — اختر ووفر:
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {item.quantity_tiers!.map(t => {
+                          const active = item.quantity === t.quantity
+                          const label = t.quantity === 1 ? 'قطعة' : t.quantity === 2 ? 'قطعتان' : `${t.quantity} قطع`
+                          const savings = Number(t.savings)
+                          return (
+                            <button key={t.quantity} onClick={() => updateQty(item.id, t.quantity)}
+                              className={`px-3 py-1.5 rounded-full text-xs font-extrabold border-2 transition-all ${active
+                                ? 'border-primary bg-primary text-white shadow-sm'
+                                : 'border-gray-200 text-gray-700 bg-white hover:border-primary hover:text-primary'}`}>
+                              {label} · <span dir="ltr">{Number(t.price).toLocaleString('fr-DZ')}</span> دج
+                              {savings > 0 && !active && (
+                                <span className="text-emerald-600"> · وفّر {savings.toLocaleString('fr-DZ')}</span>
+                              )}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
@@ -80,7 +111,7 @@ export default function CartPage() {
                 {items.map(item => (
                   <div key={item.id} className="flex justify-between text-sm text-gray-600">
                     <span className="line-clamp-1 flex-1 ml-4">{item.name} ×{item.quantity}</span>
-                    <span className="font-medium shrink-0">{(item.price * item.quantity).toLocaleString('fr-DZ')} دج</span>
+                    <span className="font-medium shrink-0">{lineTotal(item).toLocaleString('fr-DZ')} دج</span>
                   </div>
                 ))}
               </div>

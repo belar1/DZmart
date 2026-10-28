@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle, MapPin, Phone, User, ShoppingBag, ChevronRight, Truck, Check, Store, StickyNote, FileText, ShieldCheck } from 'lucide-react'
-import { useCart } from '../../store/cartStore'
+import { useCart, lineTotal } from '../../store/cartStore'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
 import { useAbandonTracking } from '../../lib/abandonment'
 import SearchSelect from '../../components/ui/search-select'
 import api from '../../lib/api'
 
 export default function CheckoutPage() {
-  const { items, total, clear } = useCart()
+  const { items, total, clear, hydrateTiers } = useCart()
   const [step, setStep] = useState<'form' | 'success'>('form')
   const [loading, setLoading] = useState(false)
   const [form, setForm] = useState({
@@ -45,6 +45,9 @@ export default function CheckoutPage() {
   })
 
   useEffect(() => { scheduleCapture() }, [form, items, scheduleCapture])
+
+  // إجماليات سلة قديمة أو مضافة من بطاقات بلا درجات — نجيبها فوراً
+  useEffect(() => { hydrateTiers() }, [])
 
   // جلب تعريفة التوصيل عند تغيّر الولاية أو نوع التوصيل
   useEffect(() => {
@@ -191,7 +194,7 @@ export default function CheckoutPage() {
                         {item.vendor_name && <p className="text-xs text-gray-400 mt-0.5">{item.vendor_name}</p>}
                         <p className="text-xs text-gray-500 mt-1">الكمية: {item.quantity}</p>
                       </div>
-                      <span className="text-sm font-bold shrink-0 text-gray-800">{(item.price * item.quantity).toLocaleString('fr-DZ')} دج</span>
+                      <span className="text-sm font-bold shrink-0 text-gray-800">{lineTotal(item).toLocaleString('fr-DZ')} دج</span>
                     </div>
                   ))}
                 </div>
@@ -363,7 +366,7 @@ export default function CheckoutPage() {
                     <span className="text-gray-600 line-clamp-1 ml-2">
                       {i.name} <span className="font-extrabold text-gray-900" dir="ltr">× {i.quantity}</span>
                     </span>
-                    <span className="font-bold text-gray-900 shrink-0">{(i.price * i.quantity).toLocaleString('fr-DZ')} دج</span>
+                    <span className="font-bold text-gray-900 shrink-0">{lineTotal(i).toLocaleString('fr-DZ')} دج</span>
                   </div>
                 ))}
                 <div className="flex justify-between text-sm">
