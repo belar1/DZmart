@@ -4,9 +4,8 @@ import { ShoppingCart, Store, ChevronLeft, Star, Truck, ShieldCheck, Headphones,
 import { useCart } from '../../store/cartStore'
 import api from '../../lib/api'
 import MobileAutoSlider from '../../components/ui/MobileAutoSlider'
-import AdSlider from '../../components/layouts/AdSlider'
 import AdHeroCarousel from '../../components/ads/AdHeroCarousel'
-import { AdCountdownCard, type AdData } from '../../components/ads/AdBanners'
+import { type AdData } from '../../components/ads/AdBanners'
 
 interface CategoryItem {
   id: number
@@ -30,18 +29,15 @@ export default function HomePage() {
   const { addItem } = useCart()
   const navigate = useNavigate()
   const [categories, setCategories] = useState<CategoryItem[]>([])
-  // إعلانات الإدارة — تنقسم: بطاقة عد تنازلي + سلايدر
-  const [countdownAds, setCountdownAds] = useState<AdData[]>([])
-  const [carouselAds, setCarouselAds] = useState<AdData[]>([])
+  // إعلانات الإدارة — سلايدر أفقي واحد داخل بطاقة الـHero
+  const [ads, setAds] = useState<AdData[]>([])
 
   useEffect(() => {
     api.get('/ads/')
       .then(res => {
-        const now = Date.now()
         const list: AdData[] = (res.data || []).filter((a: AdData & { is_active?: boolean }) =>
           a.image_url || a.headline)
-        setCountdownAds(list.filter(a => a.ends_at && new Date(a.ends_at).getTime() > now))
-        setCarouselAds(list.filter(a => !a.ends_at))
+        setAds(list)
       })
       .catch(() => {})
   }, [])
@@ -89,8 +85,13 @@ export default function HomePage() {
           <div className="absolute -bottom-28 -right-16 w-80 h-80 bg-cyan-300/10 rounded-full blur-3xl"></div>
 
           <div className="relative z-10 space-y-3 md:space-y-6">
-            {/* سلايدر الإعلانات — مدمج داخل البطاقة */}
-            <AdSlider />
+
+            {/* سلايدر الإعلانات — فوق العنوان مباشرة، شرائح أفقية */}
+            {ads.length > 0 && (
+              <div className="relative z-10">
+                <AdHeroCarousel ads={ads} />
+              </div>
+            )}
 
             <div className="text-center max-w-2xl mx-auto space-y-2 md:space-y-4">
               <h1 className="text-xl sm:text-2xl md:text-5xl font-extrabold leading-snug tracking-tight">
@@ -129,21 +130,12 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
+
           </div>
         </div>
       </section>
 
       {/* Features Bar — نُقل داخل بطاقة الـ Hero أعلاه */}
-
-      {/* إعلانات الإدارة — بطاقة عد تنازلي + سلايدر (تشريح المرجع: نص محصور + صورة حرة) */}
-      {(countdownAds.length > 0 || carouselAds.length > 0) && (
-        <section className="pt-8 md:pt-10 bg-white">
-          <div className="container mx-auto px-4 space-y-6 md:space-y-8">
-            {countdownAds.length > 0 && <AdCountdownCard ad={countdownAds[0]} />}
-            {carouselAds.length > 0 && <AdHeroCarousel ads={carouselAds} />}
-          </div>
-        </section>
-      )}
 
       {/* Categories — من لوحة الإدارة، سلايدر تلقائي على جميع المقاسات */}
       {categories.length > 0 && (

@@ -21,10 +21,10 @@ const CTABtn = ({ ad, dark }: { ad: AdData; dark?: boolean }) => {
   if (!ad.button_text || !ad.cta_url) return null
   return (
     <Link to={ad.cta_url}
-      className={`inline-flex items-center gap-2 py-3 px-9 rounded-xl font-bold text-sm transition-all duration-200 hover:-translate-y-0.5 shadow-lg ${dark
-        ? 'bg-gray-900 text-white hover:bg-gray-800'
-        : 'bg-primary text-white hover:bg-primary/90'}`}>
-      {ad.button_text}
+      className={`inline-flex items-center gap-2 py-3.5 px-8 rounded-xl font-extrabold text-sm sm:text-base transition-all duration-200 hover:-translate-y-0.5 shadow-lg ${dark
+        ? 'bg-gray-900 text-white hover:bg-gray-800 shadow-gray-900/20'
+        : 'bg-primary text-white hover:bg-primary/90 shadow-primary/25'}`}>
+      {ad.button_text} <span aria-hidden>←</span>
     </Link>
   )
 }
@@ -36,7 +36,7 @@ export function AdCountdownCard({ ad }: { ad: AdData }) {
       {/* صورة الإعلان — مطلقة على أرضية البطاقة يساراً (مرآة المرجع)، خلف النص */}
       {ad.image_url && (
         <img src={ad.image_url} alt={ad.headline || ''}
-          className="absolute bottom-0 left-2 lg:left-10 h-[75%] max-h-[320px] w-auto max-w-[45%] object-contain object-bottom opacity-95 pointer-events-none select-none" />
+          className="absolute bottom-0 left-2 lg:left-12 h-[72%] w-auto max-w-[42%] object-contain object-bottom drop-shadow-xl pointer-events-none select-none" />
       )}
 
       {/* النص — عرض أقصى 422px، لا يمتد فوق الصورة */}
@@ -85,11 +85,11 @@ export function AdSlide({ ad }: { ad: AdData }) {
         </div>
       </div>
 
-      {/* الصورة — أبعاد ثابتة 320×400 كما في المرجع */}
+      {/* الصورة — أبعاد ثابتة كما في المرجع، تُعرض كما رُفعت */}
       {ad.image_url && (
         <div className="shrink-0">
           <img src={ad.image_url} alt={ad.headline || ''}
-            className="w-[240px] h-[300px] sm:w-[280px] sm:h-[350px] lg:w-[320px] lg:h-[400px] object-cover rounded-2xl shadow-lg" />
+            className="w-[220px] h-[275px] sm:w-[260px] sm:h-[325px] lg:w-[300px] lg:h-[375px] object-cover rounded-2xl shadow-xl shadow-gray-300/60 border border-gray-100" />
         </div>
       )}
     </div>

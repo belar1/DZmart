@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { AdSlide, type AdData } from './AdBanners'
+import { AdSlide, AdCountdownCard, type AdData } from './AdBanners'
 
 /**
  * سلايدر الإعلانات الرئيسي — تشغيل تلقائي + نقاط + أسهم عند التحويم.
@@ -25,11 +25,13 @@ export default function AdHeroCarousel({ ads, intervalMs = 5000 }: { ads: AdData
     <div className="relative overflow-hidden rounded-3xl bg-white border border-gray-100 shadow-sm"
       onMouseEnter={() => { paused.current = true }}
       onMouseLeave={() => { paused.current = false }}>
-      {/* الشرائح */}
+      {/* الشرائح — أفقياً: كل إعلان بطاقة بيضاء داخل بطاقة الـHero الداكنة */}
       <div className="flex transition-transform duration-500 ease-out" style={{ transform: `translateX(${index * 100}%)` }}>
         {ads.map(ad => (
-          <div key={ad.id} className="w-full shrink-0">
-            <AdSlide ad={ad} />
+          <div key={ad.id} className="w-full shrink-0 p-0.5">
+            <div className="bg-white rounded-2xl overflow-hidden">
+              {ad.ends_at ? <AdCountdownCard ad={ad} /> : <AdSlide ad={ad} />}
+            </div>
           </div>
         ))}
       </div>
