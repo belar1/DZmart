@@ -891,7 +891,7 @@ class Advertisement(models.Model):
     image = models.ImageField(
         upload_to='ads/',
         verbose_name=_('الصورة'),
-        help_text=_('تُعالج تلقائياً إلى بانر 1600×480 دون قصّ النصوص: الصور القريبة من المقاس تُقص قليلاً من الوسط، وغيرها تُعرض كاملة فوق خلفية مموهة. المقاس المثالي للرفع: 1600×480')
+        help_text=_('تُعرض كما رُفعت داخل منطقة الصورة في البطاقة — الأنسب: صورة عمودية/مربعة نظيفة 600×750')
     )
     caption = models.CharField(
         max_length=100, blank=True,
@@ -928,6 +928,11 @@ class Advertisement(models.Model):
         verbose_name=('ينتهي في (عد تنازلي)'),
         help_text=_('اختياري — عند ضبطه يُعرض الإعلان بطاقة العد التنازلي الحي')
     )
+    bg_color = models.CharField(
+        max_length=9, blank=True,
+        verbose_name=('لون خلفية الإعلان'),
+        help_text=_('اختياري — كود لون (يُختار من المنتقي). فارغ = خلفية بيضاء افتراضية')
+    )
     is_active = models.BooleanField(
         default=True, verbose_name=_('نشط'),
         help_text=_('إذا لم يوجد أي إعلان نشط يختفي السلايدر من الواجهة')
@@ -944,75 +949,6 @@ class Advertisement(models.Model):
 
     def __str__(self):
         return self.title or f"إعلان #{self.pk}"
-
-    BANNER_SIZE = (1600, 480)
-
-    def _process_banner_image(self):
-        """يوحّد صورة الإعلان إلى بانر 1600×480 عند الرفع مع الحفاظ على النصوص:
-        - الشفافية تُدمج فوق خلفية بيضاء.
-        - الصور القريبة من نسبة البانر (±20%) تُقص قليلاً من الوسط فقط.
-        - أي صورة أخرى (مربعة/طولية/مختلفة) تُعرض كاملة دون قصّ فوق خلفية مموهة مشتقّة منها،
-          حتى لا تُقطع النصوص الترويجية المكتوبة عليها.
-        """
-        from PIL import Image, ImageOps, ImageFilter
-        from django.core.files.base import ContentFile
-
-        target_w, target_h = self.BANNER_SIZE
-        target_ar = target_w / target_h
-        try:
-            self.image.seek(0)
-            pil = Image.open(self.image)
-            pil.load()
-        except Exception:
-            return
-
-        pil = ImageOps.exif_transpose(pil)
-        if pil.size == (target_w, target_h):
-            return  # معالجة سابقاً — تجنب إعادة الترميز
-
-        # دمج الشفافية فوق أبيض
-        if pil.mode in ('RGBA', 'LA', 'PA') or (pil.mode == 'P' and 'transparency' in pil.info):
-            pil = pil.convert('RGBA')
-            flat = Image.new('RGB', pil.size, (255, 255, 255))
-            flat.paste(pil, mask=pil.getchannel('A'))
-        else:
-            flat = pil.convert('RGB')
-
-        w, h = flat.size
-        aspect = w / max(h, 1)
-        if w >= 900 and 0.8 <= (aspect / target_ar) <= 1.2:
-            # قريبة من مقاس البانر — قصّ خفيف من الوسط لا يضرّ بالنصوص
-            out = ImageOps.fit(flat, (target_w, target_h), Image.LANCZOS)
-        else:
-            # عرض كامل بدون قصّ — خلفية مموهة + الصورة في الوسط
-            out = flat.resize((target_w, target_h)).filter(ImageFilter.GaussianBlur(48))
-            scale = min((target_w * 0.92) / w, (target_h * 0.86) / h)
-            scale = min(scale, 2.5)  # لا نكبّر الشعارات الصغيرة أكثر من اللازم
-            fg_w, fg_h = max(1, round(w * scale)), max(1, round(h * scale))
-            fg = flat.resize((fg_w, fg_h), Image.LANCZOS)
-            out.paste(fg, ((target_w - fg_w) // 2, (target_h - fg_h) // 2))
-
-        buf = io.BytesIO()
-        name = os.path.basename(self.image.name or 'ad')
-        if name.lower().endswith('.png'):
-            out.save(buf, 'PNG')
-        elif name.lower().endswith('.webp'):
-            out.save(buf, 'WEBP', quality=88)
-        else:
-            out.save(buf, 'JPEG', quality=88)
-        buf.seek(0)
-
-        try:
-            if self.image.storage.exists(self.image.name):
-                self.image.storage.delete(self.image.name)
-        except Exception:
-            pass
-        self.image.save(name, ContentFile(buf.getvalue()), save=False)
-
-    def save(self, *args, **kwargs):
-        if self.image:
-            self._process_banner_image()
-        super().save(*args, **kwargs)
 
     @property
     def is_currently_active(self):

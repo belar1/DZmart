@@ -2,6 +2,7 @@
 """
 إدارة Django لتطبيق ebaz - مع ثيم Unfold العصري
 """
+from django import forms
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 from django.utils.html import format_html
@@ -382,9 +383,19 @@ class AbandonedCheckoutAdmin(ModelAdmin):
     compressed_fields = True
 
 
+class AdvertisementForm(forms.ModelForm):
+    class Meta:
+        model = Advertisement
+        fields = '__all__'
+        widgets = {
+            'bg_color': forms.TextInput(attrs={'type': 'color'}),
+        }
+
+
 @admin.register(Advertisement)
 class AdvertisementAdmin(ModelAdmin):
-    list_display = ['image_preview', 'title', 'headline', 'button_text', 'ends_at', 'is_active', 'sort_order']
+    form = AdvertisementForm
+    list_display = ['image_preview', 'title', 'headline', 'bg_color_swatch', 'button_text', 'ends_at', 'is_active', 'sort_order']
     list_display_links = ['image_preview', 'title']
     list_filter = ['is_active']
     search_fields = ['title', 'headline', 'caption']
@@ -396,6 +407,12 @@ class AdvertisementAdmin(ModelAdmin):
     def image_preview(self, obj):
         if obj.image:
             return format_html('<img src="{}" style="height:44px;width:auto;border-radius:8px;object-fit:cover;" />', obj.image.url)
+        return '—'
+
+    @admin.display(description=_('الخلفية'))
+    def bg_color_swatch(self, obj):
+        if obj.bg_color:
+            return format_html('<span style="display:inline-block;width:22px;height:22px;border-radius:6px;background:{};border:1px solid #ddd"></span>', obj.bg_color)
         return '—'
 
     @admin.action(description=_('تفعيل الإعلانات المحددة'))
@@ -410,7 +427,7 @@ class AdvertisementAdmin(ModelAdmin):
 
     fieldsets = (
         (_('محتوى الإعلان'), {
-            'fields': ('title', 'image', 'subtitle', 'headline', 'caption', 'link', 'button_text', 'product')
+            'fields': ('title', 'image', 'subtitle', 'headline', 'caption', 'link', 'button_text', 'product', 'bg_color')
         }),
         (_('العد التنازلي (اختياري)'), {
             'fields': ('ends_at',),

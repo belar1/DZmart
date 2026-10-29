@@ -15,13 +15,14 @@ export interface AdData {
   button_text: string
   cta_url: string | null
   ends_at: string | null
+  bg_color: string | null
 }
 
 const CTABtn = ({ ad, dark }: { ad: AdData; dark?: boolean }) => {
   if (!ad.button_text || !ad.cta_url) return null
   return (
     <Link to={ad.cta_url}
-      className={`inline-flex items-center gap-2 py-3.5 px-8 rounded-xl font-extrabold text-sm sm:text-base transition-all duration-200 hover:-translate-y-0.5 shadow-lg ${dark
+      className={`inline-flex items-center gap-2 py-2.5 px-6 rounded-lg font-bold text-xs sm:text-sm transition-all duration-200 hover:-translate-y-0.5 shadow-md ${dark
         ? 'bg-gray-900 text-white hover:bg-gray-800 shadow-gray-900/20'
         : 'bg-primary text-white hover:bg-primary/90 shadow-primary/25'}`}>
       {ad.button_text} <span aria-hidden>←</span>
@@ -32,11 +33,13 @@ const CTABtn = ({ ad, dark }: { ad: AdData; dark?: boolean }) => {
 /** بطاقة العد التنازلي — للإعلانات التي لها ends_at */
 export function AdCountdownCard({ ad }: { ad: AdData }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-primary/[0.07] via-primary/[0.04] to-gray-50 border border-gray-100 shadow-sm p-6 sm:p-10 lg:p-12 min-h-[300px]">
+    <div
+      style={ad.bg_color ? { backgroundColor: ad.bg_color } : undefined}
+      className={`relative overflow-hidden rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 lg:p-8 ${ad.bg_color ? '' : 'bg-gradient-to-l from-primary/[0.07] via-primary/[0.04] to-gray-50'}`}>
       {/* صورة الإعلان — مطلقة على أرضية البطاقة يساراً (مرآة المرجع)، خلف النص */}
       {ad.image_url && (
         <img src={ad.image_url} alt={ad.headline || ''}
-          className="absolute bottom-0 left-2 lg:left-12 h-[72%] w-auto max-w-[42%] object-contain object-bottom drop-shadow-xl pointer-events-none select-none" />
+          className="absolute bottom-0 left-2 lg:left-8 h-[62%] w-auto max-w-[38%] object-contain object-bottom drop-shadow-xl pointer-events-none select-none" />
       )}
 
       {/* النص — عرض أقصى 422px، لا يمتد فوق الصورة */}
@@ -45,7 +48,7 @@ export function AdCountdownCard({ ad }: { ad: AdData }) {
           <span className="block text-primary font-bold text-sm mb-2.5">{ad.subtitle}</span>
         )}
         {ad.headline && (
-          <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 mb-2.5 leading-snug">
+          <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 mb-2 leading-snug">
             {ad.headline}
           </h2>
         )}
@@ -66,21 +69,21 @@ export function AdCountdownCard({ ad }: { ad: AdData }) {
 /** شريحة سلايدر الإعلانات — عمودان: نص يمين بعرض أقصى 394px + صورة ثابتة 320×400 يساراً */
 export function AdSlide({ ad }: { ad: AdData }) {
   return (
-    <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-6 sm:gap-4 py-6 sm:py-8">
+    <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-4 sm:gap-3 py-4 sm:py-5">
       {/* النص — محصور، لا يمتد نحو الصورة */}
       <div className="w-full max-w-[394px] px-5 sm:pr-6 lg:pr-10">
         {ad.subtitle && (
-          <span className="block text-primary font-bold text-sm mb-3">{ad.subtitle}</span>
+          <span className="block text-primary font-bold text-xs mb-2">{ad.subtitle}</span>
         )}
         {ad.headline && (
-          <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-gray-900 mb-3 leading-snug">
+          <h2 className="text-lg sm:text-xl lg:text-2xl font-extrabold text-gray-900 mb-2 leading-snug">
             {ad.headline}
           </h2>
         )}
         {ad.caption && (
-          <p className="text-gray-500 text-sm sm:text-base leading-relaxed line-clamp-3">{ad.caption}</p>
+          <p className="text-gray-500 text-xs sm:text-sm leading-relaxed line-clamp-2">{ad.caption}</p>
         )}
-        <div className="mt-8">
+        <div className="mt-5">
           <CTABtn ad={ad} dark />
         </div>
       </div>
@@ -89,7 +92,7 @@ export function AdSlide({ ad }: { ad: AdData }) {
       {ad.image_url && (
         <div className="shrink-0">
           <img src={ad.image_url} alt={ad.headline || ''}
-            className="w-[220px] h-[275px] sm:w-[260px] sm:h-[325px] lg:w-[300px] lg:h-[375px] object-cover rounded-2xl shadow-xl shadow-gray-300/60 border border-gray-100" />
+            className="w-[170px] h-[212px] sm:w-[210px] sm:h-[262px] lg:w-[240px] lg:h-[300px] object-cover rounded-xl shadow-lg shadow-gray-300/60 border border-gray-100" />
         </div>
       )}
     </div>

@@ -618,7 +618,7 @@ class AdvertisementSerializer(serializers.ModelSerializer):
     class Meta:
         model = Advertisement
         fields = ['id', 'title', 'image_url', 'link', 'caption',
-                  'headline', 'subtitle', 'button_text', 'cta_url', 'ends_at']
+                  'headline', 'subtitle', 'button_text', 'cta_url', 'ends_at', 'bg_color']
 
     def get_image_url(self, obj):
         return obj.image.url if obj.image else None
