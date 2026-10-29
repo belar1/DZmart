@@ -29,7 +29,9 @@ export default function AdHeroCarousel({ ads, intervalMs = 5000 }: { ads: AdData
       <div className="flex transition-transform duration-500 ease-out" style={{ transform: `translateX(${index * 100}%)` }}>
         {ads.map(ad => (
           <div key={ad.id} className="w-full shrink-0 p-0.5">
-            <div className="bg-white rounded-2xl overflow-hidden">
+            {/* لون الخلفية من الإدارة — يغلب الأبيض، ولكل شريحة لونها الخاص */}
+            <div className="rounded-2xl overflow-hidden"
+              style={{ backgroundColor: ad.bg_color || '#ffffff' }}>
               {ad.ends_at ? <AdCountdownCard ad={ad} /> : <AdSlide ad={ad} />}
             </div>
           </div>
