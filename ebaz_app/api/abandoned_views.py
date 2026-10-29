@@ -110,7 +110,8 @@ def capture_upsert(request):
         customer = Customer.objects.create(user=user)
 
     record, created = AbandonedCheckout.objects.update_or_create(
-        session_key=session_key,
+        # نطاق المفتاح لكل مستخدم: معرفة مفتاح شخص آخر لا تتيح العبث بسجلّه
+        session_key=f"{user.pk}:{session_key}",
         defaults={
             # السلات متعددة البائعين: أول منتج يحدد البائع المالك
             'supplier_id': verified[0]['supplier_id'],

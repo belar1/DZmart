@@ -159,9 +159,10 @@ class SupplierViewSet(viewsets.ModelViewSet):
         ).select_related('order', 'product').order_by('-order__created_on')
         orders_ids = lines.values_list('order_id', flat=True).distinct()
         orders = Order.objects.filter(id__in=orders_ids).prefetch_related('lines')
-        if staff_role:
-            # المساعد: طلباته المكلَّف بها فقط
+        if staff_role == 'orders':
+            # مساعد الطلبات: طلباته المكلَّف بها فقط
             orders = orders.filter(assigned_to=request.user)
+        # المساعد الكامل ('full'): كل طلبات بائعه — كما تفُّق التصميم
         serializer = OrderSerializer(orders, many=True, context={'request': request})
         return Response(serializer.data)
 
@@ -406,6 +407,10 @@ class SuppliedProductViewSet(viewsets.ModelViewSet):
             qs = base.all()
         elif hasattr(user, 'supplier'):
             qs = base.filter(supplier=user.supplier)
+        elif getattr(user, 'staff_of', None) and user.staff_of.is_active \
+                and user.staff_of.role == 'full':
+            # المساعد بصلاحية التحكم الكامل: منتجات بائعه
+            qs = base.filter(supplier=user.staff_of.supplier)
         else:
             return base.none()
         if self.request.query_params.get('supplier'):
@@ -508,9 +513,13 @@ class OrderViewSet(viewsets.ModelViewSet):
         except Supplier.DoesNotExist:
             pass
         supplier, staff_role = effective_supplier(self.request)
-        if supplier and staff_role:
+        if supplier and staff_role == 'orders':
+            # مساعد الطلبات: طلبات بائعه المسندة إليه فقط
             qs |= Order.objects.filter(
                 lines__supplier=supplier, assigned_to=user)
+        elif supplier and staff_role == 'full':
+            # المساعد الكامل: كل طلبات البائع
+            qs |= Order.objects.filter(lines__supplier=supplier)
         return qs.prefetch_related('lines')
 
     def _can_manage_order(self, request, order) -> bool:
@@ -520,7 +529,9 @@ class OrderViewSet(viewsets.ModelViewSet):
             return True
         supplier, staff_role = effective_supplier(request)
         if supplier and staff_role:
-            return order.assigned_to_id == request.user.pk
+            if staff_role == 'orders':
+                return order.assigned_to_id == request.user.pk
+            return True  # المساعد الكامل يدير كل طلبات بائعه
         try:
             supplier = request.user.supplier
         except Supplier.DoesNotExist:
