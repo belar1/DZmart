@@ -613,12 +613,20 @@ class CommuneSerializer(serializers.ModelSerializer):
 
 class AdvertisementSerializer(serializers.ModelSerializer):
     image_url = serializers.SerializerMethodField()
+    cta_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Advertisement
-        fields = ['id', 'title', 'image_url', 'link', 'caption']
+        fields = ['id', 'title', 'image_url', 'link', 'caption',
+                  'headline', 'subtitle', 'button_text', 'cta_url', 'ends_at']
 
     def get_image_url(self, obj):
         return obj.image.url if obj.image else None
+
+    def get_cta_url(self, obj):
+        """وجهة الزر: صفحة المنتج المرتبط أولاً ثم الرابط اليدوي"""
+        if obj.product_id:
+            return f"/products/{obj.product.slug or obj.product_id}"
+        return obj.link or None
 
 # Add these at the end of the file

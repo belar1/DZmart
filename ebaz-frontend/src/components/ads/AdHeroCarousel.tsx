@@ -1,0 +1,60 @@
+import { useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { AdSlide, type AdData } from './AdBanners'
+
+/**
+ * سلايدر الإعلانات الرئيسي — تشغيل تلقائي + نقاط + أسهم عند التحويم.
+ * خفيف بلا مكتبات: مؤشر حالة + انتقال انزلاق.
+ */
+export default function AdHeroCarousel({ ads, intervalMs = 5000 }: { ads: AdData[]; intervalMs?: number }) {
+  const [index, setIndex] = useState(0)
+  const paused = useRef(false)
+  const count = ads.length
+
+  useEffect(() => {
+    if (count <= 1) return
+    const timer = setInterval(() => {
+      if (!paused.current && !document.hidden) setIndex(i => (i + 1) % count)
+    }, intervalMs)
+    return () => clearInterval(timer)
+  }, [count, intervalMs])
+
+  if (count === 0) return null
+
+  return (
+    <div className="relative overflow-hidden rounded-3xl bg-white border border-gray-100 shadow-sm"
+      onMouseEnter={() => { paused.current = true }}
+      onMouseLeave={() => { paused.current = false }}>
+      {/* الشرائح */}
+      <div className="flex transition-transform duration-500 ease-out" style={{ transform: `translateX(${index * 100}%)` }}>
+        {ads.map(ad => (
+          <div key={ad.id} className="w-full shrink-0">
+            <AdSlide ad={ad} />
+          </div>
+        ))}
+      </div>
+
+      {/* أسهم — تظهر عند التحويم على الحاسوب */}
+      {count > 1 && (
+        <>
+          <button onClick={() => setIndex(i => (i - 1 + count) % count)} aria-label="السابق"
+            className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 shadow-md items-center justify-center text-gray-600 hover:text-primary hidden md:flex opacity-0 hover:opacity-100 transition-opacity">
+            <ChevronRight size={18} />
+          </button>
+          <button onClick={() => setIndex(i => (i + 1) % count)} aria-label="التالي"
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 shadow-md items-center justify-center text-gray-600 hover:text-primary hidden md:flex opacity-0 hover:opacity-100 transition-opacity">
+            <ChevronLeft size={18} />
+          </button>
+
+          {/* نقاط الترقيم */}
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2">
+            {ads.map((_, i) => (
+              <button key={i} onClick={() => setIndex(i)} aria-label={`شريحة ${i + 1}`}
+                className={`h-2 rounded-full transition-all duration-300 ${i === index ? 'w-6 bg-primary' : 'w-2 bg-gray-300 hover:bg-gray-400'}`} />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}

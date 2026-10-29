@@ -5,6 +5,8 @@ import { useCart } from '../../store/cartStore'
 import api from '../../lib/api'
 import MobileAutoSlider from '../../components/ui/MobileAutoSlider'
 import AdSlider from '../../components/layouts/AdSlider'
+import AdHeroCarousel from '../../components/ads/AdHeroCarousel'
+import { AdCountdownCard, type AdData } from '../../components/ads/AdBanners'
 
 interface CategoryItem {
   id: number
@@ -28,6 +30,21 @@ export default function HomePage() {
   const { addItem } = useCart()
   const navigate = useNavigate()
   const [categories, setCategories] = useState<CategoryItem[]>([])
+  // إعلانات الإدارة — تنقسم: بطاقة عد تنازلي + سلايدر
+  const [countdownAds, setCountdownAds] = useState<AdData[]>([])
+  const [carouselAds, setCarouselAds] = useState<AdData[]>([])
+
+  useEffect(() => {
+    api.get('/ads/')
+      .then(res => {
+        const now = Date.now()
+        const list: AdData[] = (res.data || []).filter((a: AdData & { is_active?: boolean }) =>
+          a.image_url || a.headline)
+        setCountdownAds(list.filter(a => a.ends_at && new Date(a.ends_at).getTime() > now))
+        setCarouselAds(list.filter(a => !a.ends_at))
+      })
+      .catch(() => {})
+  }, [])
   const [featured, setFeatured] = useState<FeaturedProduct[]>([])
 
   useEffect(() => {
@@ -117,6 +134,16 @@ export default function HomePage() {
       </section>
 
       {/* Features Bar — نُقل داخل بطاقة الـ Hero أعلاه */}
+
+      {/* إعلانات الإدارة — بطاقة عد تنازلي + سلايدر (تشريح المرجع: نص محصور + صورة حرة) */}
+      {(countdownAds.length > 0 || carouselAds.length > 0) && (
+        <section className="pt-8 md:pt-10 bg-white">
+          <div className="container mx-auto px-4 space-y-6 md:space-y-8">
+            {countdownAds.length > 0 && <AdCountdownCard ad={countdownAds[0]} />}
+            {carouselAds.length > 0 && <AdHeroCarousel ads={carouselAds} />}
+          </div>
+        </section>
+      )}
 
       {/* Categories — من لوحة الإدارة، سلايدر تلقائي على جميع المقاسات */}
       {categories.length > 0 && (

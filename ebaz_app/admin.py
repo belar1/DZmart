@@ -384,10 +384,10 @@ class AbandonedCheckoutAdmin(ModelAdmin):
 
 @admin.register(Advertisement)
 class AdvertisementAdmin(ModelAdmin):
-    list_display = ['image_preview', 'title', 'caption', 'is_active', 'sort_order', 'start_date', 'end_date']
+    list_display = ['image_preview', 'title', 'headline', 'button_text', 'ends_at', 'is_active', 'sort_order']
     list_display_links = ['image_preview', 'title']
     list_filter = ['is_active']
-    search_fields = ['title', 'caption']
+    search_fields = ['title', 'headline', 'caption']
     readonly_fields = ['created_on']
     compressed_fields = True
     actions = ['activate_ads', 'deactivate_ads']

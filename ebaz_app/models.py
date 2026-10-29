@@ -901,7 +901,32 @@ class Advertisement(models.Model):
     link = models.CharField(
         max_length=255, blank=True,
         verbose_name=_('رابط عند النقر'),
-        help_text=_('اختياري — مثال: /products أو https://example.com')
+        help_text=_('اختياري — مثال: /products أو https://example.com. إن رُبط منتج يغلب هذا الرابط')
+    )
+    headline = models.CharField(
+        max_length=128, blank=True,
+        verbose_name=_('العنوان الظاهر'),
+        help_text=_('العنوان الكبير على الإعلان — فارغ يخفيه')
+    )
+    subtitle = models.CharField(
+        max_length=100, blank=True,
+        verbose_name=_('السطر التمهيدي'),
+        help_text=_('سطر صغير ملوّن فوق العنوان — مثال: عرض محدود')
+    )
+    button_text = models.CharField(
+        max_length=40, blank=True,
+        verbose_name=('نص الزر'),
+        help_text=_('اختياري — فارغ يخفي الزر. مثال: اشترِ الآن')
+    )
+    product = models.ForeignKey(
+        'Product', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='ads', verbose_name=_('منتج مرتبط (اختياري)'),
+        help_text=_('إن رُبط، يفتح الزر صفحة المنتج')
+    )
+    ends_at = models.DateTimeField(
+        null=True, blank=True,
+        verbose_name=('ينتهي في (عد تنازلي)'),
+        help_text=_('اختياري — عند ضبطه يُعرض الإعلان بطاقة العد التنازلي الحي')
     )
     is_active = models.BooleanField(
         default=True, verbose_name=_('نشط'),
