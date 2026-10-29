@@ -933,6 +933,11 @@ class Advertisement(models.Model):
         verbose_name=('لون خلفية الإعلان'),
         help_text=_('اختياري — كود لون (يُختار من المنتقي). فارغ = خلفية بيضاء افتراضية')
     )
+    bg_image = models.ImageField(
+        upload_to='ads/bg/', null=True, blank=True,
+        verbose_name=('صورة الخلفية'),
+        help_text=_('اختيارية — تغطي مساحة الإعلان كاملة وتغلب اللون. ارفع صورة مناسبة للنص فوقها')
+    )
     is_active = models.BooleanField(
         default=True, verbose_name=_('نشط'),
         help_text=_('إذا لم يوجد أي إعلان نشط يختفي السلايدر من الواجهة')

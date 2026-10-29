@@ -427,7 +427,7 @@ class AdvertisementAdmin(ModelAdmin):
 
     fieldsets = (
         (_('محتوى الإعلان'), {
-            'fields': ('title', 'image', 'subtitle', 'headline', 'caption', 'link', 'button_text', 'product', 'bg_color')
+            'fields': ('title', 'image', 'subtitle', 'headline', 'caption', 'link', 'button_text', 'product', 'bg_color', 'bg_image')
         }),
         (_('العد التنازلي (اختياري)'), {
             'fields': ('ends_at',),

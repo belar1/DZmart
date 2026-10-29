@@ -614,11 +614,12 @@ class CommuneSerializer(serializers.ModelSerializer):
 class AdvertisementSerializer(serializers.ModelSerializer):
     image_url = serializers.SerializerMethodField()
     cta_url = serializers.SerializerMethodField()
+    bg_image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Advertisement
         fields = ['id', 'title', 'image_url', 'link', 'caption',
-                  'headline', 'subtitle', 'button_text', 'cta_url', 'ends_at', 'bg_color']
+                  'headline', 'subtitle', 'button_text', 'cta_url', 'ends_at', 'bg_color', 'bg_image_url']
 
     def get_image_url(self, obj):
         return obj.image.url if obj.image else None

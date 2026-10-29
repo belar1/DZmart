@@ -29,10 +29,16 @@ export default function AdHeroCarousel({ ads, intervalMs = 5000 }: { ads: AdData
       <div className="flex transition-transform duration-500 ease-out" style={{ transform: `translateX(${index * 100}%)` }}>
         {ads.map(ad => (
           <div key={ad.id} className="w-full shrink-0 p-0.5">
-            {/* لون الخلفية من الإدارة — يغلب الأبيض، ولكل شريحة لونها الخاص */}
-            <div className="rounded-2xl overflow-hidden"
+            {/* الخلفية: صورة تغطي اللون — ثم المحتوى فوقهما */}
+            <div className="relative rounded-2xl overflow-hidden"
               style={{ backgroundColor: ad.bg_color || '#ffffff' }}>
-              {ad.ends_at ? <AdCountdownCard ad={ad} /> : <AdSlide ad={ad} />}
+              {ad.bg_image_url && (
+                <img src={ad.bg_image_url} alt=""
+                  className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none" />
+              )}
+              <div className="relative">
+                {ad.ends_at ? <AdCountdownCard ad={ad} /> : <AdSlide ad={ad} />}
+              </div>
             </div>
           </div>
         ))}

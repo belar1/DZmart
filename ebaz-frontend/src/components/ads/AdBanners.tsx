@@ -16,6 +16,7 @@ export interface AdData {
   cta_url: string | null
   ends_at: string | null
   bg_color: string | null
+  bg_image_url: string | null
 }
 
 const CTABtn = ({ ad, dark }: { ad: AdData; dark?: boolean }) => {
@@ -34,8 +35,8 @@ const CTABtn = ({ ad, dark }: { ad: AdData; dark?: boolean }) => {
 export function AdCountdownCard({ ad }: { ad: AdData }) {
   return (
     <div
-      style={ad.bg_color ? { backgroundColor: ad.bg_color } : undefined}
-      className={`relative overflow-hidden rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 lg:p-8 ${ad.bg_color ? '' : 'bg-gradient-to-l from-primary/[0.07] via-primary/[0.04] to-gray-50'}`}>
+      style={!ad.bg_image_url && ad.bg_color ? { backgroundColor: ad.bg_color } : undefined}
+      className={`relative overflow-hidden rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 lg:p-8 ${!ad.bg_image_url && !ad.bg_color ? 'bg-gradient-to-l from-primary/[0.07] via-primary/[0.04] to-gray-50' : ''}`}>
       {/* صورة الإعلان — مطلقة على أرضية البطاقة يساراً (مرآة المرجع)، خلف النص */}
       {ad.image_url && (
         <img src={ad.image_url} alt={ad.headline || ''}
