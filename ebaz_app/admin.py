@@ -18,6 +18,7 @@ from unfold.views import UnfoldModelAdminViewMixin
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 from unfold.forms import ActionForm as UnfoldActionForm
 from .models import (
+    SiteConfig,
     Supplier, SupplierShop, Shop, ShopStaff, Product, ProductType,
     SuppliedProduct, ShopProduct, ProductCategory,
     DeliveryProvider, VendorDeliverySetting, OrderShipment, AbandonedCheckout,
@@ -559,3 +560,20 @@ class MessageAdmin(ModelAdmin):
     @admin.display(description=_('الحالة'), boolean=True)
     def is_read_display(self, obj):
         return obj.read_at is not None
+
+
+@admin.register(SiteConfig)
+class SiteConfigAdmin(ModelAdmin):
+    list_display = ['ad_interval_seconds']
+    fieldsets = (
+        (_('سلايدر الإعلانات'), {
+            'fields': ('ad_interval_seconds',),
+            'description': _('مدة بقاء كل شريحة إعلان بالثواني قبل الانتقال للتالية (1 = ثانية واحدة)'),
+        }),
+    )
+
+    def has_add_permission(self, request):
+        return not SiteConfig.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False

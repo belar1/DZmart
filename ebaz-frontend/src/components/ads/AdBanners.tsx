@@ -40,7 +40,7 @@ export function AdCountdownCard({ ad }: { ad: AdData }) {
       {/* صورة الإعلان — مطلقة على أرضية البطاقة يساراً (مرآة المرجع)، خلف النص */}
       {ad.image_url && (
         <img src={ad.image_url} alt={ad.headline || ''}
-          className="absolute bottom-0 left-2 lg:left-8 h-[62%] w-auto max-w-[38%] object-contain object-bottom drop-shadow-xl pointer-events-none select-none" />
+          className="absolute bottom-0 left-3 lg:left-10 w-[170px] h-[210px] sm:w-[210px] sm:h-[260px] lg:w-[255px] lg:h-[315px] object-cover rounded-t-xl drop-shadow-2xl pointer-events-none select-none" />
       )}
 
       {/* النص — عرض أقصى 422px، لا يمتد فوق الصورة */}

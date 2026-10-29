@@ -881,6 +881,31 @@ class ShippingRule(models.Model):
 
 # ==================== Advertisement ====================
 
+class SiteConfig(models.Model):
+    """إعدادات عامة للمتجر — سجل وحيد يُحرر من لوحة الأدمن"""
+    ad_interval_seconds = models.PositiveIntegerField(
+        default=5,
+        verbose_name=('مدة بقاء شريحة الإعلان (ثواني)'),
+        help_text=('سرعة دوران سلايدر الإعلانات في الصفحة الرئيسية — مثال: 1 أو 2 أو 5')
+    )
+
+    class Meta:
+        verbose_name = ('إعدادات المتجر')
+        verbose_name_plural = ('إعدادات المتجر')
+
+    def save(self, *args, **kwargs):
+        self.pk = 1  # سجل وحيد دائماً
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def __str__(self):
+        return 'إعدادات المتجر'
+
+
 class Advertisement(models.Model):
     """إعلان يُعرض كسلايدر صور تحت رأس المتجر"""
     title = models.CharField(
