@@ -410,7 +410,11 @@ class AdvertisementAdmin(ModelAdmin):
 
     fieldsets = (
         (_('محتوى الإعلان'), {
-            'fields': ('title', 'image', 'caption', 'link')
+            'fields': ('title', 'image', 'subtitle', 'headline', 'caption', 'link', 'button_text', 'product')
+        }),
+        (_('العد التنازلي (اختياري)'), {
+            'fields': ('ends_at',),
+            'description': _('اتركه فارغاً ليظهر الإعلان في السلايدر — عند ضبطه يُعرض بطاقة عد تنازلي حية'),
         }),
         (_('العرض'), {
             'fields': ('is_active', 'sort_order', 'start_date', 'end_date')
