@@ -916,7 +916,7 @@ class Advertisement(models.Model):
     image = models.ImageField(
         upload_to='ads/',
         verbose_name=_('الصورة'),
-        help_text=_('تُعرض كما رُفعت داخل منطقة الصورة في البطاقة — الأنسب: صورة عمودية/مربعة نظيفة 600×750')
+        help_text=_('Banner Image (Recommended: 255×315) — تُعرض كما رُفعت داخل منطقة الصورة بالبطاقة، عمودية كما في المرجع')
     )
     caption = models.CharField(
         max_length=100, blank=True,
