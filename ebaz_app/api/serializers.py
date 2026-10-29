@@ -624,6 +624,9 @@ class AdvertisementSerializer(serializers.ModelSerializer):
     def get_image_url(self, obj):
         return obj.image.url if obj.image else None
 
+    def get_bg_image_url(self, obj):
+        return obj.bg_image.url if obj.bg_image else None
+
     def get_cta_url(self, obj):
         """وجهة الزر: صفحة المنتج المرتبط أولاً ثم الرابط اليدوي"""
         if obj.product_id:
