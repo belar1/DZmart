@@ -31,7 +31,6 @@ export default function HomePage() {
   const [categories, setCategories] = useState<CategoryItem[]>([])
   // إعلانات الإدارة — سلايدر أفقي واحد داخل بطاقة الـHero
   const [ads, setAds] = useState<AdData[]>([])
-  const [slideSeconds, setSlideSeconds] = useState(5)
 
   useEffect(() => {
     api.get('/ads/')
@@ -39,12 +38,6 @@ export default function HomePage() {
         const list: AdData[] = (res.data || []).filter((a: AdData & { is_active?: boolean }) =>
           a.image_url || a.headline)
         setAds(list)
-      })
-      .catch(() => {})
-    api.get('/ads/config/')
-      .then(res => {
-        const s = Number(res.data?.interval_seconds)
-        if (s >= 1) setSlideSeconds(s)
       })
       .catch(() => {})
   }, [])
@@ -96,7 +89,7 @@ export default function HomePage() {
             {/* سلايدر الإعلانات — فوق العنوان مباشرة، شرائح أفقية */}
             {ads.length > 0 && (
               <div className="relative z-10">
-                <AdHeroCarousel ads={ads} intervalMs={slideSeconds * 1000} />
+                <AdHeroCarousel ads={ads} />
               </div>
             )}
 

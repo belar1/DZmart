@@ -6,10 +6,13 @@ import { AdSlide, AdCountdownCard, type AdData } from './AdBanners'
  * سلايدر الإعلانات الرئيسي — تشغيل تلقائي + نقاط + أسهم عند التحويم.
  * خفيف بلا مكتبات: مؤشر حالة + انتقال انزلاق.
  */
-export default function AdHeroCarousel({ ads, intervalMs = 5000 }: { ads: AdData[]; intervalMs?: number }) {
+export default function AdHeroCarousel({ ads }: { ads: AdData[] }) {
   const [index, setIndex] = useState(0)
   const paused = useRef(false)
   const count = ads.length
+
+  // كل إعلان يحدد مدة ظهوره — الافتراضي 5 ثوانٍ
+  const intervalMs = Math.max(1, Number(ads[index]?.slide_seconds) || 5) * 1000
 
   useEffect(() => {
     if (count <= 1) return
@@ -17,7 +20,7 @@ export default function AdHeroCarousel({ ads, intervalMs = 5000 }: { ads: AdData
       if (!paused.current && !document.hidden) setIndex(i => (i + 1) % count)
     }, intervalMs)
     return () => clearInterval(timer)
-  }, [count, intervalMs])
+  }, [count, index, intervalMs])
 
   if (count === 0) return null
 

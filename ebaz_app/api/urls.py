@@ -21,7 +21,6 @@ from ebaz_app.api.views import (
     vendor_team_toggle,
     vendor_team_assign,
 )
-from ebaz_app.api.views import ads_config
 from ebaz_app.api.abandoned_views import (
     capture_upsert,
     vendor_abandoned_list,
@@ -121,9 +120,6 @@ urlpatterns = [
 
     # سعر الشحن — للمتجر (Checkout)
     path('delivery/shipping-cost/', get_shipping_cost, name='shipping-cost'),
-
-    # إعدادات واجهة المتجر (فاصل سلايدر الإعلانات...)
-    path('ads/config/', ads_config, name='ads-config'),
 
     # السلة المهجورة
     path('abandoned/capture/', capture_upsert, name='abandoned-capture'),

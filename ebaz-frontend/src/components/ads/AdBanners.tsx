@@ -17,6 +17,7 @@ export interface AdData {
   ends_at: string | null
   bg_color: string | null
   bg_image_url: string | null
+  slide_seconds: number | null
 }
 
 const CTABtn = ({ ad, dark }: { ad: AdData; dark?: boolean }) => {

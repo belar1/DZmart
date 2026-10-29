@@ -711,13 +711,6 @@ class OrderViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(order)
         return Response(serializer.data)
 
-@api_view(['GET'])
-@permission_classes([AllowAny])
-def ads_config(request):
-    """إعدادات سلايدر الإعلانات العامة — مدة الشريحة يحددها الأدمن"""
-    from ebaz_app.models import SiteConfig
-    return Response({'interval_seconds': SiteConfig.load().ad_interval_seconds})
-
 
 # ==================== فريق البائع (المساعدون) ====================
 

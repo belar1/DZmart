@@ -18,7 +18,6 @@ from unfold.views import UnfoldModelAdminViewMixin
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 from unfold.forms import ActionForm as UnfoldActionForm
 from .models import (
-    SiteConfig,
     Supplier, SupplierShop, Shop, ShopStaff, Product, ProductType,
     SuppliedProduct, ShopProduct, ProductCategory,
     DeliveryProvider, VendorDeliverySetting, OrderShipment, AbandonedCheckout,
@@ -410,39 +409,6 @@ class AdvertisementAdmin(ModelAdmin):
             return format_html('<img src="{}" style="height:44px;width:auto;border-radius:8px;object-fit:cover;" />', obj.image.url)
         return '—'
 
-    def get_urls(self):
-        urls = super().get_urls()
-        from django.urls import path
-        custom = [
-            path('slide-interval/', self.admin_site.admin_view(self.slide_interval_view),
-                 name='advertisement-slide-interval'),
-        ]
-        return custom + urls
-
-    def slide_interval_view(self, request):
-        """مدة بقاء شريحة الإعلان — يتحكم بها الأدمن من داخل قسم الإعلانات"""
-        from django.contrib import messages
-        from django.shortcuts import redirect, render
-        from django.urls import reverse
-        from .models import SiteConfig
-
-        cfg = SiteConfig.load()
-        if request.method == 'POST':
-            try:
-                cfg.ad_interval_seconds = max(1, int(request.POST.get('ad_interval_seconds', 5)))
-                cfg.save()
-                self.message_user(request, _('تم حفظ مدة تبديل شرائح الإعلانات.'))
-            except (TypeError, ValueError):
-                self.message_user(request, _('قيمة غير صالحة — أدخل عدداً بالثواني'), level=messages.ERROR)
-            return redirect(reverse('admin:advertisement-slide-interval'))
-
-        return render(request, 'admin/advertisement_slide_interval.html', {
-            'cfg': cfg,
-            'title': _('مدة تبديل شرائح الإعلانات'),
-            'site_header': _('إيباز — الإدارة'),
-            'site_title': _('إيباز'),
-        })
-
     @admin.display(description=_('الخلفية'))
     def bg_color_swatch(self, obj):
         if obj.bg_color:
@@ -468,7 +434,7 @@ class AdvertisementAdmin(ModelAdmin):
             'description': _('اتركه فارغاً ليظهر الإعلان في السلايدر — عند ضبطه يُعرض بطاقة عد تنازلي حية'),
         }),
         (_('العرض'), {
-            'fields': ('is_active', 'sort_order', 'start_date', 'end_date')
+            'fields': ('is_active', 'sort_order', 'slide_seconds', 'start_date', 'end_date')
         }),
         (_('تواريخ'), {
             'fields': ('created_on',),
@@ -593,20 +559,3 @@ class MessageAdmin(ModelAdmin):
     @admin.display(description=_('الحالة'), boolean=True)
     def is_read_display(self, obj):
         return obj.read_at is not None
-
-
-@admin.register(SiteConfig)
-class SiteConfigAdmin(ModelAdmin):
-    list_display = ['ad_interval_seconds']
-    fieldsets = (
-        (_('سلايدر الإعلانات'), {
-            'fields': ('ad_interval_seconds',),
-            'description': _('مدة بقاء كل شريحة إعلان بالثواني قبل الانتقال للتالية (1 = ثانية واحدة)'),
-        }),
-    )
-
-    def has_add_permission(self, request):
-        return not SiteConfig.objects.exists()
-
-    def has_delete_permission(self, request, obj=None):
-        return False
