@@ -1,7 +1,0 @@
-[
-  {
-    "status": 401,
-    "headers": {},
-    "body": { "detail": "Invalid token." }
-  }
-]

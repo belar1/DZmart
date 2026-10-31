@@ -1,9 +1,0 @@
-[
-  {
-    "method": "GET",
-    "path": "/getMunicipalities/",
-    "query": {
-      "key": "test-api-key"
-    }
-  }
-]

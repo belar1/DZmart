@@ -39,7 +39,7 @@
 | 5 | **E-COM Delivery** | `ecom_delivery` | `ecom-dz.net` | `Token` + `Key` headers | واجهة بنمط Procolis الفرنسي (`Api_v1/Colis`، حقول PascalCase)؛ 23 حالة فرنسية موثقة |
 | 6 | **MDM Express** (جديدة بالكتالوج) | `mdm` | `api.mdm.express` `/api/v2` | `x-api-key` header | يحدد الوجهة بـ`cityId` خاص به في `toCommune`؛ يدعم freeShipping وfragile أصلاً؛ الملصق عبر `api/prints/parcel-slips` (ملف ثم تحميل) |
 
-### ب) إعادة تصنيف فقط — بلا كود جديد (4)
+### ب) ✅ منفذ 2026-10-28 (67ee708) — أصبح محرك procolis.py جديد لأن zrexpress.py لدينا هو المنصة الجديدة لا procolis.com القديمة (4)
 
 | الشركة | النقل إلى | أوراق الاعتماد الجديدة للبائع |
 |---|---|---|
@@ -50,7 +50,7 @@
 
 > الكل يشترك في `procolis.com/api_v1` — كل حساب بتوكنه الخاص (زي ZR Express القديمة بالضبط).
 
-### ج) إعادة تصنيف إلى درايفر يالidine الموجود (5)
+### ج) ✅ منفذ 2026-10-28 (67ee708) — yalidine.py أصبح متعدد النطاقات + 5 أصناف (5)
 
 محرك يالidine: نفس نقاط النهاية، يتغير النطاق الفرعي فقط — `X-API-ID` + `X-API-TOKEN`:
 

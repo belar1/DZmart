@@ -45,3 +45,8 @@ doc/
 # مشاريع مرجعية محلية — لا تُرفع للمستودع
 codflow-main/
 Algeria-Cities-main/
+
+# مستودعات مرجعية للدراسة — لا تُرفع
+/shipping-dz-main/
+/vargo-main/
+/dz-delivery-main/
