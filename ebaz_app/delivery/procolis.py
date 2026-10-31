@@ -43,11 +43,10 @@ STATUS_MAP = {
 }
 
 
-@register_provider
 class ProcolisEngineProvider(BaseDeliveryProvider):
     """محرك Procolis القديم — الأساس الذي ترث منه نسخه الأربع"""
 
-    provider_id = "procolis"  # مرجع المحرك — لا يُعرض في الكتالوج (zrexpress الجديدة تمثل الشركة)
+    # محرك أساس — لا يُسجل ولا يُعرض في الكتالوج؛ النسخ الأربع فقط تُسجل
     name = "Procolis"
     description = "محرك Procolis القديم"
     logo = ""
