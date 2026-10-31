@@ -5,8 +5,36 @@ Dispatch-time geo resolution bridge.
 Looks up how a carrier spells a wilaya/commune from the mapping tables
 (populated by `sync_carrier_geo`). Returns None when no mapping row exists
 so callers can fall back to their previous behavior.
+
+المطابقة المطبَّعة (2026-10-31): أسماء الشركات تختلف عن مرجعنا بحروف
+("Bab Azzouar" مقابل "Bab Ezzouar") وهمزات وشرطات — سلسلة الأولوية أدناه
+تحاول الحرفي ثم المطبَّع ثم الضبابي (تشابه ≥ 85%) قبل الاستسلام،
+بنفس فلسفة dz-delivery (loose-names) لكن من مرجعنا المحلي بلا نداء خارجي.
 """
+import unicodedata
+from difflib import SequenceMatcher
+
 from ebaz_app.models import CarrierCommune, CarrierWilaya, Commune
+
+FUZZY_THRESHOLD = 0.85
+
+
+def _normalize_name(s: str) -> str:
+    """توحيد الاسم: بلا تشكيل/همزات، صغير، حروف وأرقام فقط."""
+    s = unicodedata.normalize('NFD', s or '')
+    s = ''.join(c for c in s if not unicodedata.combining(c))
+    return ''.join(c for c in s.lower() if c.isalnum())
+
+
+def _pick_best(candidates, wanted_norm: str, threshold=FUZZY_THRESHOLD):
+    """أفضل مرشح بالتشابه الضبابي على الصيغ المطبَّعة، أو None."""
+    best, best_ratio = None, 0.0
+    for c in candidates:
+        for name in (c.name_fr, c.name_ar):
+            ratio = SequenceMatcher(None, _normalize_name(name), wanted_norm).ratio()
+            if ratio > best_ratio:
+                best, best_ratio = c, ratio
+    return best if best_ratio >= threshold else None
 
 
 def resolve_wilaya(provider_id: str, wilaya_code: int):
@@ -28,6 +56,15 @@ def resolve_commune(provider_id: str, wilaya_code: int, commune_ar: str):
     commune = Commune.objects.filter(
         wilaya__code=wilaya_code, name_ar=commune_ar.strip()
     ).first()
+    if not commune:
+        # مطابقة مطبَّعة/ضبابية — زبونك قد يكتب "Bab Azzouar" ومرجعنا "Bab Ezzouar"
+        candidates = list(Commune.objects.filter(wilaya__code=wilaya_code))
+        commune = next(
+            (c for c in candidates
+             if _normalize_name(c.name_ar) == _normalize_name(commune_ar)
+             or _normalize_name(c.name_fr) == _normalize_name(commune_ar)),
+            None,
+        ) or _pick_best(candidates, _normalize_name(commune_ar))
     if not commune:
         return None
     row = CarrierCommune.objects.filter(
@@ -67,14 +104,25 @@ def resolve_commune_fr(provider_id: str, wilaya_code: int, commune_ar: str) -> s
     if not commune_ar:
         return commune_ar or ""
     try:
-        commune = Commune.objects.filter(
-            wilaya__code=wilaya_code,
-        ).filter(name_ar=commune_ar.strip()).first()
+        candidates = list(Commune.objects.filter(wilaya__code=wilaya_code))
+        wanted = commune_ar.strip()
+        commune = next(
+            (c for c in candidates if c.name_ar == wanted), None)
         if not commune:
-            commune = Commune.objects.filter(
-                wilaya__code=wilaya_code,
-                name_fr__iexact=commune_ar.strip(),
-            ).first()
+            commune = next(
+                (c for c in candidates if c.name_fr and c.name_fr.lower() == wanted.lower()),
+                None)
+        if not commune:
+            # مطابقة مطبَّعة (بلا همزات/شرطات/حالة أحرف)
+            wanted_norm = _normalize_name(wanted)
+            commune = next(
+                (c for c in candidates
+                 if _normalize_name(c.name_ar) == wanted_norm
+                 or _normalize_name(c.name_fr or '') == wanted_norm),
+                None)
+        if not commune:
+            # ضبابية: "Bab Azzouar" ← "Bab Ezzouar" (تشابه ≥ 85%)
+            commune = _pick_best(candidates, _normalize_name(wanted))
         if commune:
             row = CarrierCommune.objects.filter(
                 provider_id=provider_id, commune=commune
