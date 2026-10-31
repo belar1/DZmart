@@ -106,8 +106,12 @@ class YalidineProvider(BaseDeliveryProvider):
          "placeholder": "بالفرنسية كما لدى الشركة، مثال: Alger"},
     ]
 
+    # محرك يالidine واحد — النسخ تتغير بالنطاق الفرعي فقط
+    DEFAULT_BASE = BASE_URL
+
     def __init__(self, credentials: dict):
         super().__init__(credentials)
+        self.base_url = (self.credentials.get("base_url") or self.DEFAULT_BASE).rstrip("/")
         self._wilaya_names = None  # code -> French name, resolved once per instance
 
     # ── HTTP helpers ──────────────────────────────────────────────
@@ -122,7 +126,7 @@ class YalidineProvider(BaseDeliveryProvider):
 
     def _request(self, method: str, path: str, json_body=None):
         resp = requests.request(
-            method, f"{BASE_URL}{path}",
+            method, f"{self.base_url}{path}",
             json=json_body, headers=self._headers(), timeout=15,
         )
         try:
@@ -399,3 +403,48 @@ class YalidineProvider(BaseDeliveryProvider):
             ]
         except Exception:  # noqa: BLE001
             return []
+
+
+# ==================== نسخ محرك يالidine ====================
+# نفس نقاط النهاية والمصادقة (X-API-ID + X-API-TOKEN) — النطاق الفرعي فقط يتغير.
+# التهجئة موثقة من courier-dz + vargo.
+
+@register_provider
+class YalitecProvider(YalidineProvider):
+    provider_id = "yalitec"
+    name = "Yalitec"
+    description = "توصيل ياليتك — نفس محرك يالidine (API ID + Token)"
+    logo = "delivery/Yalitec.png"
+    DEFAULT_BASE = "https://api.yalitec.me/v1"
+
+@register_provider
+class GuepexProvider(YalidineProvider):
+    provider_id = "guepex"
+    name = "GuepEx"
+    description = "توصيل غيب إكس — نفس محرك يالidine (API ID + Token)"
+    logo = "delivery/guepex.png"
+    DEFAULT_BASE = "https://api.guepex.app/v1"
+
+@register_provider
+class EconomiquaProvider(YalidineProvider):
+    provider_id = "economiqua"
+    name = "Economiqua"
+    description = "توصيل إيكونوميكا — نفس محرك يالidine (API ID + Token)"
+    logo = ""
+    DEFAULT_BASE = "https://api.economiqua.app/v1"
+
+@register_provider
+class EasyAndSpeedProvider(YalidineProvider):
+    provider_id = "easy_and_speed"
+    name = "Easy and Speed"
+    description = "توصيل إيزي آند سبيد — نفس محرك يالidine (API ID + Token)"
+    logo = "delivery/easyandspeed.png"
+    DEFAULT_BASE = "https://api.easyandspeed.app/v1"
+
+@register_provider
+class WeCanProvider(YalidineProvider):
+    provider_id = "wecan"
+    name = "We Can Services"
+    description = "توصيل وي كان — نفس محرك يالidine (API ID + Token)"
+    logo = "delivery/wecanservices.png"
+    DEFAULT_BASE = "https://api.wecanservices.me/v1"

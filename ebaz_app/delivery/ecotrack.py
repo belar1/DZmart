@@ -790,21 +790,6 @@ class FiveAProvider(BaseEcotrackProvider):
     logo = "delivery/5a.png"
 
 
-@register_provider
-class YalitecProvider(BaseEcotrackProvider):
-    provider_id = "ecotrack_yalitec"
-    name = "Yalitec"
-    description = "توصيل عبر Yalitec (نظام Ecotrack)"
-    logo = "delivery/Yalitec.png"
-
-
-@register_provider
-class AbexProvider(BaseEcotrackProvider):
-    provider_id = "ecotrack_abex"
-    name = "ABEX DZ"
-    description = "توصيل عبر ABEX DZ (نظام Ecotrack)"
-    logo = "delivery/abex_dz.png"
-
 
 @register_provider
 class AlbahdjaProvider(BaseEcotrackProvider):
@@ -870,13 +855,6 @@ class CasperDeliveryProvider(BaseEcotrackProvider):
     logo = "delivery/casperdelivery.png"
 
 
-@register_provider
-class ColilogExpressProvider(BaseEcotrackProvider):
-    provider_id = "ecotrack_colilog_express"
-    name = "ColiLog Express"
-    description = "توصيل عبر ColiLog Express (نظام Ecotrack)"
-    logo = "delivery/colilogexpress.png"
-
 
 @register_provider
 class ColivraisonProvider(BaseEcotrackProvider):
@@ -935,13 +913,6 @@ class EaglesProvider(BaseEcotrackProvider):
     logo = "delivery/eagles.png"
 
 
-@register_provider
-class EasyAndSpeedProvider(BaseEcotrackProvider):
-    provider_id = "ecotrack_easy_and_speed"
-    name = "Easy and Speed"
-    description = "توصيل عبر Easy and Speed (نظام Ecotrack)"
-    logo = "delivery/easyandspeed.png"
-
 
 @register_provider
 class EasyExpressProvider(BaseEcotrackProvider):
@@ -976,13 +947,6 @@ class FastDeliveryProvider(BaseEcotrackProvider):
     logo = "delivery/fast_delivery.png"
 
 
-@register_provider
-class FlashdzProvider(BaseEcotrackProvider):
-    provider_id = "ecotrack_flashdz"
-    name = "Flash DZ"
-    description = "توصيل عبر Flash DZ (نظام Ecotrack)"
-    logo = "delivery/flashdz.png"
-
 
 @register_provider
 class GodymaProvider(BaseEcotrackProvider):
@@ -991,13 +955,6 @@ class GodymaProvider(BaseEcotrackProvider):
     description = "توصيل عبر Godyma (نظام Ecotrack)"
     logo = "delivery/godyma.png"
 
-
-@register_provider
-class GuepexProvider(BaseEcotrackProvider):
-    provider_id = "ecotrack_guepex"
-    name = "Guepex"
-    description = "توصيل عبر Guepex (نظام Ecotrack)"
-    logo = "delivery/guepex.png"
 
 
 @register_provider
@@ -1039,13 +996,6 @@ class KhoudhajtekProvider(BaseEcotrackProvider):
     description = "توصيل عبر Khoudhajtek (نظام Ecotrack)"
     logo = "delivery/khoudhajtek.png"
 
-
-@register_provider
-class LeoparExpressProvider(BaseEcotrackProvider):
-    provider_id = "ecotrack_leopar_express"
-    name = "Leopar Express"
-    description = "توصيل عبر Leopar Express (نظام Ecotrack)"
-    logo = "delivery/leoparexpress.png"
 
 
 @register_provider
@@ -1161,13 +1111,6 @@ class TawseelProvider(BaseEcotrackProvider):
     description = "توصيل عبر Tawseel (نظام Ecotrack)"
     logo = "delivery/tawseel.png"
 
-
-@register_provider
-class WeCanServicesProvider(BaseEcotrackProvider):
-    provider_id = "ecotrack_we_can_services"
-    name = "We Can Services"
-    description = "توصيل عبر We Can Services (نظام Ecotrack)"
-    logo = "delivery/wecanservices.png"
 
 
 @register_provider

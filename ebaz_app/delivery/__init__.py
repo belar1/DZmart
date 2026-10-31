@@ -22,6 +22,7 @@ from . import elogistia  # noqa: F401
 from . import near       # noqa: F401
 from . import ecom       # noqa: F401
 from . import mdm        # noqa: F401
+from . import procolis   # noqa: F401
 
 __all__ = [
     "BaseDeliveryProvider",
