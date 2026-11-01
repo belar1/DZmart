@@ -8,7 +8,6 @@ import { Card, CardContent } from '../../components/ui/card'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
 import { Textarea } from '../../components/ui/textarea'
-import { Badge } from '../../components/ui/badge'
 import { EmptyState } from '../../components/ui/empty-state'
 
 interface OrderLine {
@@ -53,13 +52,13 @@ interface DeliveryProviderInfo {
 
 type StatusVariant = 'default' | 'secondary' | 'destructive' | 'success' | 'outline'
 
-const STATUS_MAP: Record<string, { label: string; variant: StatusVariant; icon: typeof Clock }> = {
-  pending:   { label: 'في الانتظار', variant: 'outline',       icon: Clock },
-  confirmed: { label: 'مؤكد',        variant: 'secondary',     icon: CheckCircle },
-  shipped:   { label: 'تم الشحن',    variant: 'default',       icon: Package },
-  delivered: { label: 'تم التسليم',  variant: 'success',       icon: CheckCircle },
-  returned:  { label: 'مرتجع',       variant: 'outline',       icon: RotateCcw },
-  cancelled: { label: 'ملغي',        variant: 'destructive',   icon: XCircle },
+const STATUS_MAP: Record<string, { label: string; variant: StatusVariant; icon: typeof Clock; pill: string }> = {
+  pending:   { label: 'في الانتظار', variant: 'outline',     icon: Clock,      pill: 'bg-slate-500/25 text-slate-100 border-slate-300/30' },
+  confirmed: { label: 'مؤكد',        variant: 'secondary',    icon: CheckCircle, pill: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' },
+  shipped:   { label: 'تم الشحن',    variant: 'default',      icon: Package,    pill: 'bg-amber-500/15 text-amber-300 border-amber-400/30' },
+  delivered: { label: 'تم التسليم',  variant: 'success',      icon: CheckCircle, pill: 'bg-emerald-500/35 text-emerald-200 border-emerald-300/60 font-bold' },
+  returned:  { label: 'مرتجع',       variant: 'outline',      icon: RotateCcw,  pill: 'bg-orange-500/15 text-orange-300 border-orange-400/30' },
+  cancelled: { label: 'ملغي',        variant: 'destructive',  icon: XCircle,    pill: 'bg-red-500/15 text-red-300 border-red-400/30' },
 }
 
 const TRANSITIONS: Record<string, string[]> = {
@@ -573,7 +572,7 @@ export default function VendorOrdersPage() {
                         </td>
                         <td className="px-5 py-4 font-bold text-primary">{Number(order.total_price).toLocaleString('fr-DZ')} دج</td>
                         <td className="px-5 py-4">
-                          <Badge variant={s.variant}>{s.label}</Badge>
+                          <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${s.pill}`}>{s.label}</span>
                         </td>
                         <td className="px-5 py-4">
                           {order.shipment ? (
@@ -680,8 +679,8 @@ export default function VendorOrdersPage() {
                 return (
                   <button key={t}
                     onClick={() => { changeStatus(ord.id, t); setStatusMenu(null) }}
-                    className="block w-full text-right px-3 py-2.5 text-xs font-bold hover:bg-gray-50 active:bg-gray-100 transition">
-                    <Badge variant={ts.variant}>{ts.label}</Badge>
+                    className="block w-full text-right px-3 py-2.5 text-xs font-bold text-slate-200 hover:bg-white/10 active:bg-white/15 transition">
+                    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 ${ts.pill}`}>{ts.label}</span>
                   </button>
                 )
               })}
@@ -797,9 +796,9 @@ export default function VendorOrdersPage() {
 
               <div className="flex items-center gap-2 pt-2">
                 <span className="text-gray-400">الحالة:</span>
-                <Badge variant={STATUS_MAP[detailOrder.status as keyof typeof STATUS_MAP].variant}>
+                <span className={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold ${STATUS_MAP[detailOrder.status as keyof typeof STATUS_MAP].pill}`}>
                   {STATUS_MAP[detailOrder.status as keyof typeof STATUS_MAP].label}
-                </Badge>
+                </span>
               </div>
               {TRANSITIONS[detailOrder.status]?.length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-100">

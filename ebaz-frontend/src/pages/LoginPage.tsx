@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Store, User, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react'
+import { User, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react'
 import { useAuth } from '../store/authStore'
 import api from '../lib/api'
 
@@ -35,62 +35,62 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4" dir="rtl">
+    <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4" dir="rtl">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 text-primary font-extrabold text-3xl">
-            <Store size={36} />
-            <span>إيباز</span>
+          <Link to="/" className="inline-flex flex-col items-center gap-3 group">
+            <img src="/dzorai.svg" alt="DZORAI" className="h-20 w-20 rounded-2xl ring-1 ring-white/15 group-hover:ring-[#FFB25A]/60 transition-all" />
+            <span className="text-white font-extrabold text-2xl tracking-wide">DZORAI</span>
           </Link>
-          <p className="text-gray-500 mt-2">تسجيل الدخول إلى حسابك</p>
+          <p className="text-slate-400 mt-2">تسجيل الدخول إلى حسابك</p>
         </div>
 
-        <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
-          <h1 className="text-2xl font-extrabold text-gray-900 mb-6 text-center">أهلاً بك مجدداً</h1>
+        <div className="bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-2xl shadow-black/50 ring-1 ring-white/12 p-8">
+          <h1 className="text-2xl font-extrabold text-white mb-6 text-center">أهلاً بك مجدداً</h1>
 
           {error && (
-            <div className="flex items-center gap-2 bg-red-50 text-red-600 border border-red-100 px-4 py-3 rounded-xl mb-5 text-sm">
+            <div className="flex items-center gap-2 bg-red-500/10 text-red-300 border border-red-400/30 px-4 py-3 rounded-xl mb-5 text-sm">
               <AlertCircle size={18} /> {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-1.5 block text-right">اسم المستخدم</label>
+              <label className="text-sm font-medium text-slate-300 mb-1.5 block text-right">اسم المستخدم</label>
               <div className="relative">
                 <input required value={form.username} onChange={e => setForm({...form, username: e.target.value})}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-right"
+                  className="w-full pl-10 pr-4 py-3 bg-white/[0.06] border border-white/10 rounded-xl outline-none focus:border-[#FF5E00] focus:ring-2 focus:ring-[#FF5E00]/25 transition text-right text-slate-100 placeholder:text-slate-500"
                   placeholder="اسم المستخدم" />
-                <User size={18} className="absolute left-3 top-3.5 text-gray-400" />
+                <User size={18} className="absolute left-3 top-3.5 text-slate-500" />
               </div>
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-1.5 block text-right">كلمة المرور</label>
+              <label className="text-sm font-medium text-slate-300 mb-1.5 block text-right">كلمة المرور</label>
               <div className="relative">
                 <input required type={showPass ? 'text' : 'password'} value={form.password} onChange={e => setForm({...form, password: e.target.value})}
-                  className="w-full pl-10 pr-12 py-3 border border-gray-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-right"
+                  className="w-full pl-10 pr-12 py-3 bg-white/[0.06] border border-white/10 rounded-xl outline-none focus:border-[#FF5E00] focus:ring-2 focus:ring-[#FF5E00]/25 transition text-right text-slate-100 placeholder:text-slate-500"
                   placeholder="كلمة المرور" />
-                <Lock size={18} className="absolute left-3 top-3.5 text-gray-400" />
-                <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-3 text-gray-400 hover:text-gray-600">
+                <Lock size={18} className="absolute left-3 top-3.5 text-slate-500" />
+                <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-3 text-slate-500 hover:text-slate-300">
                   {showPass ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
             </div>
 
             <button type="submit" disabled={loading}
-              className="w-full bg-primary hover:bg-primary/90 text-white py-4 rounded-xl font-bold text-lg transition-all shadow-lg disabled:opacity-60 flex items-center justify-center gap-2">
+              className="w-full bg-[#FF5E00] hover:bg-[#E83A00] text-white py-4 rounded-xl font-bold text-lg transition-all shadow-xl shadow-[#FF5E00]/30 disabled:opacity-60 flex items-center justify-center gap-2">
               {loading ? 'جاري الدخول...' : 'دخول'}
             </button>
           </form>
 
-          <div className="mt-8 pt-6 border-t border-gray-50 text-center text-sm text-gray-500">
+          <div className="mt-8 pt-6 border-t border-white/10 text-center text-sm text-slate-500">
             ليس لديك حساب؟{' '}
             <Link to="/register" className="text-primary font-bold hover:underline">أنشئ حساباً جديداً</Link>
           </div>
           
           <div className="mt-4 text-center">
-            <Link to="/vendor/login" className="text-gray-400 hover:text-primary transition text-xs">تسجيل دخول البائعين ←</Link>
+            <Link to="/vendor/login" className="text-slate-400 hover:text-[#FFB25A] transition text-xs">تسجيل دخول البائعين ←</Link>
           </div>
         </div>
       </div>

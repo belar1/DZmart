@@ -47,16 +47,16 @@ export default function Navbar() {
 
         {/* Nav Links */}
         <nav className="hidden md:flex items-center gap-1 mr-auto">
-          <Link to="/products" className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition">
+          <Link to="/products" className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-[#FFB25A] hover:bg-white/10 rounded-lg transition">
             المنتجات
           </Link>
-          <Link to="/shops" className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition">
+          <Link to="/shops" className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-[#FFB25A] hover:bg-white/10 rounded-lg transition">
             المتاجر
           </Link>
-          <Link to="/vendor/register" className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition">
+          <Link to="/vendor/register" className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-[#FFB25A] hover:bg-white/10 rounded-lg transition">
             ابدأ البيع
           </Link>
-          <Link to="/vendor/login" className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition">
+          <Link to="/vendor/login" className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-[#FFB25A] hover:bg-white/10 rounded-lg transition">
             دخول البائع
           </Link>
         </nav>
@@ -76,7 +76,7 @@ export default function Navbar() {
           {/* User */}
           {isLoggedIn() ? (
             <div className="relative group">
-              <button className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition">
+              <button className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-300 hover:text-[#FFB25A] hover:bg-white/10 rounded-lg transition">
                 <User size={18} />
                 <span className="hidden md:block">{user?.first_name || user?.username}</span>
               </button>

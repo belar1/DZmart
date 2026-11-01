@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Store, User, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react'
+import { User, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react'
 import { useAuth } from '../../store/authStore'
 import api from '../../lib/api'
 
@@ -37,20 +37,20 @@ export default function VendorLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 to-indigo-50 flex items-center justify-center p-4" dir="rtl">
+    <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4" dir="rtl">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 text-primary font-extrabold text-3xl">
-            <Store size={36} />
-            <span>إيباز</span>
+          <Link to="/" className="inline-flex flex-col items-center gap-3 group">
+            <img src="/dzorai.svg" alt="DZORAI" className="h-20 w-20 rounded-2xl ring-1 ring-white/15 group-hover:ring-[#FFB25A]/60 transition-all" />
+            <span className="text-white font-extrabold text-2xl tracking-wide">DZORAI</span>
           </Link>
-          <p className="text-gray-500 mt-2">منصة البائعين</p>
+          <p className="text-slate-400 mt-2">منصة البائعين</p>
         </div>
 
-        <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
-          <h1 className="text-2xl font-extrabold text-gray-900 mb-2">تسجيل الدخول إلى لوحة التحكم</h1>
-          <p className="text-gray-400 text-sm mb-8">للبائعين وإدارة المنصة</p>
+        <div className="bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-2xl shadow-black/50 ring-1 ring-white/12 p-8">
+          <h1 className="text-2xl font-extrabold text-white mb-2">تسجيل الدخول إلى لوحة التحكم</h1>
+          <p className="text-slate-400 text-sm mb-8">للبائعين وإدارة المنصة</p>
 
           {error && (
             <div className="flex items-center gap-2 bg-red-50 text-red-600 border border-red-100 px-4 py-3 rounded-xl mb-5 text-sm">
@@ -60,36 +60,36 @@ export default function VendorLoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-1.5 block">اسم المستخدم</label>
+              <label className="text-sm font-medium text-slate-300 mb-1.5 block">اسم المستخدم</label>
               <div className="relative">
                 <input required value={form.username} onChange={e => setForm({...form, username: e.target.value})}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition"
+                  className="w-full pl-10 pr-4 py-3 bg-white/[0.06] border border-white/10 rounded-xl outline-none focus:border-[#FF5E00] focus:ring-2 focus:ring-[#FF5E00]/25 transition text-slate-100 placeholder:text-slate-500"
                   placeholder="اسم المستخدم الخاص بك" />
-                <User size={18} className="absolute left-3 top-3.5 text-gray-400" />
+                <User size={18} className="absolute left-3 top-3.5 text-slate-500" />
               </div>
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-1.5 block">كلمة المرور</label>
+              <label className="text-sm font-medium text-slate-300 mb-1.5 block">كلمة المرور</label>
               <div className="relative">
                 <input required type={showPass ? 'text' : 'password'} value={form.password} onChange={e => setForm({...form, password: e.target.value})}
-                  className="w-full pl-10 pr-12 py-3 border border-gray-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition"
+                  className="w-full pl-10 pr-12 py-3 bg-white/[0.06] border border-white/10 rounded-xl outline-none focus:border-[#FF5E00] focus:ring-2 focus:ring-[#FF5E00]/25 transition text-slate-100 placeholder:text-slate-500"
                   placeholder="كلمة المرور" />
-                <Lock size={18} className="absolute left-3 top-3.5 text-gray-400" />
-                <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-3 text-gray-400 hover:text-gray-600">
+                <Lock size={18} className="absolute left-3 top-3.5 text-slate-500" />
+                <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-3 text-slate-500 hover:text-slate-300">
                   {showPass ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
             </div>
 
             <button type="submit" disabled={loading}
-              className="w-full bg-primary hover:bg-primary/90 text-white py-4 rounded-xl font-bold text-lg transition-all hover:-translate-y-0.5 shadow-lg disabled:opacity-60 flex items-center justify-center gap-2">
+              className="w-full bg-[#FF5E00] hover:bg-[#E83A00] text-white py-4 rounded-xl font-bold text-lg transition-all hover:-translate-y-0.5 shadow-xl shadow-[#FF5E00]/30 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
               {loading ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : null}
               {loading ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول'}
             </button>
           </form>
 
-          <div className="mt-6 text-center text-sm text-gray-500">
+          <div className="mt-6 text-center text-sm text-slate-500">
             ليس لديك حساب بائع؟{' '}
             <Link to="/vendor/register" className="text-primary font-bold hover:underline">سجّل الآن مجاناً</Link>
           </div>
