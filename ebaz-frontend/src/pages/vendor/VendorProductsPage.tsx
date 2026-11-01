@@ -579,7 +579,7 @@ export default function VendorProductsPage() {
                       <>
                         {/* طبقة شفافة تغلق القائمة عند الضغط خارجها */}
                         <div className="fixed inset-0 z-10" onClick={() => setCatOpen(false)} />
-                        <div className="absolute z-20 mt-1 w-full max-h-48 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-xl">
+                        <div className="absolute z-20 mt-1 w-full max-h-48 overflow-y-auto bg-[#1B2436] ring-1 ring-white/15 rounded-xl shadow-2xl shadow-black/60">
                           {categories.length === 0 && (
                             <div className="px-4 py-3 text-sm text-gray-400">لا توجد تصنيفات — أضفها من لوحة الإدارة</div>
                           )}

@@ -672,7 +672,7 @@ export default function VendorOrdersPage() {
         return (
           <>
             <div className="fixed inset-0 z-[60]" onClick={() => setStatusMenu(null)} />
-            <div className="fixed z-[70] min-w-[150px] bg-white rounded-xl shadow-2xl border border-gray-100 py-1 overflow-hidden"
+            <div className="fixed z-[70] min-w-[150px] bg-[#1B2436] rounded-xl shadow-2xl shadow-black/60 ring-1 ring-white/15 py-1 overflow-hidden"
               style={{ top: statusMenu.top, left: statusMenu.left }}>
               <div className="px-3 pt-1.5 pb-1 text-[10px] text-gray-400">تغيير الحالة إلى:</div>
               {transitions.map(t => {

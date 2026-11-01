@@ -358,3 +358,6 @@
 
 /* نصوص فاتحة أصلية — تبقى كما هي (سليمة على الداكن) */
 /* text-slate-100/200, text-emerald-300/400, text-amber-300, text-sky-300, text-yellow-400, text-green-500 */
+/* ── القوائم العائمة: سطح صلب لا زجاج — النص خلفها لا يسرْ عبرها ── */
+[data-theme="dzorai"] .absolute.bg-white,
+[data-theme="dzorai"] .fixed.bg-white { background-color: #1B2436 !important; border-color: rgba(255,255,255,0.14); }
