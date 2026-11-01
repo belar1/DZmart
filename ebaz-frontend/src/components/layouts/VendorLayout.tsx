@@ -159,7 +159,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
           <Link to="/products" className="text-sm text-slate-300 hover:text-[#FFB25A] hover:underline hidden md:block transition-colors">← المتجر</Link>
         </header>
 
-        <div className="flex-1 p-4 sm:p-6 overflow-auto">{children}</div>
+        <div data-theme="dzorai" className="flex-1 p-4 sm:p-6 overflow-auto bg-gradient-to-b from-[#1B2436] via-[#151D2E] to-[#0F1622]">{children}</div>
       </main>
     </div>
   )

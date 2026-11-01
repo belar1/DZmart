@@ -220,3 +220,77 @@
   color: #9ca3af;
   pointer-events: none;
 }
+
+/* ═══════════ DZORAI vendor theme — طبقة ثيم محصورة (ui-ux-pro-max) ═══════════
+   تُفعّل بـ data-theme="dzorai" على غلاف لوحة البائع فقط.
+   تعيد جلد أدوات Tailwind الشائعة داخل النطاق — صفحات الزبائن خارجه لا تُمس. */
+[data-theme="dzorai"] {
+  color-scheme: dark;
+}
+/* الأسطح: البطاقات البيضاء تصبح زجاجاً */
+[data-theme="dzorai"] .bg-white { background-color: rgba(255,255,255,0.055); }
+[data-theme="dzorai"] .bg-white\/80 { background-color: rgba(255,255,255,0.07); }
+[data-theme="dzorai"] .bg-white\/95 { background-color: rgba(15,22,34,0.92); }
+[data-theme="dzorai"] .bg-gray-50,
+[data-theme="dzorai"] .bg-slate-50 { background-color: rgba(255,255,255,0.04); }
+[data-theme="dzorai"] .bg-gray-100 { background-color: rgba(255,255,255,0.07); }
+[data-theme="dzorai"] .bg-gray-50\/50,
+[data-theme="dzorai"] .bg-gray-50\/80 { background-color: rgba(255,255,255,0.045); }
+[data-theme="dzorai"] .hover\:bg-gray-50:hover { background-color: rgba(255,255,255,0.07); }
+[data-theme="dzorai"] .hover\:bg-gray-100:hover { background-color: rgba(255,255,255,0.09); }
+[data-theme="dzorai"] .hover\:bg-slate-50\/50:hover,
+[data-theme="dzorai"] .hover\:bg-slate-50:hover { background-color: rgba(255,255,255,0.06); }
+[data-theme="dzorai"] .hover\:bg-slate-100:hover { background-color: rgba(255,255,255,0.09); }
+[data-theme="dzorai"] .bg-slate-900 { background-color: #0F1622; }
+
+/* النصوص: سلّم مضيء على الداكن */
+[data-theme="dzorai"] .text-gray-900, [data-theme="dzorai"] .text-slate-900 { color: #F1F5F9; }
+[data-theme="dzorai"] .text-gray-800, [data-theme="dzorai"] .text-slate-800 { color: #E2E8F0; }
+[data-theme="dzorai"] .text-gray-700, [data-theme="dzorai"] .text-slate-700 { color: #CBD5E1; }
+[data-theme="dzorai"] .text-gray-600, [data-theme="dzorai"] .text-slate-600 { color: #9AA8BC; }
+[data-theme="dzorai"] .text-gray-500, [data-theme="dzorai"] .text-slate-500 { color: #8296AD; }
+[data-theme="dzorai"] .text-gray-400, [data-theme="dzorai"] .text-slate-400 { color: #64748B; }
+[data-theme="dzorai"] .text-gray-300, [data-theme="dzorai"] .text-slate-300 { color: #475569; }
+[data-theme="dzorai"] .text-primary { color: #FFB25A; }
+
+/* الحدود والفواصل */
+[data-theme="dzorai"] .border-gray-100, [data-theme="dzorai"] .border-slate-100 { border-color: rgba(255,255,255,0.07); }
+[data-theme="dzorai"] .border-gray-200, [data-theme="dzorai"] .border-slate-200 { border-color: rgba(255,255,255,0.10); }
+[data-theme="dzorai"] .border-gray-300, [data-theme="dzorai"] .border-slate-300 { border-color: rgba(255,255,255,0.16); }
+[data-theme="dzorai"] .border-slate-700, [data-theme="dzorai"] .border-slate-800 { border-color: rgba(255,255,255,0.10); }
+[data-theme="dzorai"] .border-primary\/40, [data-theme="dzorai"] .border-primary\/30 { border-color: rgba(255,94,0,0.5); }
+[data-theme="dzorai"] .divide-gray-50 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255,255,255,0.06); }
+[data-theme="dzorai"] .divide-gray-100 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255,255,255,0.07); }
+[data-theme="dzorai"] .divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255,255,255,0.09); }
+[data-theme="dzorai"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255,255,255,0.07); }
+[data-theme="dzorai"] .border-dashed { border-style: dashed; }
+
+/* الحقول */
+[data-theme="dzorai"] .bg-white\/80 { backdrop-filter: blur(12px); }
+[data-theme="dzorai"] .focus\:border-primary:focus { border-color: #FF5E00; }
+[data-theme="dzorai"] .focus\:ring-primary\/10:focus,
+[data-theme="dzorai"] .focus\:ring-primary\/20:focus { --tw-ring-color: rgba(255,94,0,0.25); }
+
+/* ظلال: برتقالية هادئة بدل الرمادية */
+[data-theme="dzorai"] .shadow-sm { --tw-shadow: 0 1px 3px rgba(0,0,0,0.35); }
+[data-theme="dzorai"] .shadow-xl { --tw-shadow: 0 20px 45px rgba(0,0,0,0.45); }
+
+/* شارات badge الافتراضية داخل الثيم */
+[data-theme="dzorai"] .bg-secondary { background-color: rgba(255,255,255,0.09); }
+[data-theme="dzorai"] .text-secondary-foreground { color: #E2E8F0; }
+[data-theme="dzorai"] .bg-green-100 { background-color: rgba(16,185,129,0.15); }
+[data-theme="dzorai"] .text-green-700 { color: #6EE7B7; }
+[data-theme="dzorai"] .bg-red-50, [data-theme="dzorai"] .bg-orange-50, [data-theme="dzorai"] .bg-amber-50,
+[data-theme="dzorai"] .bg-blue-50, [data-theme="dzorai"] .bg-emerald-50, [data-theme="dzorai"] .bg-sky-50,
+[data-theme="dzorai"] .bg-purple-50, [data-theme="dzorai"] .bg-indigo-50 { background-color: rgba(255,255,255,0.05); }
+[data-theme="dzorai"] .text-red-600, [data-theme="dzorai"] .text-red-700 { color: #FCA5A5; }
+[data-theme="dzorai"] .text-orange-600, [data-theme="dzorai"] .text-orange-700 { color: #FFB25A; }
+[data-theme="dzorai"] .text-amber-600, [data-theme="dzorai"] .text-amber-700 { color: #FCD34D; }
+[data-theme="dzorai"] .text-blue-600, [data-theme="dzorai"] .text-blue-700 { color: #7DD3FC; }
+[data-theme="dzorai"] .text-purple-600, [data-theme="dzorai"] .text-purple-700 { color: #C4B5FD; }
+[data-theme="dzorai"] .text-emerald-600, [data-theme="dzorai"] .text-emerald-700 { color: #6EE7B7; }
+[data-theme="dzorai"] .border-orange-200, [data-theme="dzorai"] .border-amber-200,
+[data-theme="dzorai"] .border-red-200, [data-theme="dzorai"] .border-blue-200 { border-color: rgba(255,255,255,0.12); }
+
+/* حاوية المحتوى نفسها */
+[data-theme="dzorai"] { background-color: transparent; }
