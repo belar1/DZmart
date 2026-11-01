@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, Package, Zap } from 'lucide-react'
+import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, Package, Zap, ShieldCheck, MapPin } from 'lucide-react'
 import { useCart, lineTotal } from '../../store/cartStore'
 import { perPiecePrice } from '../../lib/pricing'
 
@@ -12,16 +12,21 @@ export default function CartPage() {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
+      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 flex items-center justify-center p-4" dir="rtl">
         <div className="text-center max-w-md">
-          <div className="w-32 h-32 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <ShoppingCart size={64} className="text-gray-300" />
+          <div className="w-32 h-32 bg-gradient-to-br from-primary/15 to-primary/5 rounded-full flex items-center justify-center mx-auto mb-6 ring-8 ring-primary/5">
+            <ShoppingCart size={56} className="text-primary" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-700 mb-2">سلتك فارغة!</h2>
-          <p className="text-gray-400 mb-8">لم تقم بإضافة أي منتجات بعد. ابدأ التسوق الآن!</p>
-          <Link to="/products" className="inline-flex items-center gap-2 bg-primary text-white px-8 py-4 rounded-full font-bold shadow-lg hover:bg-primary/90 transition hover:-translate-y-1">
-            <Package size={20} /> تسوق الآن
-          </Link>
+          <h2 className="text-3xl font-extrabold text-gray-900 mb-2">سلتك فارغة!</h2>
+          <p className="text-gray-500 mb-8 leading-relaxed">لم تقم بإضافة أي منتجات بعد.<br />اختر ما يعجبك وادفع عند الاستلام بكل أريحية.</p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link to="/products" className="inline-flex items-center justify-center gap-2 bg-primary text-white px-8 py-3.5 rounded-2xl font-bold shadow-lg shadow-primary/25 hover:bg-primary/90 hover:-translate-y-0.5 transition-all">
+              <Package size={20} /> تسوق الآن
+            </Link>
+            <Link to="/shops" className="inline-flex items-center justify-center gap-2 bg-white text-gray-700 px-8 py-3.5 rounded-2xl font-bold border-2 border-gray-200 hover:border-primary hover:text-primary transition-all">
+              تصفح المتاجر
+            </Link>
+          </div>
         </div>
       </div>
     )
@@ -46,33 +51,43 @@ export default function CartPage() {
           {/* Items */}
           <div className="lg:col-span-2 space-y-4">
             {items.map(item => (
-              <div key={`${item.id}-${item.supplier_id}`} className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex gap-4">
-                <div className="w-24 h-24 rounded-xl overflow-hidden bg-gray-100 shrink-0">
-                  <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
-                </div>
+              <div key={`${item.id}-${item.supplier_id}`} className="group bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-md hover:border-gray-200 hover:-translate-y-0.5 transition-all duration-200 flex gap-4">
+                <Link to={`/products/${item.id}`} className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-gray-100 shrink-0 ring-1 ring-gray-200/60">
+                  <img src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                </Link>
                 <div className="flex-1 min-w-0">
-                  <Link to={`/products/${item.id}`} className="font-bold text-gray-800 hover:text-primary transition line-clamp-2 text-lg">
-                    {item.name}
-                  </Link>
-                  <div className="text-xs text-gray-400 mt-1 mb-3">البائع: {item.vendor_name}</div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-start justify-between gap-2">
+                    <Link to={`/products/${item.id}`} className="font-bold text-gray-900 hover:text-primary transition line-clamp-2 text-base sm:text-lg leading-snug">
+                      {item.name}
+                    </Link>
+                    <button onClick={() => removeItem(item.id)} aria-label="إزالة من السلة"
+                      className="shrink-0 w-9 h-9 flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 rounded-full transition cursor-pointer">
+                      <Trash2 size={17} />
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-2 mt-1 mb-3 flex-wrap">
+                    <span className="text-xs text-gray-500">البائع: {item.vendor_name}</span>
+                    {item.quantity > 1 && (
+                      <span className="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full" dir="ltr">× {item.quantity}</span>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-left">
-                        <span className="block text-xl font-extrabold text-primary leading-tight">{lineTotal(item).toLocaleString('fr-DZ')} دج</span>
-                        <span className="block text-[10px] text-gray-400" dir="ltr">≈ {perPiecePrice(lineTotal(item), item.quantity).toLocaleString('fr-DZ')} دج / القطعة</span>
-                      </span>
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-1 border border-gray-200 rounded-xl p-1">
-                        <button onClick={() => updateQty(item.id, item.quantity - 1)} className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-gray-100 transition">
-                          <Minus size={14} />
+                      <span className="block text-xl font-extrabold text-primary leading-tight">{lineTotal(item).toLocaleString('fr-DZ')} دج</span>
+                      <span className="block text-[10px] text-gray-400" dir="ltr">≈ {perPiecePrice(lineTotal(item), item.quantity).toLocaleString('fr-DZ')} دج / القطعة</span>
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1 border border-gray-200 rounded-full p-1 bg-gray-50/50">
+                        <button onClick={() => updateQty(item.id, item.quantity - 1)} aria-label="إنقاص الكمية"
+                          className="w-9 h-9 rounded-full flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white active:scale-90 transition-all cursor-pointer">
+                          <Minus size={15} />
                         </button>
-                        <span className="w-8 text-center font-bold">{item.quantity}</span>
-                        <button onClick={() => updateQty(item.id, item.quantity + 1)} className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-gray-100 transition">
-                          <Plus size={14} />
+                        <span className="w-9 text-center font-extrabold text-gray-900">{item.quantity}</span>
+                        <button onClick={() => updateQty(item.id, item.quantity + 1)} aria-label="زيادة الكمية"
+                          className="w-9 h-9 rounded-full flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white active:scale-90 transition-all cursor-pointer">
+                          <Plus size={15} />
                         </button>
                       </div>
-                      <button onClick={() => removeItem(item.id)} className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-full transition">
-                        <Trash2 size={16} />
-                      </button>
                     </div>
                   </div>
 
@@ -110,7 +125,9 @@ export default function CartPage() {
           {/* Summary */}
           <div className="lg:col-span-1">
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 sticky top-24">
-              <h2 className="text-lg font-bold text-gray-900 mb-6 pb-4 border-b border-gray-100">ملخص الطلب</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-6 pb-4 border-b border-gray-100 flex items-center gap-2">
+                <ShoppingCart size={18} className="text-primary" /> ملخص الطلب
+              </h2>
               <div className="space-y-3 mb-6">
                 {items.map(item => (
                   <div key={item.id} className="flex justify-between text-sm text-gray-600">
@@ -120,28 +137,28 @@ export default function CartPage() {
                 ))}
               </div>
 
-              <div className="border-t border-gray-100 pt-4 mb-6">
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-500 text-sm">التوصيل</span>
-                  <span className="text-gray-400 text-sm">يُحسب حسب الولاية عند إتمام الطلب</span>
+              <div className="border-t border-gray-100 pt-4 mb-6 space-y-2">
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-gray-500 flex items-center gap-1.5"><MapPin size={14} /> التوصيل</span>
+                  <span className="text-gray-400 text-xs">يُحسب حسب الولاية عند إتمام الطلب</span>
                 </div>
-                <div className="flex justify-between items-center mt-2">
+                <div className="flex justify-between items-center pt-2">
                   <span className="font-bold text-gray-900 text-lg">الإجمالي</span>
-                  <span className="font-extrabold text-2xl text-primary">{total().toLocaleString('fr-DZ')} دج</span>
+                  <span className="font-extrabold text-2xl text-primary tracking-tight">{total().toLocaleString('fr-DZ')} <span className="text-sm">دج</span></span>
                 </div>
               </div>
 
-              <Link to="/checkout" className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white py-4 rounded-xl font-bold text-lg shadow-lg transition-all hover:-translate-y-1">
+              <Link to="/checkout" className="w-full flex items-center justify-center gap-2 bg-gradient-to-l from-primary to-primary/85 hover:to-primary text-white py-4 rounded-2xl font-extrabold text-lg shadow-xl shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/30 active:translate-y-0">
                 إتمام الطلب <ArrowRight size={20} />
               </Link>
-              <Link to="/products" className="block text-center mt-3 text-sm text-primary hover:underline">
+              <Link to="/products" className="block text-center mt-3 text-sm text-gray-500 hover:text-primary transition cursor-pointer">
                 ← متابعة التسوق
               </Link>
 
               {/* Trust */}
-              <div className="mt-6 p-4 bg-green-50 border border-green-100 text-green-700 rounded-xl text-center text-sm">
-                <div className="font-bold mb-1">🔒 دفع آمن عند الاستلام</div>
-                <div className="text-green-600 text-xs">لا تدفع حتى تستلم طلبك بيدك</div>
+              <div className="mt-6 p-4 bg-emerald-50/70 border border-emerald-100 text-emerald-700 rounded-2xl text-sm">
+                <div className="font-bold mb-1 flex items-center justify-center gap-1.5"><ShieldCheck size={16} /> دفع آمن عند الاستلام</div>
+                <div className="text-emerald-600 text-xs">لا تدفع حتى تستلم طلبك بيدك</div>
               </div>
             </div>
           </div>
