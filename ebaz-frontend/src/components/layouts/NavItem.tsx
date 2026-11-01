@@ -34,7 +34,7 @@ export function isNavGroup(item: SidebarNavItem | SidebarNavGroup): item is Side
  * - badge اختياري (مثل عدد غير المقروء)
  * - exact: يمنع تفعيل العنصر عندما يكون المسار الحالي فرعاً له
  */
-export function NavItem({ path, label, icon: Icon, badge, onClick, exact = false }: NavItemProps) {
+export function NavItem({ path, label, icon: Icon, badge, onClick, exact = false, theme = 'slate' }: NavItemProps & { theme?: 'slate' | 'dzorai' }) {
   const location = useLocation()
   const isActive = exact
     ? location.pathname === path
@@ -47,8 +47,12 @@ export function NavItem({ path, label, icon: Icon, badge, onClick, exact = false
       className={cn(
         'flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all duration-200',
         isActive
-          ? 'bg-slate-700 text-white shadow-md'
-          : 'text-slate-200 hover:bg-slate-800 hover:text-slate-100',
+          ? theme === 'dzorai'
+            ? 'bg-[#FF5E00] text-white shadow-lg shadow-[#FF5E00]/30'
+            : 'bg-slate-700 text-white shadow-md'
+          : theme === 'dzorai'
+            ? 'text-slate-300 hover:bg-white/10 hover:text-white'
+            : 'text-slate-200 hover:bg-slate-800 hover:text-slate-100',
       )}
     >
       <Icon size={18} className="shrink-0" />
@@ -66,10 +70,11 @@ export function NavItem({ path, label, icon: Icon, badge, onClick, exact = false
  * مجموعة تنقل منسدلة — تفتح/تغلق مع ChevronDown
  * تفتح تلقائياً عند وجود مسار فرعي نشط
  */
-export function NavGroup({ group, isOpen, onToggle }: {
+export function NavGroup({ group, isOpen, onToggle, theme = 'slate' }: {
   group: SidebarNavGroup
   isOpen: boolean
   onToggle: () => void
+  theme?: 'slate' | 'dzorai'
 }) {
   const location = useLocation()
 
@@ -88,8 +93,10 @@ export function NavGroup({ group, isOpen, onToggle }: {
         className={cn(
           'flex items-center gap-3 w-full px-3.5 py-3 rounded-xl text-sm font-medium transition-all duration-200',
           hasActiveChild
-            ? 'text-slate-100'
-            : 'text-slate-300 hover:bg-slate-800 hover:text-slate-100',
+            ? 'text-white'
+            : theme === 'dzorai'
+              ? 'text-slate-300 hover:bg-white/10 hover:text-white'
+              : 'text-slate-300 hover:bg-slate-800 hover:text-slate-100',
         )}
       >
         {group.icon && <group.icon size={18} className="shrink-0" />}

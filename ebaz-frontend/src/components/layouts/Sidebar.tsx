@@ -29,7 +29,7 @@ export interface SidebarProps {
  * - على md+: sticky على اليمين داخل flex container (لا يطفو فوق المحتوى)
  * - على الجوال: drawer ينزلق من اليمين مع overlay
  */
-export function Sidebar({ items, header, footer, badges, open, onClose, className }: SidebarProps) {
+export function Sidebar({ items, header, footer, badges, open, onClose, className, theme = 'slate' }: SidebarProps & { theme?: 'slate' | 'dzorai' }) {
   const location = window.location
   React.useEffect(() => {
     onClose?.()
@@ -72,7 +72,9 @@ export function Sidebar({ items, header, footer, badges, open, onClose, classNam
 
       <aside
         className={cn(
-          'fixed inset-y-0 right-0 z-50 w-64 bg-slate-900 text-slate-100 border-l border-slate-700 flex flex-col transition-transform duration-300 md:transition-none shadow-2xl',
+          theme === 'dzorai'
+            ? 'fixed inset-y-0 right-0 z-50 w-64 bg-gradient-to-b from-[#22304A] to-[#0F1622] text-slate-100 border-l border-white/10 flex flex-col transition-transform duration-300 md:transition-none shadow-2xl'
+            : 'fixed inset-y-0 right-0 z-50 w-64 bg-slate-900 text-slate-100 border-l border-slate-700 flex flex-col transition-transform duration-300 md:transition-none shadow-2xl',
           // على md+: sticky داخل flex container (لا يطفو فوق المحتوى)
           'md:sticky md:top-0 md:h-screen md:shrink-0 md:translate-x-0 md:shadow-none',
           // على الجوال: ينزلق من اليمين
@@ -99,6 +101,7 @@ export function Sidebar({ items, header, footer, badges, open, onClose, classNam
                 group={item}
                 isOpen={openGroups.has(item.label)}
                 onToggle={() => toggleGroup(item.label)}
+                theme={theme}
               />
             ) : (
               <NavItem
@@ -108,12 +111,13 @@ export function Sidebar({ items, header, footer, badges, open, onClose, classNam
                 icon={item.icon}
                 badge={badges?.[item.path]}
                 exact={item.exact}
+                theme={theme}
               />
             ),
           )}
         </nav>
 
-        {footer && <div className="shrink-0 border-t border-slate-700 p-3 space-y-1">{footer}</div>}
+        {footer && <div className={cn('shrink-0 p-3 space-y-1', theme === 'dzorai' ? 'border-t border-white/10' : 'border-t border-slate-700')}>{footer}</div>}
       </aside>
     </>
   )

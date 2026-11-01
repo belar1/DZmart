@@ -98,18 +98,19 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     <div className="min-h-screen bg-slate-50 flex" dir="rtl">
       {/* Sidebar موحد — يستجيب لرابط الصفحة الحالي تلقائياً */}
       <Sidebar
+        theme="dzorai"
         items={navItems}
         badges={{ '/vendor/messages': unread }}
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         header={
           <div className="px-4 py-4 border-b border-slate-700 space-y-3">
-            <Link to="/" onClick={() => setSidebarOpen(false)} className="flex items-center gap-2 text-slate-50 font-extrabold text-lg">
-              <Store size={22} />
-              <span>إيباز</span>
+            <Link to="/" onClick={() => setSidebarOpen(false)} className="flex items-center gap-2.5">
+              <img src="/dzorai.svg" alt="DZORAI" className="h-10 w-10 rounded-xl ring-1 ring-white/15" />
+              <span className="text-slate-50 font-extrabold text-lg tracking-wide">DZORAI</span>
             </Link>
             {user && (
-              <div className="flex items-center gap-3 p-2 rounded-lg bg-slate-800/50">
+              <div className="flex items-center gap-3 p-2 rounded-xl bg-white/[0.07] ring-1 ring-white/10">
                 <div className="w-11 h-11 rounded-full bg-slate-600 text-slate-50 flex items-center justify-center font-bold text-base shrink-0 shadow-sm">
                   {(user.supplier_name || user.username)?.charAt(0).toUpperCase()}
                 </div>
@@ -130,7 +131,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
             <Link
               to={user?.shop_id ? `/shops/${user.shop_id}` : '/shops'}
               onClick={() => setSidebarOpen(false)}
-              className="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm text-slate-200 hover:bg-slate-800 hover:text-slate-100 transition-all"
+              className="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm text-slate-200 hover:bg-[#FF5E00]/15 hover:text-[#FFB25A] transition-all"
             >
               <Store size={18} /> زيارة متجري
             </Link>
@@ -146,7 +147,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
       {/* Main */}
       <main className="flex-1 min-w-0 flex flex-col">
         {/* Top bar — يحوي زر فتح الـ Sidebar على الجوال */}
-        <header className="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-4 flex items-center justify-between sticky top-0 z-30">
+        <header className="bg-gradient-to-l from-[#22304A] to-[#0F1622] border-b border-white/10 px-4 sm:px-6 py-4 flex items-center justify-between sticky top-0 z-30">
           <SidebarTrigger onClick={() => setSidebarOpen(true)} />
           <div className="flex items-center gap-1 text-sm text-slate-400">
             <Link to="/vendor/dashboard" className="hover:text-slate-200">البائع</Link>
@@ -155,7 +156,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
               {findNavLabel(location.pathname)}
             </span>
           </div>
-          <Link to="/products" className="text-sm text-slate-300 hover:text-slate-100 hover:underline hidden md:block">← المتجر</Link>
+          <Link to="/products" className="text-sm text-slate-300 hover:text-[#FFB25A] hover:underline hidden md:block transition-colors">← المتجر</Link>
         </header>
 
         <div className="flex-1 p-4 sm:p-6 overflow-auto">{children}</div>
