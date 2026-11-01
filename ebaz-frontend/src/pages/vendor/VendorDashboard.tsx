@@ -16,7 +16,7 @@ interface Stats {
 }
 
 const STATUS_PILL: Record<string, { label: string; cls: string }> = {
-  pending: { label: 'في الانتظار', cls: 'bg-slate-500/20 text-slate-300 border-slate-400/20' },
+  pending: { label: 'في الانتظار', cls: 'bg-slate-500/25 text-slate-100 border-slate-300/30' },
   confirmed: { label: 'مؤكد', cls: 'bg-sky-500/15 text-sky-300 border-sky-400/30' },
   shipped: { label: 'تم الشحن', cls: 'bg-amber-500/15 text-amber-300 border-amber-400/30' },
   delivered: { label: 'تم التسليم', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30' },
@@ -55,7 +55,7 @@ export default function VendorDashboard() {
       </div>
 
       {/* Stats — بطاقات زجاجية DZORAI */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
         {[
           { icon: Package, label: 'إجمالي المنتجات', value: stats?.total_products ?? '—', animate: 'animate-in fade-in slide-in-from-bottom-3 duration-500' },
           { icon: ShoppingBag, label: 'الطلبات اليوم', value: stats?.today_orders ?? '—', animate: 'animate-in fade-in slide-in-from-bottom-3 duration-500 [animation-delay:80ms]' },
@@ -74,8 +74,6 @@ export default function VendorDashboard() {
             <div className="text-xs text-slate-400 mt-1.5">{label}</div>
           </div>
         ))}
-      </div>
-
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -182,6 +180,7 @@ export default function VendorDashboard() {
             </Link>
           </div>
         </div>
+      </div>
       </div>
     </VendorLayout>
   )
