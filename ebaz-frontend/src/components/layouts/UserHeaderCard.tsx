@@ -1,5 +1,4 @@
 
-import { Store } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cn } from '../../lib/utils'
 import type { SidebarUser } from './types'
@@ -17,13 +16,13 @@ interface UserHeaderCardProps {
 export function UserHeaderCard({ user, className }: UserHeaderCardProps) {
   if (!user) return null
   return (
-    <div className={cn('px-4 py-4 border-b border-slate-700 space-y-3', className)}>
-      <Link to="/" className="flex items-center gap-2 text-slate-50 font-extrabold text-lg">
-        <Store size={22} />
-        <span>إيباز</span>
+    <div className={cn('px-2 py-2 space-y-3', className)}>
+      <Link to="/" className="flex items-center gap-2.5 text-slate-50 font-extrabold text-lg">
+        <img src="/dzorai.svg" alt="DZORAI" className="h-9 w-9 rounded-xl ring-1 ring-white/15" />
+        <span>DZORAI</span>
       </Link>
-      <div className="flex items-center gap-3 p-2 rounded-lg bg-slate-800/50">
-        <div className="w-11 h-11 bg-slate-600 text-slate-50 rounded-full flex items-center justify-center font-bold text-base shrink-0 shadow-sm">
+      <div className="flex items-center gap-3 p-2 rounded-lg bg-white/[0.07] ring-1 ring-white/10">
+        <div className="w-11 h-11 bg-[#FF5E00]/25 text-slate-50 rounded-full flex items-center justify-center font-bold text-base shrink-0 shadow-sm">
           {user.username?.[0].toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">

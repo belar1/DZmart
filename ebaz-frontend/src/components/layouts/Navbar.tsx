@@ -82,22 +82,22 @@ export default function Navbar() {
               </button>
               <div className="absolute left-0 mt-1 w-52 bg-[#1B2436] rounded-xl shadow-2xl shadow-black/60 ring-1 ring-white/15 overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                 {user?.role === 'admin' && (
-                  <a href="http://localhost:8000/admin" className="flex items-center gap-2 px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-white transition">
+                  <a href="http://localhost:8000/admin" className="flex items-center gap-2 px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-[#FFB25A] transition">
                     <LayoutDashboard size={16} /> لوحة الإدارة
                   </a>
                 )}
                 {user?.role === 'vendor' && (
-                  <Link to="/vendor/dashboard" className="flex items-center gap-2 px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-white transition">
+                  <Link to="/vendor/dashboard" className="flex items-center gap-2 px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-[#FFB25A] transition">
                     <LayoutDashboard size={16} /> لوحة البائع
                   </Link>
                 )}
-                <Link to="/profile/orders" className="flex items-center gap-2 px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-white transition">
+                <Link to="/profile/orders" className="flex items-center gap-2 px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-[#FFB25A] transition">
                   <ShoppingBag size={16} /> مشترياتي
                 </Link>
-                <Link to="/profile/settings" className="flex items-center gap-2 px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-white transition">
+                <Link to="/profile/settings" className="flex items-center gap-2 px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-[#FFB25A] transition">
                   <User size={16} /> إعدادات الحساب
                 </Link>
-                <button onClick={handleLogout} className="w-full flex items-center gap-2 px-4 py-3 text-sm text-red-400 hover:bg-red-900/20 transition border-t border-white/10">
+                <button onClick={handleLogout} className="w-full flex items-center gap-2 px-4 py-3 text-sm text-red-400 hover:bg-red-500/15 hover:text-red-300 transition border-t border-white/10">
                   <LogOut size={16} /> تسجيل الخروج
                 </button>
               </div>
