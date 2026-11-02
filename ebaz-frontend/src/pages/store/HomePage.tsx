@@ -42,6 +42,7 @@ export default function HomePage() {
       .catch(() => {})
   }, [])
   const [featured, setFeatured] = useState<FeaturedProduct[]>([])
+  const [loadingProducts, setLoadingProducts] = useState(true)
 
   useEffect(() => {
     let mounted = true
@@ -69,6 +70,7 @@ export default function HomePage() {
         if (mounted) setFeatured(mapped)
       })
       .catch(() => {})
+      .finally(() => { if (mounted) setLoadingProducts(false) })
     return () => {
       mounted = false
     }
@@ -78,11 +80,11 @@ export default function HomePage() {
     <div className="bg-gray-50">
       {/* Hero Section — بطاقة تحتوي سلايدر الإعلانات في أعلاها */}
       <section className="container mx-auto px-4 mt-4 md:mt-6">
-        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-blue-600 to-indigo-700 text-white rounded-3xl shadow-sm p-4 sm:p-6 md:p-10">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#22304A] via-[#1B2C48] to-[#0F1622] text-white rounded-3xl shadow-2xl shadow-[#0F1622]/40 ring-1 ring-white/10 p-4 sm:p-6 md:p-10">
           <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1600&q=60')] bg-cover bg-center opacity-10"></div>
           {/* توهّج زخرفي يمنح عمقاً للبطاقة */}
-          <div className="absolute -top-24 -left-24 w-72 h-72 bg-yellow-300/20 rounded-full blur-3xl"></div>
-          <div className="absolute -bottom-28 -right-16 w-80 h-80 bg-cyan-300/10 rounded-full blur-3xl"></div>
+          <div className="absolute -top-24 -left-24 w-72 h-72 bg-[#FFB25A]/15 rounded-full blur-3xl"></div>
+          <div className="absolute -bottom-28 -right-16 w-80 h-80 bg-[#FF5E00]/10 rounded-full blur-3xl"></div>
 
           <div className="relative z-10 space-y-3 md:space-y-6">
 
@@ -95,13 +97,13 @@ export default function HomePage() {
 
             <div className="text-center max-w-2xl mx-auto space-y-2 md:space-y-4">
               <h1 className="text-xl sm:text-2xl md:text-5xl font-extrabold leading-snug tracking-tight">
-                تسوق ذكي، <span className="text-yellow-300">ادفع عند الاستلام</span>
+                تسوق ذكي، <span className="text-[#FFB25A]">ادفع عند الاستلام</span>
               </h1>
-              <p className="text-blue-100 text-xs sm:text-sm md:text-lg">
+              <p className="text-slate-300 text-xs sm:text-sm md:text-lg">
                 آلاف المنتجات من بائعين محليين موثوقين، بأسعار مناسبة ورحلة تسوق آمنة 100%.
               </p>
               <div className="flex items-stretch justify-center gap-2.5 md:gap-3">
-                <Link to="/products" className="flex-1 sm:flex-none justify-center bg-white text-primary hover:bg-yellow-300 hover:text-gray-900 px-4 py-2.5 md:px-8 md:py-3.5 rounded-full font-bold text-xs md:text-lg shadow-xl transition-all hover:-translate-y-1 flex items-center gap-2">
+                <Link to="/products" className="flex-1 sm:flex-none justify-center bg-white text-primary hover:bg-[#FFB25A] hover:text-[#0F1622] px-4 py-2.5 md:px-8 md:py-3.5 rounded-full font-bold text-xs md:text-lg shadow-xl transition-all hover:-translate-y-1 flex items-center gap-2">
                   تسوق الآن <ArrowRight size={16} />
                 </Link>
                 <Link to="/vendor/register" className="flex-1 sm:flex-none justify-center border-2 border-white/50 hover:border-white text-white px-4 py-2.5 md:px-8 md:py-3.5 rounded-full font-bold text-xs md:text-lg transition-all hover:-translate-y-1 flex items-center gap-2">
@@ -119,9 +121,9 @@ export default function HomePage() {
                 { icon: Headphones, title: 'دعم 24/7', desc: 'نحن هنا لمساعدتك' },
               ].map(({ icon: Icon, title, desc }) => (
                 <div key={title} className="flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl md:rounded-2xl px-1 py-2.5 md:px-4 md:py-3.5 transition-colors hover:bg-white/15">
-                  <div className="w-7 h-7 md:w-10 md:h-10 rounded-full bg-yellow-300/20 flex items-center justify-center shrink-0">
-                    <Icon size={13} className="md:hidden text-yellow-300" />
-                    <Icon size={18} className="hidden md:block text-yellow-300" />
+                  <div className="w-7 h-7 md:w-10 md:h-10 rounded-full bg-[#FFB25A]/15 flex items-center justify-center shrink-0">
+                    <Icon size={13} className="md:hidden text-[#FFB25A]" />
+                    <Icon size={18} className="hidden md:block text-[#FFB25A]" />
                   </div>
                   <div className="text-center md:text-right">
                     <div className="font-bold text-[10px] md:text-sm leading-tight">{title}</div>
@@ -143,10 +145,12 @@ export default function HomePage() {
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between mb-6 md:mb-8">
               <div>
-                <h2 className="text-xl md:text-2xl font-extrabold text-gray-900">تسوق حسب القسم</h2>
+                <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 flex items-center gap-2.5">
+                  <span className="w-1.5 h-6 rounded-full bg-gradient-to-b from-[#FF5E00] to-[#FFB25A]" />
+                  تسوق حسب القسم</h2>
                 <p className="text-gray-500 mt-1 text-xs md:text-sm">اختر القسم الذي يناسبك</p>
               </div>
-              <Link to="/products" className="text-primary font-medium flex items-center gap-1 text-sm hover:underline">
+              <Link to="/products" className="text-primary font-medium flex items-center gap-1 text-sm hover:text-[#FFB25A] transition-colors">
                 عرض الكل <ChevronLeft size={16} />
               </Link>
             </div>
@@ -176,25 +180,38 @@ export default function HomePage() {
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h2 className="text-2xl font-extrabold text-gray-900">🔥 منتجات مميزة</h2>
+              <h2 className="text-2xl font-extrabold text-gray-900 flex items-center gap-2.5">
+              <span className="w-1.5 h-7 rounded-full bg-gradient-to-b from-[#FF5E00] to-[#FFB25A]" />
+              منتجات مميزة</h2>
               <p className="text-gray-500 mt-1 text-sm">اختيارات حصرية من أفضل بائعينا</p>
             </div>
-            <Link to="/products" className="text-primary font-medium flex items-center gap-1 text-sm hover:underline">
+            <Link to="/products" className="text-primary font-medium flex items-center gap-1 text-sm hover:text-[#FFB25A] transition-colors">
               عرض الكل <ChevronLeft size={16} />
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
-            {featured.map((product) => (
-              <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 group flex flex-col">
+            {loadingProducts && featured.length === 0
+              ? Array.from({ length: 8 }).map((_, i) => (
+                  <div key={i} className="bg-white rounded-2xl overflow-hidden border border-gray-100 animate-pulse motion-reduce:animate-none">
+                    <div className="aspect-square bg-gray-200/70" />
+                    <div className="p-4 space-y-2">
+                      <div className="h-3 bg-gray-200/70 rounded w-1/2" />
+                      <div className="h-3.5 bg-gray-200/70 rounded w-full" />
+                      <div className="h-5 bg-gray-200/70 rounded w-2/3 mt-3" />
+                    </div>
+                  </div>
+                ))
+              : featured.map((product) => (
+              <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-gray-100 group flex flex-col">
                 <Link to={`/products/${product.slug}`} className="relative overflow-hidden aspect-square block">
-                  <img src={product.image} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                  <img src={product.image} alt={product.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   {product.category && (
                     <div className="absolute top-2 left-2 bg-white/90 backdrop-blur text-xs px-2 py-1 rounded-md text-gray-600 font-medium">{product.category}</div>
                   )}
                 </Link>
                 <div className="p-4 flex flex-col flex-1">
-                  <Link to={`/shops/${product.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-primary transition">
-                    <Store size={11} /> {product.vendor || 'بائع إيباز'}
+                  <Link to={`/shops/${product.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-[#FFB25A] transition">
+                    <Store size={11} /> {product.vendor || 'بائع DZORAI'}
                   </Link>
                   <Link to={`/products/${product.slug}`}>
                     <h3 className="font-bold text-gray-800 line-clamp-2 text-sm leading-tight mb-2 hover:text-primary transition">{product.name}</h3>
@@ -224,13 +241,13 @@ export default function HomePage() {
       </section>
 
       {/* CTA Banner */}
-      <section className="py-8 md:py-16 bg-gradient-to-r from-primary to-indigo-600">
+      <section className="py-8 md:py-16 bg-gradient-to-r from-[#FF5E00] via-[#E83A00] to-[#C22E00]">
         <div className="container mx-auto px-4 text-center text-white">
           <h2 className="text-xl sm:text-2xl md:text-4xl font-extrabold mb-2.5 md:mb-4">هل أنت بائع؟ انضم إلينا اليوم!</h2>
-          <p className="text-blue-100 text-sm md:text-lg mb-5 md:mb-8 max-w-xl mx-auto">
+          <p className="text-orange-100 text-sm md:text-lg mb-5 md:mb-8 max-w-xl mx-auto">
             ابدأ رحلتك التجارية مجاناً. أضف منتجاتك وتواصل مع آلاف العملاء عبر الجزائر.
           </p>
-          <Link to="/vendor/register" className="inline-flex items-center gap-2 bg-white text-primary hover:bg-yellow-300 hover:text-gray-900 px-6 py-3 md:px-10 md:py-4 rounded-full font-extrabold text-sm md:text-lg shadow-2xl transition-all hover:-translate-y-1">
+          <Link to="/vendor/register" className="inline-flex items-center gap-2 bg-white text-primary hover:bg-[#FFB25A] hover:text-[#0F1622] px-6 py-3 md:px-10 md:py-4 rounded-full font-extrabold text-sm md:text-lg shadow-2xl transition-all hover:-translate-y-1">
             <Store size={18} /> سجّل كبائع مجاناً
           </Link>
         </div>
