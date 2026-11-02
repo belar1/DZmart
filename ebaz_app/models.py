@@ -397,8 +397,8 @@ class SuppliedProduct(models.Model):
     modified_on = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التعديل'))
 
     class Meta:
-        verbose_name = _('منتج مزود')
-        verbose_name_plural = _('منتجات مزودة')
+        verbose_name = _('سعر ومخزون منتج')
+        verbose_name_plural = _('أسعار ومخزون المنتجات')
         unique_together = [('supplier', 'product')]
         ordering = ['product__name']
 
@@ -672,8 +672,8 @@ class VendorDeliverySetting(models.Model):
     modified_on = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = _('إعداد توصيل البائع')
-        verbose_name_plural = _('إعدادات توصيل البائعين')
+        verbose_name = _('مفتاح ربط توصيل')
+        verbose_name_plural = _('مفاتيح ربط التوصيل')
         unique_together = [('supplier', 'provider')]
 
     def __str__(self):

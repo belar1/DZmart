@@ -247,7 +247,7 @@ UNFOLD = {
                 "separator": False,
                 "items": [
                     {"title": "المنتجات", "icon": "inventory_2", "link": "/admin/ebaz_app/product/"},
-                    {"title": "المنتجات الموردة", "icon": "layers", "link": "/admin/ebaz_app/suppliedproduct/"},
+                    {"title": "أسعار ومخزون المنتجات", "icon": "layers", "link": "/admin/ebaz_app/suppliedproduct/"},
                     {"title": "التصنيفات", "icon": "category", "link": "/admin/ebaz_app/productcategory/"},
                 ],
             },
@@ -256,7 +256,7 @@ UNFOLD = {
                 "separator": False,
                 "items": [
                     {"title": "شركات التوصيل", "icon": "local_shipping", "link": "/admin/ebaz_app/deliveryprovider/"},
-                    {"title": "إعدادات بائعي التوصيل", "icon": "tune", "link": "/admin/ebaz_app/vendordeliverysetting/"},
+                    {"title": "إعدادات التوصيل", "icon": "tune", "link": "/admin/ebaz_app/vendordeliverysetting/"},
                     {"title": "الشحنات", "icon": "local_post_office", "link": "/admin/ebaz_app/ordershipment/"},
                 ],
             },
