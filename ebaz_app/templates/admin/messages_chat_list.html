@@ -3,18 +3,18 @@
 {% block content %}
 <style>
   .ebz-wrap { max-width: 860px; margin: 0 auto; }
-  .ebz-box { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px; margin-bottom: 18px; }
+  .ebz-box { background: #1B2436; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 16px; margin-bottom: 18px; }
   .ebz-title { font-weight: 700; margin-bottom: 10px; color: #0F1622; font-size: 14px; display: flex; align-items: center; gap: 7px; }
   .ebz-title svg { color: #FF5E00; }
-  .ebz-field { width: 100%; border: 1px solid #d1d5db; border-radius: 10px; padding: 10px 12px; font-family: inherit; background: #ffffff; color: #111827; margin-bottom: 10px; }
+  .ebz-field { width: 100%; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 10px 12px; font-family: inherit; background: rgba(255,255,255,.06); color: #E2E8F0; margin-bottom: 10px; }
   .ebz-field::placeholder { color: #9ca3af; }
   .ebz-btn { background: #FF5E00; color: #fff; border: none; border-radius: 10px; padding: 9px 24px; font-weight: 700; cursor: pointer; transition: background .15s, box-shadow .15s; }
   .ebz-btn:hover { background: #E83A00; box-shadow: 0 4px 14px rgba(255,94,0,.3); }
-  .ebz-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; transition: border-color .15s; }
+  .ebz-card { background: #1B2436; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; transition: border-color .15s, box-shadow .15s; }
   .ebz-card:hover { border-color: #FF5E00; box-shadow: 0 3px 12px rgba(255,94,0,.12); }
   .ebz-avatar { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,94,0,.12); color: #FF5E00; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
-  .ebz-unread { background: #ef4444; color: #fff; font-weight: 700; font-size: 11px; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
-  .ebz-time { color: #9ca3af; font-size: 12px; }
+  .ebz-unread { background: #FF5E00; color: #fff; font-weight: 700; font-size: 11px; padding: 2px 9px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 8px rgba(255,94,0,.4); }
+  .ebz-time { color: #64748B; font-size: 12px; }
   .ebz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
   @media (max-width: 800px) { .ebz-grid { grid-template-columns: 1fr; } }
 </style>
@@ -44,15 +44,15 @@
     </form>
   </div>
 
-  <div style="font-weight: 700; margin: 6px 0 10px; color: #374151;">المحادثات</div>
+  <div style="font-weight: 700; margin: 6px 0 10px; color: #F1F5F9; display:flex; align-items:center; gap:8px;"><span style="width:6px; height:22px; border-radius:99px; background:linear-gradient(to bottom,#FF5E00,#FFB25A);"></span>المحادثات</div>
   {% for row in rows %}
     <a href="/admin/ebaz_app/message/chat/{{ row.peer_id }}/" style="text-decoration:none; color:inherit;">
       <div class="ebz-card">
         <div style="display:flex; align-items:center; gap:12px;">
           <div class="ebz-avatar">{{ row.peer_name|slice:":1" }}</div>
           <div>
-            <div style="font-weight:700;">{{ row.peer_name }}</div>
-            <div style="color:#6b7280; font-size:13px;">{{ row.last_body }}</div>
+            <div style="font-weight:700; color:#F1F5F9;">{{ row.peer_name }}</div>
+            <div style="color:#94A3B8; font-size:13px;">{{ row.last_body }}</div>
           </div>
         </div>
         <div style="text-align:left;">
@@ -62,7 +62,7 @@
       </div>
     </a>
   {% empty %}
-    <div style="text-align:center; color:#9ca3af; padding:30px; background:#fff; border:1px solid #e5e7eb; border-radius:14px;">لا توجد محادثات بعد — اختر بائعاً من الأعلى لبدء أول محادثة</div>
+    <div style="text-align:center; color:#64748B; padding:30px; background:#151D2E; border:1px solid rgba(255,255,255,.08); border-radius:14px;">لا توجد محادثات بعد — اختر بائعاً من الأعلى لبدء أول محادثة</div>
   {% endfor %}
 </div>
 {% endblock %}
