@@ -186,6 +186,7 @@ SIMPLE_JWT = {
 
 # ==================== Unfold Admin Theme ====================
 UNFOLD = {
+    "STYLES": [lambda request: "/static/admin/dzorai-admin.css"],
     "SITE_TITLE": "لوحة إدارة DZORAI",
     "SITE_HEADER": "DZORAI",
     "SITE_URL": "/",

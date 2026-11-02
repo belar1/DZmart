@@ -1,0 +1,20 @@
+/* DZORAI Admin — إجبار الوضع الداكن الكحلي فوق ثيم Unfold
+   (قلب سلّم base + إضاءة خطوط light) — primary يبقى برتقالي Ach من settings */
+:root {
+  --color-base-50: 15 22 34;
+  --color-base-100: 22 30 48;
+  --color-base-200: 34 48 74;
+  --color-base-300: 51 65 85;
+  --color-base-400: 71 85 105;
+  --color-base-500: 100 116 139;
+  --color-base-600: 148 163 184;
+  --color-base-700: 203 213 225;
+  --color-base-800: 226 232 240;
+  --color-base-900: 241 245 249;
+  --color-base-950: 248 250 252;
+  --color-font-default-light: 226 232 240;
+  --color-font-subtle-light: 148 163 184;
+  --color-font-important-light: 255 255 255;
+  --color-white: 15 22 34;
+}
+body { background: rgb(var(--color-base-50)); }
