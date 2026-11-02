@@ -582,7 +582,7 @@ export default function ProductDetailPage() {
                 </div>
                 <div className="border-t-2 border-dashed border-gray-200 pt-4 flex justify-between items-center">
                   <span className="font-extrabold text-gray-900">الإجمالي عند الاستلام</span>
-                  <span className="font-extrabold text-2xl text-primary tracking-tight">
+                  <span className="font-extrabold text-2xl text-gray-900 tracking-tight">
                     {grandTotal.toLocaleString('fr-DZ')} <span className="text-sm">دج</span>
                   </span>
                 </div>
@@ -633,7 +633,7 @@ export default function ProductDetailPage() {
         <div className="flex items-center gap-3">
           <div className="shrink-0">
             <div className="text-[11px] text-gray-400">الإجمالي</div>
-            <div className="font-extrabold text-primary text-lg leading-tight">{grandTotal.toLocaleString('fr-DZ')} دج</div>
+            <div className="font-extrabold text-gray-900 text-lg leading-tight">{grandTotal.toLocaleString('fr-DZ')} دج</div>
           </div>
           <button onClick={scrollToForm} disabled={!offer}
             className="flex-1 bg-gradient-to-l from-primary to-primary/85 text-white py-3.5 rounded-xl font-extrabold shadow-lg shadow-primary/30 flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.98] transition">

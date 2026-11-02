@@ -392,7 +392,7 @@ export default function CheckoutPage() {
               {/* السعر الإجمالي — قبل زر التأكيد */}
               <div className="bg-primary/5 border border-primary/10 rounded-2xl px-5 md:px-6 py-4 flex justify-between items-center">
                 <span className="font-extrabold text-gray-900">السعر الإجمالي</span>
-                <span className="font-extrabold text-2xl text-primary tracking-tight">
+                <span className="font-extrabold text-2xl text-gray-900 tracking-tight">
                   {(total() + (deliveryFee ?? 0)).toLocaleString('fr-DZ')} <span className="text-sm">دج</span>
                 </span>
               </div>

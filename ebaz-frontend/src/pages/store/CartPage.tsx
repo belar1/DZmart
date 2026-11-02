@@ -73,7 +73,7 @@ export default function CartPage() {
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-left">
-                      <span className="block text-xl font-extrabold text-primary leading-tight">{lineTotal(item).toLocaleString('fr-DZ')} دج</span>
+                      <span className="block text-xl font-extrabold text-gray-900 leading-tight">{lineTotal(item).toLocaleString('fr-DZ')} دج</span>
                       <span className="block text-[10px] text-gray-400" dir="ltr">≈ {perPiecePrice(lineTotal(item), item.quantity).toLocaleString('fr-DZ')} دج / القطعة</span>
                     </span>
                     <div className="flex items-center gap-2">
@@ -144,7 +144,7 @@ export default function CartPage() {
                 </div>
                 <div className="flex justify-between items-center pt-2">
                   <span className="font-bold text-gray-900 text-lg">الإجمالي</span>
-                  <span className="font-extrabold text-2xl text-primary tracking-tight">{total().toLocaleString('fr-DZ')} <span className="text-sm">دج</span></span>
+                  <span className="font-extrabold text-2xl text-gray-900 tracking-tight">{total().toLocaleString('fr-DZ')} <span className="text-sm">دج</span></span>
                 </div>
               </div>
 
