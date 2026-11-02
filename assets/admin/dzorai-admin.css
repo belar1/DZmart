@@ -19,3 +19,13 @@ body.login::before {
   text-align: right !important;
 }
 [dir="rtl"] .results td a { text-align: right; }
+
+/* النماذج: أداة الاختيار المتعدد (المجموعات/الصلاحيات) — Unfold يمنحها عرضاً
+   أقصى 1024px ويمنع الالتفاف قسراً فتفيض عن حاوية النموذج نحو اليسار وتُقصَّ */
+[dir="rtl"] .selector {
+  max-width: 100% !important;
+  width: 100%;
+}
+[dir="rtl"] .related-widget-wrapper { flex-wrap: wrap !important; gap: 8px; }
+[dir="rtl"] .selector select { min-width: 0; width: 100%; }
+[dir="rtl"] .selector ul.selector-chooser { margin-inline: auto; }
