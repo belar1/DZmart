@@ -19,6 +19,8 @@ from ebaz_app.api.views import (
     vendor_team_list,
     vendor_team_create,
     vendor_team_toggle,
+    vendor_team_delete,
+    vendor_team_set_role,
     vendor_team_assign,
 )
 from ebaz_app.api.abandoned_views import (
@@ -130,6 +132,8 @@ urlpatterns = [
     path('vendor/team/', vendor_team_list, name='vendor-team-list'),
     path('vendor/team/create/', vendor_team_create, name='vendor-team-create'),
     path('vendor/team/<int:staff_id>/toggle/', vendor_team_toggle, name='vendor-team-toggle'),
+    path('vendor/team/<int:staff_id>/set-role/', vendor_team_set_role, name='vendor-team-set-role'),
+    path('vendor/team/<int:staff_id>/delete/', vendor_team_delete, name='vendor-team-delete'),
     path('vendor/team/assign/', vendor_team_assign, name='vendor-team-assign'),
 
     # مسارات الموارد

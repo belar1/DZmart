@@ -823,3 +823,46 @@ def vendor_team_assign(request):
     target = staff_user_id or None
     updated = my_orders.filter(pk__in=order_ids).update(assigned_to=target)
     return Response({'assigned': updated, 'to': staff_user_id})
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def vendor_team_delete(request, staff_id):
+    """
+    حذف مساعد بالكامل مع حسابه.
+    إن كان الحساب مرتبطاً ببيانات لا تُحذف (مشتريات سابقة كمستخدم) → يُرفض
+    بوضوح ويبقى التعطيل هو البديل.
+    """
+    supplier, staff_role = effective_supplier(request)
+    if not supplier or staff_role:
+        return Response({'error': 'لستَ بائعاً'}, status=403)
+    staff = supplier.staff_members.filter(pk=staff_id).first()
+    if not staff:
+        return Response({'error': 'غير موجود'}, status=404)
+    if staff.user_id == request.user.pk:
+        return Response({'error': 'لا يمكنك حذف حسابك'}, status=400)
+    try:
+        staff.user.delete()  # يحذف صف المساعد معه (CASCADE)
+        return Response({'deleted': True})
+    except Exception:
+        staff.is_active = False
+        staff.save(update_fields=['is_active'])
+        return Response({'error': 'تعذر الحذف — الحساب مرتبط ببيانات قائمة. عُطّل بدلاً من الحذف'}, status=400)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def vendor_team_set_role(request, staff_id):
+    """تعديل صلاحية مساعد قائم (orders / full)"""
+    supplier, staff_role = effective_supplier(request)
+    if not supplier or staff_role:
+        return Response({'error': 'لستَ بائعاً'}, status=403)
+    staff = supplier.staff_members.filter(pk=staff_id).first()
+    if not staff:
+        return Response({'error': 'غير موجود'}, status=404)
+    role = request.data.get('role')
+    if role not in ('orders', 'full'):
+        return Response({'error': 'صلاحية غير صالحة'}, status=400)
+    staff.role = role
+    staff.save(update_fields=['role'])
+    return Response({'id': staff.pk, 'role': role})

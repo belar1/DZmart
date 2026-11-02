@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Users, UserPlus, Loader2, ShieldCheck, ShieldOff, PhoneCall, Crown } from 'lucide-react'
+import { Users, UserPlus, Loader2, ShieldCheck, ShieldOff, PhoneCall, Crown, Trash2 } from 'lucide-react'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { Card, CardContent } from '../../components/ui/card'
@@ -56,6 +56,22 @@ export default function VendorTeamPage() {
   const toggle = async (id: number) => {
     await api.post(`/vendor/team/${id}/toggle/`).catch(() => {})
     load()
+  }
+
+  const setRole = async (id: number, role: 'orders' | 'full') => {
+    await api.post(`/vendor/team/${id}/set-role/`, { role }).catch(() => {})
+    load()
+  }
+
+  const deleteMember = async (m: TeamMember) => {
+    if (!confirm(`حذف ${m.name} نهائياً مع حسابه؟ لا يمكن التراجع.`)) return
+    try {
+      await api.delete(`/vendor/team/${m.id}/delete/`)
+      load()
+    } catch (err: unknown) {
+      const e = err as { response?: { data?: { error?: string } } }
+      alert(e.response?.data?.error || 'تعذر الحذف')
+    }
   }
 
   return (
@@ -160,14 +176,36 @@ export default function VendorTeamPage() {
                       {m.username}
                     </div>
                   </div>
-                  <Button
-                    size="sm"
-                    variant={m.is_active ? 'outline' : 'default'}
-                    onClick={() => toggle(m.id)}
-                    className="gap-1.5"
-                  >
-                    {m.is_active ? <><ShieldOff size={14} /> تعطيل</> : <><ShieldCheck size={14} /> تفعيل</>}
-                  </Button>
+                  <div className="flex items-center gap-1.5">
+                    {/* تبديل الصلاحية بالنقر على الشارة */}
+                    <button
+                      onClick={() => setRole(m.id, m.role === 'orders' ? 'full' : 'orders')}
+                      title="انقر لتبديل الصلاحية"
+                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-all cursor-pointer ${
+                        m.role === 'full'
+                          ? 'bg-primary/10 text-primary border-primary/30 hover:bg-primary/20'
+                          : 'bg-emerald-500/10 text-emerald-600 border-emerald-300/40 hover:bg-emerald-500/20'
+                      }`}>
+                      {m.role === 'full' ? <><Crown size={12} /> تحكم كامل</> : <><PhoneCall size={12} /> طلبات فقط</>}
+                    </button>
+                    <Button
+                      size="sm"
+                      variant={m.is_active ? 'outline' : 'default'}
+                      onClick={() => toggle(m.id)}
+                      className={`gap-1.5 ${!m.is_active ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600' : ''}`}
+                    >
+                      {m.is_active ? <><ShieldOff size={14} /> تعطيل</> : <><ShieldCheck size={14} /> تفعيل</>}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => deleteMember(m)}
+                      className="h-8 w-8 p-0 text-red-400 hover:text-red-600 hover:bg-red-50"
+                      title="حذف نهائي"
+                    >
+                      <Trash2 size={15} />
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}
