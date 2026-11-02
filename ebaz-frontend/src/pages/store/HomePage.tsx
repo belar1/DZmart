@@ -127,7 +127,7 @@ export default function HomePage() {
                   </div>
                   <div className="text-center md:text-right">
                     <div className="font-bold text-[10px] md:text-sm leading-tight">{title}</div>
-                    <div className="hidden md:block text-blue-100 text-xs mt-0.5">{desc}</div>
+                    <div className="hidden md:block text-slate-300 text-xs mt-0.5">{desc}</div>
                   </div>
                 </div>
               ))}
