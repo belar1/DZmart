@@ -242,18 +242,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CTA Banner */}
-      <section className="py-8 md:py-16 bg-gradient-to-r from-primary to-indigo-600">
-        <div className="container mx-auto px-4 text-center text-white">
-          <h2 className="text-xl sm:text-2xl md:text-4xl font-extrabold mb-2.5 md:mb-4">هل أنت بائع؟ انضم إلينا اليوم!</h2>
-          <p className="text-blue-100 text-sm md:text-lg mb-5 md:mb-8 max-w-xl mx-auto">
-            ابدأ رحلتك التجارية مجاناً. أضف منتجاتك وتواصل مع آلاف العملاء عبر الجزائر.
-          </p>
-          <Link to="/vendor/register" className="inline-flex items-center gap-2 bg-white text-primary hover:bg-yellow-300 hover:text-gray-900 px-6 py-3 md:px-10 md:py-4 rounded-full font-extrabold text-sm md:text-lg shadow-2xl transition-all hover:-translate-y-1">
-            <Store size={18} /> سجّل كبائع مجاناً
-          </Link>
-        </div>
-      </section>
     </div>
   )
 }
