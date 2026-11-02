@@ -51,12 +51,12 @@ export default function AdHeroCarousel({ ads }: { ads: AdData[] }) {
       {count > 1 && (
         <>
           <button onClick={() => setIndex(i => (i - 1 + count) % count)} aria-label="السابق"
-            className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 shadow-md items-center justify-center text-gray-600 hover:text-primary hidden md:flex opacity-0 hover:opacity-100 transition-opacity">
-            <ChevronRight size={18} />
+            className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/30 backdrop-blur-sm text-white flex items-center justify-center opacity-75 hover:opacity-100 hover:bg-black/50 transition-all cursor-pointer">
+            <ChevronRight size={17} />
           </button>
           <button onClick={() => setIndex(i => (i + 1) % count)} aria-label="التالي"
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 shadow-md items-center justify-center text-gray-600 hover:text-primary hidden md:flex opacity-0 hover:opacity-100 transition-opacity">
-            <ChevronLeft size={18} />
+            className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/30 backdrop-blur-sm text-white flex items-center justify-center opacity-75 hover:opacity-100 hover:bg-black/50 transition-all cursor-pointer">
+            <ChevronLeft size={17} />
           </button>
 
           {/* نقاط الترقيم */}
