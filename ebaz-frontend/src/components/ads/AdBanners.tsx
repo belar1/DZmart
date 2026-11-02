@@ -37,20 +37,20 @@ export function AdCountdownCard({ ad }: { ad: AdData }) {
   return (
     <div
       style={!ad.bg_image_url && ad.bg_color ? { backgroundColor: ad.bg_color } : undefined}
-      className={`relative overflow-hidden rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 lg:p-8 ${!ad.bg_image_url && !ad.bg_color ? 'bg-gradient-to-l from-primary/[0.07] via-primary/[0.04] to-gray-50' : ''}`}>
+      className={`relative overflow-hidden rounded-2xl border border-gray-100 shadow-sm flex flex-col-reverse sm:block sm:min-h-[280px] lg:min-h-[340px] ${!ad.bg_image_url && !ad.bg_color ? 'bg-gradient-to-l from-primary/[0.07] via-primary/[0.04] to-gray-50' : ''}`}>
       {/* صورة الإعلان — مطلقة على أرضية البطاقة يساراً (مرآة المرجع)، خلف النص */}
       {ad.image_url && (
         <img src={ad.image_url} alt={ad.headline || ''}
-          className="absolute bottom-0 left-3 lg:left-10 w-[170px] h-[210px] sm:w-[210px] sm:h-[260px] lg:w-[255px] lg:h-[315px] object-cover rounded-t-xl drop-shadow-2xl pointer-events-none select-none" />
+          className="mx-auto sm:mx-0 sm:absolute sm:bottom-0 sm:left-3 lg:left-10 w-[150px] h-[185px] sm:w-[210px] sm:h-[260px] lg:w-[255px] lg:h-[315px] object-cover rounded-t-xl drop-shadow-2xl pointer-events-none select-none shrink-0" />
       )}
 
       {/* النص — عرض أقصى 422px، لا يمتد فوق الصورة */}
-      <div className="relative max-w-[422px]">
+      <div className="relative max-w-[422px] w-full px-4 pb-4 sm:p-6 lg:p-8 text-center sm:text-right">
         {ad.subtitle && (
-          <span className="block text-primary font-bold text-sm mb-2.5">{ad.subtitle}</span>
+          <span className="block text-primary font-bold text-xs sm:text-sm mb-2.5">{ad.subtitle}</span>
         )}
         {ad.headline && (
-          <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 mb-2 leading-snug">
+          <h2 className="text-lg sm:text-xl md:text-2xl font-extrabold text-gray-900 mb-2 leading-snug">
             {ad.headline}
           </h2>
         )}
@@ -58,9 +58,9 @@ export function AdCountdownCard({ ad }: { ad: AdData }) {
           <p className="text-gray-500 text-sm md:text-base leading-relaxed line-clamp-2">{ad.caption}</p>
         )}
 
-        <CountdownTimer target={ad.ends_at} />
+        <div className="flex justify-center sm:justify-start"><CountdownTimer target={ad.ends_at} /></div>
 
-        <div className="mt-6">
+        <div className="mt-4 sm:mt-6 flex justify-center sm:justify-start">
           <CTABtn ad={ad} />
         </div>
       </div>

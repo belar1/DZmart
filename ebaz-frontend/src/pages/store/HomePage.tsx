@@ -216,20 +216,20 @@ export default function HomePage() {
                   <Link to={`/products/${product.slug}`}>
                     <h3 className="font-bold text-gray-800 line-clamp-2 text-sm leading-tight mb-2 hover:text-primary transition">{product.name}</h3>
                   </Link>
-                  <div className="flex items-center justify-between mt-auto">
-                    <span className="text-lg font-extrabold text-gray-900">{product.price.toLocaleString('fr-DZ')} دج</span>
-                    <div className="flex items-center gap-1.5">
+                  <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2 mt-auto">
+                    <span className="text-lg font-extrabold text-gray-900 text-center sm:text-right">{product.price.toLocaleString('fr-DZ')} دج</span>
+                    <div className="flex items-center justify-center gap-1.5">
                       <button
                         onClick={() => navigate(`/products/${product.slug}#order-form`)}
                         aria-label={`اطلب ${product.name} الآن`}
-                        className="px-3.5 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition hover:shadow-md hover:shadow-primary/25 active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none whitespace-nowrap"
+                        className="flex-1 px-2 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition hover:shadow-md hover:shadow-primary/25 active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
                       >
                         اطلب الآن
                       </button>
                       <button
                         onClick={() => addItem({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image || '', vendor_name: product.vendor || 'بائع إيباز', supplier_id: product.supplier_id ?? 0 })}
                         aria-label={`أضف ${product.name} إلى السلة`}
-                        className="p-2.5 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition hover:shadow-md hover:shadow-primary/25 active:scale-90 cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+                        className="p-2.5 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition hover:shadow-md hover:shadow-primary/25 active:scale-90 cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none w-10 h-10 flex items-center justify-center shrink-0"
                         title="أضف للسلة">
                         <ShoppingCart size={18} />
                       </button>
