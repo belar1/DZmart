@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Users, UserPlus, Loader2, ShieldCheck, ShieldOff, PhoneCall, Crown, Trash2 } from 'lucide-react'
+import { Users, UserPlus, Loader2, ShieldCheck, ShieldOff, PhoneCall, Crown, Trash2, CheckCircle } from 'lucide-react'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { Card, CardContent } from '../../components/ui/card'
@@ -25,6 +25,7 @@ export default function VendorTeamPage() {
   const [form, setForm] = useState({ name: '', username: '', password: '', role: 'orders' })
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [roleMenuOpen, setRoleMenuOpen] = useState<number | null>(null)
 
   const load = () => {
     setLoading(true)
@@ -178,16 +179,39 @@ export default function VendorTeamPage() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     {/* تبديل الصلاحية بالنقر على الشارة */}
-                    <button
-                      onClick={() => setRole(m.id, m.role === 'orders' ? 'full' : 'orders')}
-                      title="انقر لتبديل الصلاحية"
+                    <div className="relative">
+                      <button
+                      onClick={() => setRoleMenuOpen(roleMenuOpen === m.id ? null : m.id)}
+                      title="تغيير الصلاحية"
                       className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-all cursor-pointer ${
-                        m.role === 'full'
-                          ? 'bg-primary/10 text-primary border-primary/30 hover:bg-primary/20'
-                          : 'bg-emerald-500/10 text-emerald-600 border-emerald-300/40 hover:bg-emerald-500/20'
+                        roleMenuOpen === m.id
+                          ? 'bg-primary/15 text-primary border-primary/40'
+                          : m.role === 'full'
+                            ? 'bg-primary/10 text-primary border-primary/30 hover:bg-primary/20'
+                            : 'bg-emerald-500/10 text-emerald-600 border-emerald-300/40 hover:bg-emerald-500/20'
                       }`}>
                       {m.role === 'full' ? <><Crown size={12} /> تحكم كامل</> : <><PhoneCall size={12} /> طلبات فقط</>}
-                    </button>
+                      </button>
+                    {roleMenuOpen === m.id && (
+                      <>
+                        <div className="fixed inset-0 z-40" onClick={() => setRoleMenuOpen(null)} />
+                        <div className="absolute right-0 top-full mt-1 z-50 w-44 bg-[#1B2436] rounded-xl shadow-2xl shadow-black/60 ring-1 ring-white/15 py-1">
+                          <p className="px-3 pt-1.5 pb-1 text-[10px] text-slate-400">اختر الصلاحية لـ {m.name}:</p>
+                          {([
+                            { role: 'orders' as const, label: 'طلبات فقط', icon: PhoneCall },
+                            { role: 'full' as const, label: 'تحكم كامل', icon: Crown },
+                          ]).map(({ role, label, icon: I }) => (
+                            <button key={role}
+                              onClick={() => { setRole(m.id, role); setRoleMenuOpen(null) }}
+                              className={`w-full flex items-center justify-between px-3 py-2.5 text-xs font-bold transition ${m.role === role ? 'bg-primary/15 text-primary' : 'text-slate-200 hover:bg-white/10'}`}>
+                              <span className="flex items-center gap-2"><I size={13} /> {label}</span>
+                              {m.role === role && <CheckCircle size={13} />}
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
                     <Button
                       size="sm"
                       variant={m.is_active ? 'outline' : 'default'}
