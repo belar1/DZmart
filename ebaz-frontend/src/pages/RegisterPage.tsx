@@ -75,13 +75,13 @@ export default function RegisterPage() {
   // Success state after registration
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-primary/5 to-indigo-50 flex items-center justify-center p-4" dir="rtl">
-        <div className="bg-white rounded-3xl shadow-xl p-10 max-w-md w-full text-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4" dir="rtl">
+        <div className="bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-2xl shadow-black/50 ring-1 ring-white/12 p-10 max-w-md w-full text-center">
           <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
             <CheckCircle size={52} className="text-green-500" />
           </div>
-          <h2 className="text-2xl font-extrabold text-gray-900 mb-2">تم إنشاء حسابك بنجاح! 🎉</h2>
-          <p className="text-gray-500 mb-2">أهلاً بك في منصة إيباز.</p>
+          <h2 className="text-2xl font-extrabold text-white mb-2">تم إنشاء حسابك بنجاح! 🎉</h2>
+          <p className="text-slate-400 mb-2">أهلاً بك في منصة DZORAI.</p>
           <p className="text-gray-400 text-sm">جاري تحويلك إلى الصفحة الرئيسية...</p>
           <div className="mt-6 flex justify-center">
             <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
@@ -95,21 +95,24 @@ export default function RegisterPage() {
   // المسجل من قبل (عند تحميل الصفحة) يُحوَّل مباشرة — بعد كل الخطافات التزاماً بقواعد React
   if (isLoggedIn()) return <Navigate to="/" replace />
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 to-indigo-50 flex items-center justify-center p-4 py-12" dir="rtl">
+    <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4 py-12" dir="rtl">
       <div className="w-full max-w-lg">
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 text-primary font-extrabold text-3xl">
-            <Store size={36} />
-            <span>إيباز</span>
+          <Link to="/" className="inline-flex flex-col items-center gap-3 group">
+            <img src="/dzorai.svg" alt="DZORAI" className="h-20 w-20 rounded-2xl ring-1 ring-white/15 group-hover:ring-[#FFB25A]/60 transition-all" />
+            <span className="text-white font-extrabold text-2xl tracking-wide">DZORAI</span>
           </Link>
           <p className="text-gray-500 mt-2">أنشئ حساب جديد وابدأ التسوق</p>
         </div>
 
-        <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
-          <h1 className="text-2xl font-extrabold text-gray-900 mb-6 text-center">أهلاً بك في إيباز</h1>
+        <div className="bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-2xl shadow-black/50 ring-1 ring-white/12 p-8">
+          <div className="flex items-center gap-4 mb-6 pb-5 border-b border-white/10">
+            <img src="/dzorai.svg" alt="DZORAI" className="h-14 w-14 rounded-xl ring-1 ring-white/15 shrink-0" />
+            <h1 className="text-xl font-extrabold text-white">أهلاً بك في DZORAI</h1>
+          </div>
 
           {error && (
-            <div className="flex items-center gap-2 bg-red-50 text-red-600 border border-red-100 px-4 py-3 rounded-xl mb-5 text-sm">
+            <div className="flex items-center gap-2 bg-red-500/10 text-red-300 border-red-400/30 px-4 py-3 rounded-xl mb-5 text-sm">
               <AlertCircle size={18} /> {error}
             </div>
           )}
@@ -117,34 +120,34 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block text-right">الاسم الأول</label>
+                <label className="text-sm font-medium text-slate-300 mb-1.5 block text-right">الاسم الأول</label>
                 <input required value={form.first_name} onChange={e => setForm({...form, first_name: e.target.value})}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-right"
+                  className="w-full px-4 py-3 bg-white/[0.06] border border-white/10 rounded-xl outline-none focus:border-[#FF5E00] focus:ring-2 focus:ring-[#FF5E00]/25 transition text-right text-slate-100 placeholder:text-slate-500"
                   placeholder="الاسم الأول" />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block text-right">الاسم الأخير</label>
+                <label className="text-sm font-medium text-slate-300 mb-1.5 block text-right">الاسم الأخير</label>
                 <input required value={form.last_name} onChange={e => setForm({...form, last_name: e.target.value})}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-right"
+                  className="w-full px-4 py-3 bg-white/[0.06] border border-white/10 rounded-xl outline-none focus:border-[#FF5E00] focus:ring-2 focus:ring-[#FF5E00]/25 transition text-right text-slate-100 placeholder:text-slate-500"
                   placeholder="الاسم الأخير" />
               </div>
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-1.5 block text-right">اسم المستخدم</label>
+              <label className="text-sm font-medium text-slate-300 mb-1.5 block text-right">اسم المستخدم</label>
               <div className="relative">
                 <input required value={form.username} onChange={e => setForm({...form, username: e.target.value})}
-                  className="w-full pr-12 pl-4 py-3 border border-gray-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-right"
+                  className="w-full pr-12 pl-4 py-3 bg-white/[0.06] border border-white/10 rounded-xl outline-none focus:border-[#FF5E00] focus:ring-2 focus:ring-[#FF5E00]/25 transition text-right text-slate-100 placeholder:text-slate-500"
                   placeholder="اسم المستخدم" />
                 <User size={18} className="absolute right-4 top-3.5 text-gray-400" />
               </div>
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-1.5 block text-right">البريد الإلكتروني</label>
+              <label className="text-sm font-medium text-slate-300 mb-1.5 block text-right">البريد الإلكتروني</label>
               <div className="relative">
                 <input type="email" required value={form.email} onChange={e => setForm({...form, email: e.target.value})}
-                  className="w-full pr-12 pl-4 py-3 border border-gray-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-right"
+                  className="w-full pr-12 pl-4 py-3 bg-white/[0.06] border border-white/10 rounded-xl outline-none focus:border-[#FF5E00] focus:ring-2 focus:ring-[#FF5E00]/25 transition text-right text-slate-100 placeholder:text-slate-500"
                   placeholder="example@email.com" />
                 <Mail size={18} className="absolute right-4 top-3.5 text-gray-400" />
               </div>
@@ -153,10 +156,10 @@ export default function RegisterPage() {
 
 
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-1.5 block text-right">كلمة المرور</label>
+              <label className="text-sm font-medium text-slate-300 mb-1.5 block text-right">كلمة المرور</label>
               <div className="relative">
                 <input required type={showPass ? 'text' : 'password'} value={form.password} onChange={e => setForm({...form, password: e.target.value})}
-                  className="w-full px-12 py-3 border border-gray-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-right"
+                  className="w-full px-12 py-3 bg-white/[0.06] border border-white/10 rounded-xl outline-none focus:border-[#FF5E00] focus:ring-2 focus:ring-[#FF5E00]/25 transition text-right text-slate-100 placeholder:text-slate-500"
                   placeholder="كلمة المرور" />
                 <Lock size={18} className="absolute right-4 top-3.5 text-gray-400" />
                 <button type="button" onClick={() => setShowPass(!showPass)} className="absolute left-4 top-3 text-gray-400 hover:text-gray-600">
@@ -166,10 +169,10 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-1.5 block text-right">تأكيد كلمة المرور</label>
+              <label className="text-sm font-medium text-slate-300 mb-1.5 block text-right">تأكيد كلمة المرور</label>
               <div className="relative">
                 <input required type={showPass2 ? 'text' : 'password'} value={form.password2} onChange={e => setForm({...form, password2: e.target.value})}
-                  className="w-full px-12 py-3 border border-gray-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-right"
+                  className="w-full px-12 py-3 bg-white/[0.06] border border-white/10 rounded-xl outline-none focus:border-[#FF5E00] focus:ring-2 focus:ring-[#FF5E00]/25 transition text-right text-slate-100 placeholder:text-slate-500"
                   placeholder="أعد كلمة المرور" />
                 <Lock size={18} className="absolute right-4 top-3.5 text-gray-400" />
                 <button type="button" onClick={() => setShowPass2(!showPass2)} className="absolute left-4 top-3 text-gray-400 hover:text-gray-600">
@@ -199,11 +202,11 @@ export default function RegisterPage() {
 
           <div className="mt-8 pt-6 border-t border-gray-50 text-center text-sm text-gray-500">
             لديك حساب بالفعل؟{' '}
-            <Link to="/login" className="text-primary font-bold hover:underline">تسجيل الدخول</Link>
+            <Link to="/login" className="text-[#FFB25A] font-bold hover:underline">تسجيل الدخول</Link>
           </div>
           
           <div className="mt-4 text-center">
-            <Link to="/vendor/register" className="text-gray-400 hover:text-primary transition text-xs">التسجيل كبائع →</Link>
+            <Link to="/vendor/register" className="text-slate-400 hover:text-[#FFB25A] transition text-xs">التسجيل كبائع →</Link>
           </div>
         </div>
       </div>

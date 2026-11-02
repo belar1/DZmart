@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, Navigate } from 'react-router-dom'
-import { Store, User, Lock, Eye, EyeOff, Mail, AlertCircle, CheckCircle, Globe } from 'lucide-react'
+import { Store, User, Lock, Eye, EyeOff, Mail, AlertCircle, CheckCircle, Globe, BadgeCheck, ShieldCheck, Rocket } from 'lucide-react'
 import { useAuth } from '../../store/authStore'
 import api from '../../lib/api'
 
@@ -61,7 +61,7 @@ export default function VendorRegisterPage() {
         email: form.email,
         password: form.password,
         shop_name: form.shop_name,
-        phone: form.phone,
+        phone: '0' + form.phone,
         description: form.description,
       })
       login(data.user, data.tokens.access, data.tokens.refresh)
@@ -102,21 +102,18 @@ export default function VendorRegisterPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4 py-12" dir="rtl">
       <div className="w-full max-w-lg">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <Link to="/" className="inline-flex flex-col items-center gap-3 group">
-            <img src="/dzorai.svg" alt="DZORAI" className="h-20 w-20 rounded-2xl ring-1 ring-white/15 group-hover:ring-[#FFB25A]/60 transition-all" />
-            <span className="text-white font-extrabold text-2xl tracking-wide">DZORAI</span>
-          </Link>
-          <p className="text-slate-400 mt-2 text-sm">افتح متجرك الإلكتروني مجاناً</p>
-        </div>
-
         <div className="bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-2xl shadow-black/50 ring-1 ring-white/12 p-8">
-          <h1 className="text-2xl font-extrabold text-white mb-1">إنشاء حساب بائع</h1>
-          <p className="text-slate-400 text-sm mb-7">ابدأ البيع على منصة DZORAI — مجاناً تماماً</p>
+          {/* الشعار + العنوان جنباً إلى جنب — بطاقة أقصر */}
+          <div className="flex items-center gap-4 mb-6 pb-5 border-b border-white/10">
+            <img src="/dzorai.svg" alt="DZORAI" className="h-14 w-14 rounded-xl ring-1 ring-white/15 shrink-0" />
+            <div>
+              <h1 className="text-xl font-extrabold text-white">إنشاء حساب بائع</h1>
+              <p className="text-slate-400 text-sm">ابدأ البيع على منصة DZORAI — مجاناً تماماً</p>
+            </div>
+          </div>
 
           {error && (
-            <div className="flex items-start gap-2 bg-red-50 text-red-600 border border-red-100 px-4 py-3 rounded-xl mb-5 text-sm">
+            <div className="flex items-start gap-2 bg-red-500/10 text-red-300 border border-red-400/30 px-4 py-3 rounded-xl mb-5 text-sm">
               <AlertCircle size={18} className="shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -143,12 +140,16 @@ export default function VendorRegisterPage() {
 
               <div>
                 <label className="text-sm font-medium text-slate-300 mb-1.5 block">رقم الهاتف</label>
-                <input
-                  value={form.phone}
-                  onChange={e => setForm({ ...form, phone: e.target.value })}
-                  className="w-full px-4 py-3 bg-white/[0.06] border border-white/10 rounded-xl outline-none focus:border-[#FF5E00] focus:ring-2 focus:ring-[#FF5E00]/25 text-slate-100 placeholder:text-slate-500 transition text-sm"
-                  placeholder="05XXXXXXXX"
-                />
+                <div className="relative">
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#FFB25A] pointer-events-none" dir="ltr">+213</span>
+                  <input
+                    value={form.phone}
+                    onChange={e => setForm({ ...form, phone: e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9) })}
+                    inputMode="numeric" dir="ltr"
+                    className="w-full pr-16 pl-4 py-3 bg-white/[0.06] border border-white/10 rounded-xl outline-none focus:border-[#FF5E00] focus:ring-2 focus:ring-[#FF5E00]/25 text-slate-100 placeholder:text-slate-500 transition text-sm text-left font-mono tracking-wider"
+                    placeholder="661234567"
+                  />
+                </div>
               </div>
             </div>
 
@@ -232,8 +233,8 @@ export default function VendorRegisterPage() {
               {shopSlug && (
                 <div className="mt-2 flex items-center gap-2 bg-[#FF5E00]/10 border border-[#FF5E00]/25 rounded-xl px-3 py-2">
                   <Globe size={14} className="text-[#FFB25A] shrink-0" />
-                  <span className="text-xs text-slate-400">رابط متجرك:</span>
-                  <span className="text-xs font-mono text-[#FFB25A] font-bold break-all">
+                  <span className="text-xs text-slate-400 shrink-0">رابط متجرك:</span>
+                  <span className="text-sm font-mono text-white font-bold break-all">
                     ebaz.dz/store/<span className="text-indigo-600">{shopSlug}</span>
                   </span>
                 </div>
@@ -281,9 +282,16 @@ export default function VendorRegisterPage() {
         </div>
 
         {/* Info */}
-        <div className="mt-6 grid grid-cols-3 gap-3 text-center text-xs text-slate-500">
-          {['✅ مجاني 100%', '🔒 آمن وموثوق', '🚀 ابدأ فوراً'].map(t => (
-            <div key={t} className="bg-white/80 rounded-xl py-2 font-medium border border-gray-100 shadow-sm">{t}</div>
+        <div className="mt-6 grid grid-cols-3 gap-3 text-center text-xs">
+          {[
+            { icon: BadgeCheck, label: 'مجاني 100%', cls: 'text-emerald-400' },
+            { icon: ShieldCheck, label: 'آمن وموثوق', cls: 'text-[#FFB25A]' },
+            { icon: Rocket, label: 'ابدأ فوراً', cls: 'text-sky-400' },
+          ].map(({ icon: Icon, label, cls }) => (
+            <div key={label} className="bg-white/[0.05] ring-1 ring-white/10 rounded-xl py-2.5 font-medium flex flex-col items-center gap-1">
+              <Icon size={16} className={cls} />
+              <span className="text-slate-300">{label}</span>
+            </div>
           ))}
         </div>
       </div>
