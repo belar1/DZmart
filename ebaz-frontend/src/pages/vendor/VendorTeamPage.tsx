@@ -216,7 +216,7 @@ export default function VendorTeamPage() {
                       size="sm"
                       variant={m.is_active ? 'outline' : 'default'}
                       onClick={() => toggle(m.id)}
-                      className={`gap-1.5 cursor-pointer ${!m.is_active ? 'bg-emerald-500 text-white border-emerald-400 shadow-lg shadow-emerald-500/50 hover:bg-emerald-400 hover:shadow-xl hover:shadow-emerald-400/60 hover:-translate-y-0.5 hover:scale-105 transition-all' : ''}`}
+                      className={`gap-1.5 cursor-pointer ${!m.is_active ? 'bg-transparent text-emerald-400 border-emerald-400/60 hover:bg-emerald-500 hover:text-white hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-500/40 hover:-translate-y-0.5 transition-all' : ''}`}
                     >
                       {m.is_active ? <><ShieldOff size={14} /> تعطيل</> : <><ShieldCheck size={14} /> تفعيل</>}
                     </Button>
