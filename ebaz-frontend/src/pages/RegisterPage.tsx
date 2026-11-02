@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, Navigate } from 'react-router-dom'
-import { Store, User, Lock, Eye, EyeOff, Mail, AlertCircle, CheckCircle } from 'lucide-react'
+import { User, Lock, Eye, EyeOff, Mail, AlertCircle, CheckCircle } from 'lucide-react'
 import { useAuth } from '../store/authStore'
 import api from '../lib/api'
 
