@@ -187,7 +187,7 @@ export default function RegisterPage() {
             </div>
 
             <button type="submit" disabled={loading}
-              className="w-full bg-primary hover:bg-primary/90 text-white py-4 rounded-xl font-bold text-lg transition-all shadow-lg disabled:opacity-60 flex items-center justify-center gap-2 mt-6">
+              className="w-full bg-[#FF5E00] hover:bg-[#E83A00] text-white py-4 rounded-xl font-bold text-lg transition-all shadow-xl shadow-[#FF5E00]/30 disabled:opacity-60 flex items-center justify-center gap-2 mt-6">
               {loading ? 'جاري إنشاء الحساب...' : 'إنشاء حساب'}
             </button>
           </form>

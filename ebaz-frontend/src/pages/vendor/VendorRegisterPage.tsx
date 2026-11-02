@@ -236,7 +236,7 @@ export default function VendorRegisterPage() {
                   <Globe size={14} className="text-[#FFB25A] shrink-0" />
                   <span className="text-xs text-slate-400 shrink-0">رابط متجرك:</span>
                   <span className="text-sm font-mono text-white font-bold break-all">
-                    ebaz.dz/store/<span className="text-indigo-600">{shopSlug}</span>
+                    ebaz.dz/store/<span className="text-white">{shopSlug}</span>
                   </span>
                 </div>
               )}
