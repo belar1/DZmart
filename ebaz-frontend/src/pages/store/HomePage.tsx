@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ShoppingCart, Store, ChevronLeft, Star, Truck, ShieldCheck, Headphones, ArrowRight } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
+import ProductCardImage from '../../components/store/ProductCardImage'
 import api from '../../lib/api'
 import MobileAutoSlider from '../../components/ui/MobileAutoSlider'
 import AdHeroCarousel from '../../components/ads/AdHeroCarousel'
@@ -19,6 +20,7 @@ interface FeaturedProduct {
   slug: string
   name: string
   image?: string
+  images_preview?: (string | null)[]
   vendor?: string
   category?: string
   price: number
@@ -62,6 +64,7 @@ export default function HomePage() {
           slug: p.slug || String(p.id),
           name: p.name,
           image: p.primary_image?.image_url,
+          images_preview: (p.images_preview || []).map((i: any) => i.image_url),
           vendor: p.suppliers_available?.[0]?.supplier_name,
           supplier_id: p.suppliers_available?.[0]?.supplier_id,
           category: p.category_name,
@@ -204,7 +207,10 @@ export default function HomePage() {
               : featured.map((product) => (
               <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-gray-100 group flex flex-col">
                 <Link to={`/products/${product.slug}`} className="relative overflow-hidden aspect-square block">
-                  <img src={product.image} alt={product.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <ProductCardImage
+                    urls={[product.image, ...(product.images_preview || [])]}
+                    alt={product.name}
+                  />
                   {product.category && (
                     <div className="absolute top-2 left-2 bg-white/90 backdrop-blur text-[11px] px-2 py-1 rounded-lg text-gray-700 font-semibold ring-1 ring-black/5">{product.category}</div>
                   )}

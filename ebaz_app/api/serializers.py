@@ -225,6 +225,8 @@ class ProductListSerializer(serializers.ModelSerializer):
     """مختصر للقوائم"""
     category_name = serializers.CharField(source='category.name', read_only=True)
     primary_image = ProductImageSerializer(read_only=True)
+    # أول 4 صور — بطاقة المنتج بأسهم تمرير (نمط Ozon)
+    images_preview = serializers.SerializerMethodField()
     min_price = serializers.ReadOnlyField()
     suppliers_available = serializers.SerializerMethodField()
 
@@ -234,9 +236,13 @@ class ProductListSerializer(serializers.ModelSerializer):
             'id', 'name', 'sku', 'slug',
             'short_description', 'category_name',
             'category', 'mode', 'attributes',
-            'primary_image', 'min_price', 'suppliers_available',
+            'primary_image', 'images_preview', 'min_price', 'suppliers_available',
             'created_on',
         ]
+
+    def get_images_preview(self, obj):
+        imgs = list(obj.images.all()[:4])
+        return ProductImageSerializer(imgs, many=True, context=self.context).data
 
     def get_suppliers_available(self, obj):
         return _suppliers_payload(obj)

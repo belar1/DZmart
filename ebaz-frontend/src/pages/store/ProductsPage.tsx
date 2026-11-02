@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ShoppingCart, Search, Store, SlidersHorizontal, X, ChevronDown, Check, Package } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
+import ProductCardImage from '../../components/store/ProductCardImage'
 import api from '../../lib/api'
 
 // عرض بائع متاح كما يرجعه ProductListSerializer
@@ -22,6 +23,7 @@ interface StoreProduct {
   short_description: string
   category_name: string | null
   primary_image: { image_url: string } | null
+  images_preview?: { image_url: string }[]
   min_price: string | null
   suppliers_available: SupplierOffer[]
 }
@@ -206,8 +208,11 @@ export default function ProductsPage() {
                 return (
                 <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 group flex flex-col">
                   <Link to={`/products/${product.slug}`} className="relative overflow-hidden aspect-square block bg-gray-50">
-                    {product.primary_image?.image_url ? (
-                      <img src={product.primary_image.image_url} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                    {(product.primary_image?.image_url || (product.images_preview?.length ?? 0) > 0) ? (
+                      <ProductCardImage
+                        urls={[product.primary_image?.image_url, ...(product.images_preview || []).map(i => i.image_url)]}
+                        alt={product.name}
+                      />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-gray-300">
                         <Package size={44} />
