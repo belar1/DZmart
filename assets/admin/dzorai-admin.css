@@ -9,3 +9,13 @@ body.login::before {
   background: url("/static/admin-logo-light.svg") center / contain no-repeat;
   border-radius: 20px;
 }
+
+/* RTL: جداول الإدارة — Unfold يفرض text-align:left في CSS المجمَّع،
+   فيظهر المحتوى منزاحاً يساراً تحت العناوين العربية. المحاذاة يميناً إلزامياً */
+[dir="rtl"] table th,
+[dir="rtl"] table td,
+[dir="rtl"] .results th,
+[dir="rtl"] .results td {
+  text-align: right !important;
+}
+[dir="rtl"] .results td a { text-align: right; }
