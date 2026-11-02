@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ShoppingCart, Store, ChevronLeft, Star, Truck, ShieldCheck, Headphones, ArrowRight } from 'lucide-react'
+import { ShoppingCart, Store, ChevronLeft } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
 import ProductCardImage from '../../components/store/ProductCardImage'
 import api from '../../lib/api'
@@ -81,66 +81,10 @@ export default function HomePage() {
 
   return (
     <div className="bg-gray-50">
-      {/* Hero Section — بطاقة تحتوي سلايدر الإعلانات في أعلاها */}
+      {/* Hero — سلايدر الإعلانات وحده (نمط Ozon) */}
       <section className="container mx-auto px-4 mt-4 md:mt-6">
-        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-blue-600 to-indigo-700 text-white rounded-3xl shadow-sm p-4 sm:p-6 md:p-10">
-          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1600&q=60')] bg-cover bg-center opacity-10"></div>
-          {/* توهّج زخرفي يمنح عمقاً للبطاقة */}
-          <div className="absolute -top-24 -left-24 w-72 h-72 bg-yellow-300/20 rounded-full blur-3xl"></div>
-          <div className="absolute -bottom-28 -right-16 w-80 h-80 bg-cyan-300/10 rounded-full blur-3xl"></div>
-
-          <div className="relative z-10 space-y-3 md:space-y-6">
-
-            {/* سلايدر الإعلانات — فوق العنوان مباشرة، شرائح أفقية */}
-            {ads.length > 0 && (
-              <div className="relative z-10">
-                <AdHeroCarousel ads={ads} />
-              </div>
-            )}
-
-            <div className="text-center max-w-2xl mx-auto space-y-2 md:space-y-4">
-              <h1 className="text-xl sm:text-2xl md:text-5xl font-extrabold leading-snug tracking-tight">
-                تسوق ذكي، <span className="text-yellow-300">ادفع عند الاستلام</span>
-              </h1>
-              <p className="text-slate-300 text-xs sm:text-sm md:text-lg">
-                آلاف المنتجات من بائعين محليين موثوقين، بأسعار مناسبة ورحلة تسوق آمنة 100%.
-              </p>
-              <div className="flex items-stretch justify-center gap-2.5 md:gap-3">
-                <Link to="/products" className="flex-1 sm:flex-none justify-center bg-white text-primary hover:bg-yellow-300 hover:text-gray-900 px-4 py-2.5 md:px-8 md:py-3.5 rounded-full font-bold text-xs md:text-lg shadow-xl transition-all hover:-translate-y-1 flex items-center gap-2">
-                  تسوق الآن <ArrowRight size={16} />
-                </Link>
-                <Link to="/vendor/register" className="flex-1 sm:flex-none justify-center border-2 border-white/50 hover:border-white text-white px-4 py-2.5 md:px-8 md:py-3.5 rounded-full font-bold text-xs md:text-lg transition-all hover:-translate-y-1 flex items-center gap-2">
-                  <Store size={16} /> افتح متجرك
-                </Link>
-              </div>
-            </div>
-
-            {/* شريط المميزات — صفّ واحد مدمج داخل البطاقة */}
-            <div className="grid grid-cols-4 gap-1.5 md:gap-3">
-              {[
-                { icon: Truck, title: 'توصيل سريع', desc: 'لجميع ولايات الجزائر' },
-                { icon: ShieldCheck, title: 'دفع آمن', desc: 'ادفع عند الاستلام' },
-                { icon: Star, title: 'بائعون موثوقون', desc: 'تم التحقق منهم' },
-                { icon: Headphones, title: 'دعم 24/7', desc: 'نحن هنا لمساعدتك' },
-              ].map(({ icon: Icon, title, desc }) => (
-                <div key={title} className="flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl md:rounded-2xl px-1 py-2.5 md:px-4 md:py-3.5 transition-colors hover:bg-white/15">
-                  <div className="w-7 h-7 md:w-10 md:h-10 rounded-full bg-[#FFB25A]/15 flex items-center justify-center shrink-0">
-                    <Icon size={13} className="md:hidden text-[#FFB25A]" />
-                    <Icon size={18} className="hidden md:block text-[#FFB25A]" />
-                  </div>
-                  <div className="text-center md:text-right">
-                    <div className="font-bold text-[10px] md:text-sm leading-tight">{title}</div>
-                    <div className="hidden md:block text-slate-300 text-xs mt-0.5">{desc}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-          </div>
-        </div>
+        {ads.length > 0 && <AdHeroCarousel ads={ads} />}
       </section>
-
-      {/* Features Bar — نُقل داخل بطاقة الـ Hero أعلاه */}
 
       {/* Categories — من لوحة الإدارة، سلايدر تلقائي على جميع المقاسات */}
       {categories.length > 0 && (
