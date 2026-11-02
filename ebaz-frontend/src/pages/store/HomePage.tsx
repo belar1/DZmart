@@ -157,15 +157,15 @@ export default function HomePage() {
             <MobileAutoSlider desktopSlider intervalMs={2400} className="gap-3 md:gap-4 -mx-4 px-4 md:mx-0 md:px-0 pb-1">
               {categories.map((cat) => (
                 <Link key={cat.id} to={`/products?category=${encodeURIComponent(cat.name)}`}
-                  className="snap-start shrink-0 w-[30%] sm:w-[22%] md:w-[calc((100%-5rem)/6)] flex flex-col items-center justify-center p-3 md:p-5 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:scale-105 transition-all cursor-pointer gap-2 md:gap-3">
-                  <div className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-primary/10 flex items-center justify-center overflow-hidden shrink-0">
+                  className="snap-start shrink-0 w-[30%] sm:w-[22%] md:w-[calc((100%-5rem)/6)] group flex flex-col items-center justify-center p-3 md:p-5 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-1 hover:border-primary/30 transition-all duration-300 cursor-pointer gap-2 md:gap-3">
+                  <div className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-primary/10 group-hover:bg-primary/15 flex items-center justify-center overflow-hidden shrink-0 transition-all duration-300 group-hover:scale-110">
                     {cat.image_url ? (
-                      <img src={cat.image_url} alt={cat.name} className="w-full h-full object-cover" loading="lazy" />
+                      <img src={cat.image_url} alt={cat.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" loading="lazy" decoding="async" />
                     ) : (
-                      <span className="text-primary font-extrabold text-lg">{cat.name.charAt(0)}</span>
+                      <span className="text-primary font-extrabold text-lg group-hover:scale-110 transition-transform duration-300">{cat.name.charAt(0)}</span>
                     )}
                   </div>
-                  <span className="font-bold text-xs md:text-sm text-gray-800 dark:text-gray-200 text-center leading-tight">{cat.name}</span>
+                  <span className="font-bold text-xs md:text-sm text-gray-800 text-center leading-tight group-hover:text-primary transition-colors">{cat.name}</span>
                 </Link>
               ))}
             </MobileAutoSlider>
@@ -206,7 +206,7 @@ export default function HomePage() {
                 <Link to={`/products/${product.slug}`} className="relative overflow-hidden aspect-square block">
                   <img src={product.image} alt={product.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   {product.category && (
-                    <div className="absolute top-2 left-2 bg-white/90 backdrop-blur text-xs px-2 py-1 rounded-md text-gray-600 font-medium">{product.category}</div>
+                    <div className="absolute top-2 left-2 bg-white/90 backdrop-blur text-[11px] px-2 py-1 rounded-lg text-gray-700 font-semibold ring-1 ring-black/5">{product.category}</div>
                   )}
                 </Link>
                 <div className="p-4 flex flex-col flex-1">
@@ -221,13 +221,15 @@ export default function HomePage() {
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => navigate(`/products/${product.slug}#order-form`)}
-                        className="px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition shadow-sm whitespace-nowrap"
+                        aria-label={`اطلب ${product.name} الآن`}
+                        className="px-3.5 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition hover:shadow-md hover:shadow-primary/25 active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none whitespace-nowrap"
                       >
                         اطلب الآن
                       </button>
                       <button
                         onClick={() => addItem({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image || '', vendor_name: product.vendor || 'بائع إيباز', supplier_id: product.supplier_id ?? 0 })}
-                        className="p-2 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition shadow-sm"
+                        aria-label={`أضف ${product.name} إلى السلة`}
+                        className="p-2.5 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition hover:shadow-md hover:shadow-primary/25 active:scale-90 cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
                         title="أضف للسلة">
                         <ShoppingCart size={18} />
                       </button>
