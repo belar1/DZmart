@@ -108,7 +108,7 @@ export default function VendorRegisterPage() {
             <img src="/dzorai.svg" alt="DZORAI" className="h-14 w-14 rounded-xl ring-1 ring-white/15 shrink-0" />
             <div>
               <h1 className="text-xl font-extrabold text-white">إنشاء حساب بائع</h1>
-              <p className="text-slate-400 text-sm">ابدأ البيع على منصة DZORAI — مجاناً تماماً</p>
+              <p className="text-slate-400 text-sm">ابدأ البيع على منصة DZORAI</p>
             </div>
           </div>
 
@@ -141,12 +141,13 @@ export default function VendorRegisterPage() {
               <div>
                 <label className="text-sm font-medium text-slate-300 mb-1.5 block">رقم الهاتف</label>
                 <div className="relative">
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#FFB25A] pointer-events-none" dir="ltr">+213</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#FFB25A] pointer-events-none select-none" dir="ltr">+213</span>
+                  <span className="absolute left-[52px] top-1/2 -translate-y-1/2 h-5 border-l border-white/20 pointer-events-none" />
                   <input
                     value={form.phone}
                     onChange={e => setForm({ ...form, phone: e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9) })}
                     inputMode="numeric" dir="ltr"
-                    className="w-full pr-16 pl-4 py-3 bg-white/[0.06] border border-white/10 rounded-xl outline-none focus:border-[#FF5E00] focus:ring-2 focus:ring-[#FF5E00]/25 text-slate-100 placeholder:text-slate-500 transition text-sm text-left font-mono tracking-wider"
+                    className="w-full pl-[62px] pr-4 py-3 bg-white/[0.06] border border-white/10 rounded-xl outline-none focus:border-[#FF5E00] focus:ring-2 focus:ring-[#FF5E00]/25 text-slate-100 placeholder:text-slate-500 transition text-sm text-left font-mono tracking-wider"
                     placeholder="661234567"
                   />
                 </div>

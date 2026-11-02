@@ -97,14 +97,6 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4 py-12" dir="rtl">
       <div className="w-full max-w-lg">
-        <div className="text-center mb-8">
-          <Link to="/" className="inline-flex flex-col items-center gap-3 group">
-            <img src="/dzorai.svg" alt="DZORAI" className="h-20 w-20 rounded-2xl ring-1 ring-white/15 group-hover:ring-[#FFB25A]/60 transition-all" />
-            <span className="text-white font-extrabold text-2xl tracking-wide">DZORAI</span>
-          </Link>
-          <p className="text-gray-500 mt-2">أنشئ حساب جديد وابدأ التسوق</p>
-        </div>
-
         <div className="bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-2xl shadow-black/50 ring-1 ring-white/12 p-8">
           <div className="flex items-center gap-4 mb-6 pb-5 border-b border-white/10">
             <img src="/dzorai.svg" alt="DZORAI" className="h-14 w-14 rounded-xl ring-1 ring-white/15 shrink-0" />
