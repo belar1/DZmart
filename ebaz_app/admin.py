@@ -185,7 +185,6 @@ class ShopAdmin(ModelAdmin):
         }),
     )
 
-    inlines = [SupplierShopInline]
 
 
 @admin.register(ShopStaff)
