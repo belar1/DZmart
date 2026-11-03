@@ -237,7 +237,7 @@ UNFOLD = {
                 "title": "البائعون والمتاجر",
                 "separator": False,
                 "items": [
-                    {"title": "البائعون", "icon": "storefront", "link": "/admin/ebaz_app/supplier/"},
+                    {"title": "البائعون", "icon": "storefront", "link": "/admin/ebaz_app/supplier/", "badge": "ebaz_app.admin.pending_vendors_badge"},
                     {"title": "المتاجر", "icon": "store", "link": "/admin/ebaz_app/shop/"},
                     {"title": "أعضاء المتاجر", "icon": "group", "link": "/admin/ebaz_app/suppliershop/"},
                 ],
@@ -272,7 +272,6 @@ UNFOLD = {
                 "separator": False,
                 "items": [
                     {"title": "المستخدمون", "icon": "person", "link": "/admin/auth/user/"},
-                    {"title": "المجموعات", "icon": "groups", "link": "/admin/auth/group/"},
                 ],
             },
         ],
