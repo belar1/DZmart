@@ -67,6 +67,12 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
 class GroupAdmin(BaseGroupAdmin, ModelAdmin):
     pass
 
+def pending_vendors_badge(request):
+    """شارة القائمة الجانبية: عدد البائعين بانتظار الموافقة (Unfold يستدعيها بـrequest)"""
+    count = Supplier.objects.filter(is_approved=False).count()
+    return str(count) if count else ""
+
+
 @admin.register(Supplier)
 class SupplierAdmin(ModelAdmin):
     list_display = ['name', 'type', 'full_status', 'enabled', 'is_approved', 'stock_managed', 'created_on']
@@ -118,11 +124,7 @@ class SupplierAdmin(ModelAdmin):
             return format_html('<span style="color:#047857;font-weight:700">{}</span>', 'مفعّل كلياً')
         return format_html('<span style="color:#b91c1c;font-weight:700">معطل جزئياً</span>')
 
-    @staticmethod
-    def pending_vendors_badge(request):
-        from ebaz_app.models import Supplier
-        count = Supplier.objects.filter(is_approved=False).count()
-        return str(count) if count else ""
+
 
     fieldsets = (
         (_('معلومات أساسية'), {
