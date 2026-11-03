@@ -69,22 +69,60 @@ class GroupAdmin(BaseGroupAdmin, ModelAdmin):
 
 @admin.register(Supplier)
 class SupplierAdmin(ModelAdmin):
-    list_display = ['name', 'type', 'enabled', 'is_approved', 'stock_managed', 'created_on']
+    list_display = ['name', 'type', 'full_status', 'enabled', 'is_approved', 'stock_managed', 'created_on']
     list_filter = ['type', 'enabled', 'is_approved', 'stock_managed']
     search_fields = ['name', 'description']
     readonly_fields = ['created_on', 'modified_on']
     compressed_fields = True
     actions = ['suspend_suppliers', 'restore_suppliers']
 
-    @admin.action(description=_('تعليق البائعين المحددين (إيقاف)'))
-    def suspend_suppliers(self, request, queryset):
-        updated = queryset.update(enabled=False)
-        self.message_user(request, _('تم تعليق %d بائع بنجاح.') % updated)
+    @staticmethod
+    def _sync_full_activation(supplier, activate):
+        """مفتاح واحد: البائع + متجره + رابطه تُزامن في معاملة واحدة"""
+        from django.db import transaction
+        with transaction.atomic():
+            supplier.enabled = activate
+            supplier.save(update_fields=['enabled'])
+            Shop.objects.filter(suppliershop__supplier=supplier).update(status=1 if activate else 0)
+            if activate:
+                SupplierShop.objects.filter(supplier=supplier).update(is_approved=True)
+            supplier.is_approved = True if activate else supplier.is_approved
+            supplier.save(update_fields=['enabled', 'is_approved'])
 
-    @admin.action(description=_('إعادة تفعيل وموافقة البائعين المحددين'))
+    @admin.action(description=_('الموافقة والتفعيل الكامل (البائع + المتجر + الربط)'))
     def restore_suppliers(self, request, queryset):
-        updated = queryset.update(enabled=True, is_approved=True)
-        self.message_user(request, _('تم تفعيل %d بائع بنجاح.') % updated)
+        updated = 0
+        for supplier in queryset:
+            if not supplier.is_approved:
+                supplier.is_approved = True
+                supplier.save(update_fields=['is_approved'])
+            self._sync_full_activation(supplier, True)
+            updated += 1
+        self.message_user(request, _('تم الموافقة والتفعيل الكامل لـ %d بائع.') % updated)
+
+    @admin.action(description=_('تعطيل كامل (البائع + متجره)'))
+    def suspend_suppliers(self, request, queryset):
+        updated = 0
+        for supplier in queryset:
+            self._sync_full_activation(supplier, False)
+            updated += 1
+        self.message_user(request, _('تم التعطيل الكامل لـ %d بائع.') % updated)
+
+    @admin.display(description='الحالة الكاملة')
+    def full_status(self, obj):
+        from django.utils.html import format_html
+        shop_on = obj.supplier_shops.filter(shop__status=1).exists()
+        if not obj.is_approved:
+            return format_html('<span style="color:#b45309;font-weight:700">{}</span>', 'بانتظار الموافقة')
+        if obj.enabled and shop_on:
+            return format_html('<span style="color:#047857;font-weight:700">{}</span>', 'مفعّل كلياً')
+        return format_html('<span style="color:#b91c1c;font-weight:700">معطل جزئياً</span>')
+
+    @staticmethod
+    def pending_vendors_badge(request):
+        from ebaz_app.models import Supplier
+        count = Supplier.objects.filter(is_approved=False).count()
+        return str(count) if count else ""
 
     fieldsets = (
         (_('معلومات أساسية'), {
