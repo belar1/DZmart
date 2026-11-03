@@ -204,8 +204,8 @@ class SupplierShop(models.Model):
     created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
 
     class Meta:
-        verbose_name = _('بائع المتجر')
-        verbose_name_plural = _('بائعو المتاجر')
+        verbose_name = _('ربط بائع بمتجر')
+        verbose_name_plural = _('ربط البائع بمتجره')
         unique_together = [('supplier', 'shop')]
 
     def __str__(self):
