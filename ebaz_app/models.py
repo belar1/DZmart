@@ -34,12 +34,6 @@ class ShippingMode(models.IntegerChoices):
     SHIPPED = 1, _('قابل للشحن')
 
 
-class ShopProductVisibility(models.IntegerChoices):
-    ALWAYS_VISIBLE = 1, _('مرئي دائماً')
-    SEARCHABLE = 2, _('قابل للبحث فقط')
-    CATEGORY_VISIBLE = 3, _('مرئي في التصنيفات فقط')
-    HIDDEN = 4, _('مخفي')
-
 
 class OrderStatus(models.TextChoices):
     PENDING = 'pending', _('في الانتظار')
