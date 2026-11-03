@@ -18,8 +18,8 @@ from unfold.views import UnfoldModelAdminViewMixin
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 from unfold.forms import ActionForm as UnfoldActionForm
 from .models import (
-    Supplier, SupplierShop, Shop, ShopStaff, Product, ProductType,
-    SuppliedProduct, ShopProduct, ProductCategory,
+    Supplier, SupplierShop, Shop, Product,
+    SuppliedProduct, ProductCategory,
     DeliveryProvider, VendorDeliverySetting, OrderShipment, AbandonedCheckout,
     Advertisement, Message,
 )
@@ -75,8 +75,8 @@ def pending_vendors_badge(request):
 
 @admin.register(Supplier)
 class SupplierAdmin(ModelAdmin):
-    list_display = ['name', 'type', 'full_status', 'enabled', 'is_approved', 'stock_managed', 'created_on']
-    list_filter = ['type', 'enabled', 'is_approved', 'stock_managed']
+    list_display = ['name', 'full_status', 'enabled', 'is_approved', 'stock_managed', 'created_on']
+    list_filter = ['enabled', 'is_approved', 'stock_managed']
     search_fields = ['name', 'description']
     readonly_fields = ['created_on', 'modified_on']
     compressed_fields = True
@@ -128,7 +128,7 @@ class SupplierAdmin(ModelAdmin):
 
     fieldsets = (
         (_('معلومات أساسية'), {
-            'fields': ('name', 'type', 'description')
+            'fields': ('name', 'description')
         }),
         (_('الحالة'), {
             'fields': ('enabled', 'is_approved', 'stock_managed')
@@ -187,20 +187,6 @@ class ShopAdmin(ModelAdmin):
 
 
 
-@admin.register(ShopStaff)
-class ShopStaffAdmin(ModelAdmin):
-    list_display = ['shop', 'user', 'created_on']
-    list_filter = ['created_on']
-    search_fields = ['shop__name', 'user__username', 'user__email']
-    readonly_fields = ['created_on']
-    compressed_fields = True
-
-
-@admin.register(ProductType)
-class ProductTypeAdmin(ModelAdmin):
-    list_display = ['name', 'description']
-    search_fields = ['name', 'description']
-    compressed_fields = True
 
 
 @admin.register(ProductCategory)
@@ -230,8 +216,8 @@ class ProductCategoryAdmin(ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(ModelAdmin):
-    list_display = ['name', 'sku', 'type', 'mode', 'shipping_mode', 'description_format']
-    list_filter = ['type', 'mode', 'shipping_mode', 'description_format']
+    list_display = ['name', 'sku', 'mode', 'shipping_mode', 'description_format']
+    list_filter = ['mode', 'shipping_mode', 'description_format']
     search_fields = ['name', 'sku', 'description']
     readonly_fields = ['created_on', 'modified_on', 'description_preview']
     compressed_fields = True
@@ -243,7 +229,7 @@ class ProductAdmin(ModelAdmin):
 
     fieldsets = (
         (_('معلومات أساسية'), {
-            'fields': ('name', 'sku', 'type', 'description', 'description_format', 'description_preview', 'short_description')
+            'fields': ('name', 'sku', 'description', 'description_format', 'description_preview', 'short_description')
         }),
         (_('الإعدادات'), {
             'fields': ('mode', 'shipping_mode')
@@ -309,43 +295,6 @@ class SuppliedProductAdmin(ModelAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request).select_related('product', 'supplier')
 
-
-@admin.register(ShopProduct)
-class ShopProductAdmin(ModelAdmin):
-    list_display = ['shop', 'product', 'visibility', 'purchasable', 'default_price_value', 'minimum_purchase_quantity']
-    list_filter = ['visibility', 'purchasable']
-    search_fields = ['shop__name', 'product__name']
-    readonly_fields = ['created_on', 'modified_on']
-    filter_horizontal = ['suppliers']
-    compressed_fields = True
-
-    fieldsets = (
-        (_('معلومات أساسية'), {
-            'fields': ('shop', 'product')
-        }),
-        (_('الإعدادات'), {
-            'fields': ('visibility', 'purchasable', 'suppliers')
-        }),
-        (_('الأسعار والكمية'), {
-            'fields': ('default_price_value', 'minimum_price_value', 'minimum_purchase_quantity')
-        }),
-        (_('تواريخ'), {
-            'fields': ('created_on', 'modified_on'),
-            'classes': ('collapse',)
-        }),
-    )
-
-    def get_queryset(self, request):
-        return super().get_queryset(request).select_related('shop', 'product').prefetch_related('suppliers')
-
-
-# ==================== Shipping Admin ====================
-
-class VendorDeliverySettingInline(TabularInline):
-    model = VendorDeliverySetting
-    extra = 0
-    fields = ['provider', 'is_enabled', 'credentials']
-    readonly_fields = ['created_on']
 
 
 @admin.register(DeliveryProvider)

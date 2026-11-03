@@ -181,21 +181,6 @@ class Shop(models.Model):
         return self.status == ShopStatus.ENABLED
 
 
-class ShopStaff(models.Model):
-    """موظفو المتجر"""
-    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='staff_members', verbose_name=_('المتجر'))
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='shop_staff', verbose_name=_('المستخدم'))
-    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
-
-    class Meta:
-        verbose_name = _('موظف متجر')
-        verbose_name_plural = _('موظفو المتجر')
-        unique_together = [('shop', 'user')]
-
-    def __str__(self):
-        return f"{self.user.username} @ {self.shop.name}"
-
-
 class SupplierShop(models.Model):
     """ربط البائع بالمتجر"""
     supplier = models.ForeignKey(Supplier, on_delete=models.CASCADE, related_name='supplier_shops', verbose_name=_('البائع'))
@@ -238,19 +223,6 @@ class ProductCategory(models.Model):
         return self.name
 
 
-class ProductType(models.Model):
-    """نوع المنتج"""
-    name = models.CharField(max_length=64, verbose_name=_('الاسم'))
-    description = models.TextField(blank=True, verbose_name=_('الوصف'))
-
-    class Meta:
-        verbose_name = _('نوع المنتج')
-        verbose_name_plural = _('أنواع المنتجات')
-
-    def __str__(self):
-        return self.name
-
-
 class Product(models.Model):
     """نموذج المنتج الأساسي"""
     class DescriptionFormat(models.TextChoices):
@@ -262,10 +234,6 @@ class Product(models.Model):
     category = models.ForeignKey(
         ProductCategory, null=True, blank=True, on_delete=models.SET_NULL,
         related_name='products', verbose_name=_('التصنيف')
-    )
-    type = models.ForeignKey(
-        ProductType, null=True, blank=True, on_delete=models.SET_NULL,
-        related_name='products', verbose_name=_('نوع المنتج')
     )
     mode = models.IntegerField(
         choices=ProductMode.choices,
@@ -465,60 +433,6 @@ class QuantityTier(models.Model):
 
 
 # ==================== Shop Product ====================
-
-class ShopProduct(models.Model):
-    """منتج في المتجر العام"""
-    shop = models.ForeignKey(
-        Shop, on_delete=models.CASCADE, related_name='shop_products',
-        verbose_name=_('المتجر')
-    )
-    product = models.ForeignKey(
-        Product, on_delete=models.CASCADE, related_name='shop_products',
-        verbose_name=_('المنتج')
-    )
-    visibility = models.IntegerField(
-        choices=ShopProductVisibility.choices,
-        default=ShopProductVisibility.ALWAYS_VISIBLE,
-        verbose_name=_('الرؤية')
-    )
-    purchasable = models.BooleanField(default=True, verbose_name=_('قابل للشراء'))
-    suppliers = models.ManyToManyField(
-        Supplier, blank=True, related_name='shop_products',
-        verbose_name=_('البائعون')
-    )
-    
-    # الأسعار والكمية
-    default_price_value = models.DecimalField(
-        max_digits=12, decimal_places=2, null=True, blank=True,
-        verbose_name=_('السعر الافتراضي')
-    )
-    minimum_price_value = models.DecimalField(
-        max_digits=12, decimal_places=2, null=True, blank=True,
-        verbose_name=_('الحد الأدنى للسعر')
-    )
-    minimum_purchase_quantity = models.PositiveIntegerField(
-        default=1, verbose_name=_('الحد الأدنى لكمية الشراء')
-    )
-
-    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
-    modified_on = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التعديل'))
-
-    class Meta:
-        verbose_name = _('منتج في المتجر')
-        verbose_name_plural = _('منتجات المتجر')
-        unique_together = [('shop', 'product')]
-
-    def __str__(self):
-        return f"{self.product.name} @ {self.shop.name}"
-
-    def get_available_suppliers(self):
-        return self.suppliers.filter(
-            enabled=True, is_approved=True,
-            supplied_products__product=self.product,
-            supplied_products__is_active=True,
-            supplied_products__logical_count__gt=0
-        ).distinct()
-
 
 # ==================== Order ====================
 

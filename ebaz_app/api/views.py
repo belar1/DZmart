@@ -15,7 +15,7 @@ from ebaz_app.api.permissions import IsSupplierOwner, IsAdminOrReadOnly, IsOrder
 from ebaz_app.models import (
     Supplier, Shop, SupplierShop, ShopStatus,
     ProductCategory, Product, ProductImage,
-    SuppliedProduct, ShopProduct,
+    SuppliedProduct,
     Order, OrderLine, Customer,
     Advertisement, SupplierStaff,
 )
@@ -333,8 +333,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         """امتلاء نوع المنتج تلقائياً باسم تصنيف البائع — إزالة التكرار بين
         التصنيف (اختيار البائع) ونوع المنتج (ما تظهره الإدارة)."""
         if product.category:
-            from ebaz_app.models import ProductType
-            ptype, _ = ProductType.objects.get_or_create(name=product.category.name)
+
             if product.type_id != ptype.id:
                 product.type = ptype
                 product.save(update_fields=['type'])

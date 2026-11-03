@@ -9,7 +9,7 @@ from django.contrib.auth.models import User
 from ebaz_app.models import (
     Customer, Supplier, Shop, SupplierShop,
     ProductCategory, Product, ProductImage,
-    SuppliedProduct, ShopProduct,
+    SuppliedProduct,
     Order, OrderLine,
     ShippingProfile, ShippingRule,
     Advertisement,
