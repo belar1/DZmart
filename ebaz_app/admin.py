@@ -122,7 +122,7 @@ class SupplierAdmin(ModelAdmin):
             return format_html('<span style="color:#b45309;font-weight:700">{}</span>', 'بانتظار الموافقة')
         if obj.enabled and shop_on:
             return format_html('<span style="color:#047857;font-weight:700">{}</span>', 'مفعّل كلياً')
-        return format_html('<span style="color:#b91c1c;font-weight:700">معطل جزئياً</span>')
+        return format_html('<span style="color:#b91c1c;font-weight:700">{}</span>', 'معطل جزئياً')
 
 
 
