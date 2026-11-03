@@ -556,14 +556,26 @@ class OrderViewSet(viewsets.ModelViewSet):
         # أي مستخدم مسجل يمكنه الشراء — ملف العميل يُنشأ تلقائياً عند أول طلب
         customer, _ = Customer.objects.get_or_create(user=request.user)
 
-        # الحصول على المتجر الأول المفعّل
-        shop = Shop.objects.filter(status=1).first()
-        if not shop:
-            return Response({'error': 'لا يوجد متجر مفعل'}, status=status.HTTP_400_BAD_REQUEST)
-
         serializer = OrderCreateSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        # متجر مالك العرض المُباع (سطر الطلب الأول) — لا أول متجر عالمي:
+        # الطلب كان يُربط بأي متجر مفعّل مهما كان بائعه
+        first_supplier_id = None
+        if serializer.initial_data.get('lines'):
+            first_line = serializer.initial_data['lines'][0]
+            first_supplier_id = first_line.get('supplier_id')
+        link = None
+        if first_supplier_id:
+            link = (SupplierShop.objects
+                    .filter(supplier_id=first_supplier_id, shop__status=1, is_approved=True)
+                    .select_related('shop')
+                    .order_by('-is_approved', 'pk')
+                    .first())
+        shop = link.shop if link else Shop.objects.filter(status=1).first()
+        if not shop:
+            return Response({'error': 'لا يوجد متجر مفعل'}, status=status.HTTP_400_BAD_REQUEST)
 
         data = serializer.validated_data
         # سعر التوصيل يحسبه الخادم من شركة البائع المفعّلة — لا يُقبل سعر من المتصفح
