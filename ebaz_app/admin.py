@@ -11,6 +11,7 @@ from django.contrib.auth.models import User, Group
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin, GroupAdmin as BaseGroupAdmin
 from django.views.generic import TemplateView
 from django.shortcuts import redirect, get_object_or_404
+from django.core.validators import RegexValidator
 from django.db.models import Q
 from django.urls import path
 from django.utils import timezone
@@ -73,6 +74,50 @@ def pending_vendors_badge(request):
     return str(count) if count else ""
 
 
+class SupplierCreationForm(forms.ModelForm):
+    """إضافة بائع من الإدارة — ينشئ حساب دخول كامل + متجره تلقائياً (ذرياً)"""
+
+    username = forms.CharField(
+        label=_('اسم المستخدم'), max_length=150,
+        validators=[RegexValidator(r'^[a-zA-Z0-9_.]+$', 'حروف لاتينية وأرقام وشرطة سفلية فقط')],
+        help_text=_('سيدخل به البائع من صفحة دخول البائعين'),
+    )
+    password = forms.CharField(
+        label=_('كلمة المرور'), widget=forms.PasswordInput, min_length=8,
+        help_text=_('8 أحرف على الأقل — سلّمها للبائع ليدخل بها'),
+    )
+
+    class Meta:
+        model = Supplier
+        fields = ['name', 'phone', 'description']
+
+    def clean_username(self):
+        username = self.cleaned_data['username'].strip()
+        if User.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError(_('اسم المستخدم محجوز — اختر غيره'))
+        return username
+
+    def save(self, commit=True):
+        """ذرياً: مستخدم نشط + بائع معتمد ومفعّل + متجره + ربطه"""
+        from django.db import transaction
+
+        with transaction.atomic():
+            user = User.objects.create_user(
+                self.cleaned_data['username'],
+                password=self.cleaned_data['password'],
+                first_name=self.cleaned_data['name'],
+            )
+            obj = super().save(commit=False)
+            obj.user = user
+            obj.enabled = True
+            obj.is_approved = True  # الأدمن شخصنه بنفسه — لا انتظار موافقة
+            if commit:
+                obj.save()
+                shop = Shop.objects.create(name=obj.name, public_name=obj.name, status=1)
+                SupplierShop.objects.create(supplier=obj, shop=shop, is_approved=True)
+        return obj
+
+
 @admin.register(Supplier)
 class SupplierAdmin(ModelAdmin):
     list_display = ['name', 'full_status', 'enabled', 'is_approved', 'stock_managed', 'created_on']
@@ -126,18 +171,26 @@ class SupplierAdmin(ModelAdmin):
 
 
 
-    fieldsets = (
-        (_('معلومات أساسية'), {
-            'fields': ('name', 'description')
-        }),
-        (_('الحالة'), {
-            'fields': ('enabled', 'is_approved', 'stock_managed')
-        }),
-        (_('تواريخ'), {
-            'fields': ('created_on', 'modified_on'),
-            'classes': ('collapse',)
-        }),
-    )
+    def get_fieldsets(self, request, obj=None):
+        if obj is None:
+            return [(None, {'fields': ('username', 'password', 'name', 'phone', 'description')})]
+        return super().get_fieldsets(request, obj)
+
+    def get_form(self, request, obj=None, **kwargs):
+        if obj is None:
+            kwargs['form'] = SupplierCreationForm
+            kwargs['fields'] = None
+        return super().get_form(request, obj, **kwargs)
+
+    def get_fieldsets(self, request, obj=None):
+        if obj is None:
+            return [(None, {'fields': ('username', 'password', 'name', 'phone', 'description')})]
+        return super().get_fieldsets(request, obj)
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if not change:
+            self.message_user(request, _('تم إنشاء البائع ومتجه — سلّم البائع اسم المستخدم وكلمة المرور ليدخل بها.'))
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related('supplied_products')
@@ -165,6 +218,10 @@ class SupplierShopAdmin(ModelAdmin):
 
 @admin.register(Shop)
 class ShopAdmin(ModelAdmin):
+    def has_add_permission(self, request):
+        # المتاجر تُنشأ تلقائياً مع تسجيل/إنشاء البائع — لا متاجر يتيمة
+        return False
+
     list_display = ['name', 'public_name', 'status', 'currency', 'created_on']
 
     list_filter = ['status', 'currency']
