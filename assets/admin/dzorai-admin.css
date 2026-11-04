@@ -29,3 +29,38 @@ body.login::before {
 [dir="rtl"] .related-widget-wrapper { flex-wrap: wrap !important; gap: 8px; }
 [dir="rtl"] .selector select { min-width: 0; width: 100%; }
 [dir="rtl"] .selector ul.selector-chooser { margin-inline: auto; }
+
+/* RTL: جداول الإدارة — Unfold يفرض text-align:left في CSS المجمَّع،
+   فيظهر المحتوى منزاحاً يساراً تحت العناوين العربية. المحاذاة يميناً إلزامياً */
+[dir="rtl"] table th,
+[dir="rtl"] table td,
+[dir="rtl"] .results th,
+[dir="rtl"] .results td {
+  text-align: right !important;
+}
+[dir="rtl"] .results td a { text-align: right; }
+
+/* النماذج: أداة الاختيار المتعدد (المجموعات/الصلاحيات) — Unfold يمنحها عرضاً
+   أقصى 1024px ويمنع الالتفاف قسراً فتفيض عن حاوية النموذج نحو اليسار وتُقصَّ */
+[dir="rtl"] .selector {
+  max-width: 100% !important;
+  width: 100%;
+}
+[dir="rtl"] .related-widget-wrapper { flex-wrap: wrap !important; gap: 8px; }
+[dir="rtl"] .selector select { min-width: 0; width: 100%; }
+[dir="rtl"] .selector ul.selector-chooser { margin-inline: auto; }
+
+/* صفحة إضافة البائع: حقول زجاجية داكنة واضحة + هاتف بصيغة +213 يساراً */
+body.app-ebaz_app.model-supplier.change-form #content input[name="username"],
+body.app-ebaz_app.model-supplier.change-form #content input[name="password"],
+body.app-ebaz_app.model-supplier #content input[name="name"],
+body.app-ebaz_app.model-supplier #content input[name="phone"],
+body.app-ebaz_app.model-supplier #content textarea[name="description"] {
+  background: rgba(255,255,255,.96);
+  color: #0F172A;
+  border: 1px solid #CBD5E1;
+}
+body.app-ebaz_app.model-supplier #content input[name="phone"] {
+  background-image: linear-gradient(to right, transparent calc(58px - 1px), #CBD5E1 calc(58px - 1px), #CBD5E1 58px, transparent 58px);
+}
+body.app-ebaz_app.model-supplier #content input[name="phone"]::placeholder { color: #94A3B8; }
