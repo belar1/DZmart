@@ -1,5 +1,8 @@
-/* DZORAI Admin — شعار صفحة الدخول فقط (أُلغيت طبقة الداكن القسرية لكسرها التباين)
-   الوضع الداكن للإدارة يحتاج قالباً مخصصاً لا متغيرات تخمينية */
+/* DZORAI Admin — ثيم داكن مفروض من الخادم عبر UNFOLD THEME=dark في settings.py
+   (لا يعتمد على وضع النظام — في d0c1068 كان يعتمد عليه فظهر داكناً لأن النظام كان داكناً)
+   مظهر الحقول هنا = مظهر d0c1068 الأصلي: خلفية base-900 (#0F1622) كالسايدبار تماماً */
+
+/* شعار صفحة الدخول */
 body.login::before {
   content: "";
   display: block;
@@ -30,80 +33,21 @@ body.login::before {
 [dir="rtl"] .selector select { min-width: 0; width: 100%; }
 [dir="rtl"] .selector ul.selector-chooser { margin-inline: auto; }
 
-/* RTL: جداول الإدارة — Unfold يفرض text-align:left في CSS المجمَّع،
-   فيظهر المحتوى منزاحاً يساراً تحت العناوين العربية. المحاذاة يميناً إلزامياً */
-[dir="rtl"] table th,
-[dir="rtl"] table td,
-[dir="rtl"] .results th,
-[dir="rtl"] .results td {
-  text-align: right !important;
-}
-[dir="rtl"] .results td a { text-align: right; }
-
-/* النماذج: أداة الاختيار المتعدد (المجموعات/الصلاحيات) — Unfold يمنحها عرضاً
-   أقصى 1024px ويمنع الالتفاف قسراً فتفيض عن حاوية النموذج نحو اليسار وتُقصَّ */
-[dir="rtl"] .selector {
-  max-width: 100% !important;
-  width: 100%;
-}
-[dir="rtl"] .related-widget-wrapper { flex-wrap: wrap !important; gap: 8px; }
-[dir="rtl"] .selector select { min-width: 0; width: 100%; }
-[dir="rtl"] .selector ul.selector-chooser { margin-inline: auto; }
-
-/* صفحة إضافة البائع: حقول زجاجية داكنة واضحة + هاتف بصيغة +213 يساراً */
-body.app-ebaz_app.model-supplier.change-form #content input[name="username"],
-body.app-ebaz_app.model-supplier.change-form #content input[name="password"],
-body.app-ebaz_app.model-supplier #content input[name="name"],
-body.app-ebaz_app.model-supplier #content input[name="phone"],
-body.app-ebaz_app.model-supplier #content textarea[name="description"] {
-  background: rgba(255,255,255,.96);
-  color: #0F172A;
-  border: 1px solid #CBD5E1;
-}
-body.app-ebaz_app.model-supplier #content input[name="phone"] {
-  background-image: linear-gradient(to right, transparent calc(58px - 1px), #CBD5E1 calc(58px - 1px), #CBD5E1 58px, transparent 58px);
-}
-body.app-ebaz_app.model-supplier #content input[name="phone"]::placeholder { color: #94A3B8; }
-
-/* ═══ نموذج إضافة البائع: حقول زجاج داكن بنص فاتح وحدود ظاهرة (نمط الوضع المظلم عندنا) ═══ */
-body.model-supplier #content .form-row input,
-body.model-supplier #content .form-row textarea {
-  background: rgba(255,255,255,.055) !important;
-  border: 1px solid rgba(255,255,255,.22) !important;
+/* حقول نموذج إضافة البائع المخصصة (username/password/phone — widget بكلاس dz-input
+   بلا كلاسات Unfold الجاهزة) — نعيد مظهر d0c1068: خلفية base-900 (#0F1622)
+   كالسايدبار وحدود base-700 (#334155)، بدل الخلفية البيضاء .96 والزجاجية .055
+   اللتين كسرتا المظهر في ebca151 و87fee35 */
+.dz-input {
+  background-color: #0F1622 !important;
   color: #F1F5F9 !important;
+  border: 1px solid #334155 !important;
 }
-body.model-supplier #content .form-row input:hover,
-body.model-supplier #content .form-row textarea:hover { border-color: rgba(255,255,255,.35); }
-body.model-supplier #content .form-row input:focus,
-body.model-supplier #content .form-row textarea:focus {
+.dz-input:focus {
   border-color: #FF5E00 !important;
+  outline: none;
   box-shadow: 0 0 0 3px rgba(255,94,0,.2);
 }
-
-/* الهاتف: +213 يساراً داخل الحقل (LTR) مع فاصل */
-.form-row.field-phone { position: relative; }
-.form-row.field-phone::before {
-  content: "+213";
-  position: absolute;
-  left: 14px; top: 50%; transform: translateY(-50%);
-  color: #FFB25A; font-weight: 700; font-size: 13px;
-  pointer-events: none; z-index: 1;
-}
-.form-row.field-phone input {
-  padding-left: 62px !important;
-  direction: ltr; text-align: left;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-
-/* ═══ حقول نماذج الإدارة: خلفية بطاقة اللوحة (كحلي #22304A) بنص فاتح وحدود ظاهرة ═══ */
-.dark #content .form-row input,
-.dark #content .form-row textarea {
-  background-color: rgb(34 48 74) !important;
-  border: 1px solid rgb(71 85 105) !important;
-  color: rgb(241 245 249) !important;
-}
-.dark #content .form-row input:focus,
-.dark #content .form-row textarea:focus { border-color: #FF5E00 !important; }
+.dz-input::placeholder { color: #64748B; }
 
 /* هاتف البائع (نموذج الإضافة): +213 ذهبية يساراً داخل الحقل بفاصل */
 body.model-supplier .form-row:has(input[name="phone"]) { position: relative; }

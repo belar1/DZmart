@@ -81,15 +81,24 @@ class SupplierCreationForm(forms.ModelForm):
         label=_('اسم المستخدم'), max_length=150,
         validators=[RegexValidator(r'^[a-zA-Z0-9_.]+$', 'حروف لاتينية وأرقام وشرطة سفلية فقط')],
         help_text=_('سيدخل به البائع من صفحة دخول البائعين'),
+        widget=forms.TextInput(attrs={'class': 'dz-input', 'dir': 'ltr', 'style': 'text-align:left'}),
     )
     password = forms.CharField(
-        label=_('كلمة المرور'), widget=forms.PasswordInput, min_length=8,
+        label=_('كلمة المرور'), widget=forms.PasswordInput(attrs={'class': 'dz-input', 'dir': 'ltr', 'style': 'text-align:left'}), min_length=8,
         help_text=_('8 أحرف على الأقل — سلّمها للبائع ليدخل بها'),
+    )
+    phone = forms.CharField(
+        label=_('رقم الهاتف — اكتب 9 أرقام بدون صفر بادئ'), required=False,
+        widget=forms.TextInput(attrs={'class': 'dz-input', 'dir': 'ltr', 'style': 'text-align:left', 'placeholder': '661234567', 'inputmode': 'numeric'}),
     )
 
     class Meta:
         model = Supplier
         fields = ['name', 'phone', 'description']
+
+    def clean_phone(self):
+        digits = ''.join(ch for ch in self.cleaned_data.get('phone', '') if ch.isdigit())
+        return '0' + digits if digits else ''
 
     def clean_username(self):
         username = self.cleaned_data['username'].strip()
@@ -173,7 +182,7 @@ class SupplierAdmin(ModelAdmin):
 
     def get_fieldsets(self, request, obj=None):
         if obj is None:
-            return [(None, {'fields': ('username', 'password', 'name', 'phone', 'description')})]
+            return [(None, {'fields': ['username', 'password', 'name', 'phone', 'description']})]
         return super().get_fieldsets(request, obj)
 
     def get_form(self, request, obj=None, **kwargs):

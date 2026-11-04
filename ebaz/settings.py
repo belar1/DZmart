@@ -186,8 +186,10 @@ SIMPLE_JWT = {
 
 # ==================== Unfold Admin Theme ====================
 UNFOLD = {
-    "STYLES": [lambda request: "/static/admin/dzorai-admin.css?v=6"],
-    "SCRIPTS": [lambda request: "/static/admin/dzorai-admin.js?v=1"],
+    "STYLES": [lambda request: "/static/admin/dzorai-admin.css?v=9"],
+    # إجبار الوضع الداكن — بدونه يتبع Unfold ثيم النظام (auto) فيفقد السايدبار لونه الداكن
+    "THEME": "dark",
+    "SCRIPTS": [lambda request: "/static/admin/dzorai-admin.js?v=2"],
     "SITE_TITLE": "لوحة إدارة DZORAI",
     "SITE_HEADER": "DZORAI",
     "SITE_URL": "/",

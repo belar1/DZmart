@@ -18,8 +18,10 @@
   .ebz-row.theirs .ebz-bubble { background: #273348; border: 1px solid rgba(255,255,255,.08); color: #E2E8F0; border-bottom-left-radius: 4px; }
   .ebz-meta { font-size: 10px; margin-top: 3px; opacity: .85; display: flex; gap: 5px; align-items: center; }
   .ebz-send { display: flex; gap: 8px; margin-top: 12px; }
-  .ebz-send input { flex: 1; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 10px 14px; font-family: inherit; background: rgba(255,255,255,.06); color: #E2E8F0; }
-  .ebz-send input::placeholder { color: #9ca3af; }
+  /* نفس لون الحقول المسترجعة (#0F1622 مسطّحة — لا زجاجية) */
+  .ebz-send input { flex: 1; border: 1px solid #334155; border-radius: 10px; padding: 10px 14px; font-family: inherit; background: #0F1622; color: #F1F5F9; }
+  .ebz-send input::placeholder { color: #64748B; }
+  .ebz-send input:focus { border-color: #FF5E00; outline: none; box-shadow: 0 0 0 3px rgba(255,94,0,.2); }
   .ebz-send button { background: #FF5E00; color: #fff; border: none; border-radius: 10px; padding: 10px 26px; font-weight: 700; cursor: pointer; transition: background .15s, box-shadow .15s; }
   .ebz-send button:hover { background: #E83A00; box-shadow: 0 4px 14px rgba(255,94,0,.3); }
 </style>
