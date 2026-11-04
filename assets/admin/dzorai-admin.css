@@ -64,3 +64,33 @@ body.app-ebaz_app.model-supplier #content input[name="phone"] {
   background-image: linear-gradient(to right, transparent calc(58px - 1px), #CBD5E1 calc(58px - 1px), #CBD5E1 58px, transparent 58px);
 }
 body.app-ebaz_app.model-supplier #content input[name="phone"]::placeholder { color: #94A3B8; }
+
+/* ═══ نموذج إضافة البائع: حقول زجاج داكن بنص فاتح وحدود ظاهرة (نمط الوضع المظلم عندنا) ═══ */
+body.model-supplier #content .form-row input,
+body.model-supplier #content .form-row textarea {
+  background: rgba(255,255,255,.055) !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+  color: #F1F5F9 !important;
+}
+body.model-supplier #content .form-row input:hover,
+body.model-supplier #content .form-row textarea:hover { border-color: rgba(255,255,255,.35); }
+body.model-supplier #content .form-row input:focus,
+body.model-supplier #content .form-row textarea:focus {
+  border-color: #FF5E00 !important;
+  box-shadow: 0 0 0 3px rgba(255,94,0,.2);
+}
+
+/* الهاتف: +213 يساراً داخل الحقل (LTR) مع فاصل */
+.form-row.field-phone { position: relative; }
+.form-row.field-phone::before {
+  content: "+213";
+  position: absolute;
+  left: 14px; top: 50%; transform: translateY(-50%);
+  color: #FFB25A; font-weight: 700; font-size: 13px;
+  pointer-events: none; z-index: 1;
+}
+.form-row.field-phone input {
+  padding-left: 62px !important;
+  direction: ltr; text-align: left;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
