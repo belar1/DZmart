@@ -18,6 +18,7 @@ from django.utils import timezone
 from unfold.views import UnfoldModelAdminViewMixin
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 from unfold.forms import ActionForm as UnfoldActionForm
+from unfold.widgets import UnfoldAdminPasswordWidget, UnfoldAdminTextInputWidget
 from .models import (
     Supplier, SupplierShop, Shop, Product,
     SuppliedProduct, ProductCategory,
@@ -77,19 +78,25 @@ def pending_vendors_badge(request):
 class SupplierCreationForm(forms.ModelForm):
     """إضافة بائع من الإدارة — ينشئ حساب دخول كامل + متجره تلقائياً (ذرياً)"""
 
+    # الحقول الثلاثة كلها بودجت Unfold الرسمي — نفس مظهر حقل الاسم والهاتف تماماً
     username = forms.CharField(
         label=_('اسم المستخدم'), max_length=150,
         validators=[RegexValidator(r'^[a-zA-Z0-9_.]+$', 'حروف لاتينية وأرقام وشرطة سفلية فقط')],
         help_text=_('سيدخل به البائع من صفحة دخول البائعين'),
-        widget=forms.TextInput(attrs={'class': 'dz-input', 'dir': 'ltr', 'style': 'text-align:left'}),
+        widget=UnfoldAdminTextInputWidget(attrs={'dir': 'ltr', 'style': 'text-align:left'}),
     )
     password = forms.CharField(
-        label=_('كلمة المرور'), widget=forms.PasswordInput(attrs={'class': 'dz-input', 'dir': 'ltr', 'style': 'text-align:left'}), min_length=8,
+        label=_('كلمة المرور'), min_length=8,
         help_text=_('8 أحرف على الأقل — سلّمها للبائع ليدخل بها'),
+        widget=UnfoldAdminPasswordWidget(attrs={'dir': 'ltr', 'style': 'text-align:left', 'autocomplete': 'new-password'}),
     )
     phone = forms.CharField(
         label=_('رقم الهاتف — اكتب 9 أرقام بدون صفر بادئ'), required=False,
-        widget=forms.TextInput(attrs={'class': 'dz-input', 'dir': 'ltr', 'style': 'text-align:left', 'placeholder': '661234567', 'inputmode': 'numeric'}),
+        # Unfold prefix: +213 جزء من الحقل نفسه (prefix attr)، لا placeholder ولا زخرفة خارجية
+        widget=UnfoldAdminTextInputWidget(attrs={
+            'prefix': '+213',
+            'dir': 'ltr', 'style': 'text-align:left', 'inputmode': 'numeric',
+        }),
     )
 
     class Meta:

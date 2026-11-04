@@ -33,40 +33,25 @@ body.login::before {
 [dir="rtl"] .selector select { min-width: 0; width: 100%; }
 [dir="rtl"] .selector ul.selector-chooser { margin-inline: auto; }
 
-/* حقول نموذج إضافة البائع المخصصة (username/password/phone — widget بكلاس dz-input
-   بلا كلاسات Unfold الجاهزة) — نعيد مظهر d0c1068: خلفية base-900 (#0F1622)
-   كالسايدبار وحدود base-700 (#334155)، بدل الخلفية البيضاء .96 والزجاجية .055
-   اللتين كسرتا المظهر في ebca151 و87fee35 */
-.dz-input {
-  background-color: #0F1622 !important;
-  color: #F1F5F9 !important;
-  border: 1px solid #334155 !important;
-}
-.dz-input:focus {
-  border-color: #FF5E00 !important;
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(255,94,0,.2);
-}
-.dz-input::placeholder { color: #64748B; }
+/* حقول نموذج إضافة البائع كلها بودجت Unfold الرسمي (UnfoldAdminTextInputWidget /
+   UnfoldAdminPasswordWidget في ebaz_app/admin.py) — تورث مظهر الثيم الداكن
+   مطابقةً لحقل الاسم، بلا زخرفة خارجية.
 
-/* هاتف البائع (نموذج الإضافة): +213 ذهبية يساراً داخل الحقل بفاصل */
-body.model-supplier .form-row:has(input[name="phone"]) { position: relative; }
-body.model-supplier .form-row:has(input[name="phone"])::before {
-  content: "+213";
-  position: absolute;
-  left: 14px; top: 50%; transform: translateY(-50%);
-  color: #FFB25A; font-weight: 700; font-size: 13px;
-  pointer-events: none; z-index: 1;
-}
-body.model-supplier .form-row:has(input[name="phone"])::after {
-  content: "";
-  position: absolute;
-  left: 58px; top: 25%; bottom: 25%;
-  border-left: 1px solid rgba(255,255,255,.2);
-  pointer-events: none;
-}
+   هاتف البائع: +213 داخل الحقل يساراً عبر Unfold prefix (attrs prefix في admin.py).
+   البادئة ذهبية DZORAI بفاصل رفيع، والحقل ltr نصه لاتيني، والتباعد الداخلي يمنع
+   تداخل النص مع البادئة. */
 body.model-supplier input[name="phone"] {
-  padding-left: 68px !important;
   direction: ltr; text-align: left;
+  padding-left: 4rem !important;   /* مساحة +213 والفاصل داخل الحقل */
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .02em;
+}
+body.model-supplier span.absolute.left-3 {
+  color: #FFB25A; font-weight: 700; font-size: 13px;
+  /* قرار المستخدم: البادئة تظهر «213+» كما يعيدها ترتيب RTL الطبيعي — لا إلزام LTR هنا */
+}
+body.model-supplier span.absolute.left-3::after {
+  content: "";
+  position: absolute; right: -9px; top: 25%; bottom: 25%;
+  border-right: 1px solid rgba(255,255,255,.25);
 }
