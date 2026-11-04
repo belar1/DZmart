@@ -234,8 +234,13 @@ class SupplierViewSet(viewsets.ModelViewSet):
         orders = Order.objects.filter(lines__supplier=supplier).distinct().prefetch_related('lines__product')
         if staff_role == 'orders':
             orders = orders.filter(assigned_to=request.user)
+        ids_param = request.query_params.get('ids')
         status_param = request.query_params.get('status')
-        if status_param:
+        if ids_param:
+            # التحديد يدوياً يتقدم على فلتر الحالة — وبنطاق البائع دائماً (آمن)
+            id_list = [int(v) for v in ids_param.split(',') if v.strip().isdigit()]
+            orders = orders.filter(id__in=id_list)
+        elif status_param:
             orders = orders.filter(status=status_param)
 
         wb = Workbook()

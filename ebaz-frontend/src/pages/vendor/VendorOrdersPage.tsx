@@ -90,12 +90,18 @@ export default function VendorOrdersPage() {
   const [busy, setBusy] = useState(false)
   const [exporting, setExporting] = useState(false)
 
-  // تصدير الطلبات المعروضة (بفلتر الحالة النشط) ملف إكسل — نفس نطاق قائمة الطلبات
+  // تصدير الطلبات إكسل — التحديد اليدوي يتقدم على فلتر الحالة
   const exportExcel = async () => {
     setExporting(true)
     try {
+      const params: Record<string, string> = {}
+      if (selectedIds.size > 0) {
+        params.ids = [...selectedIds].join(',')
+      } else if (activeFilter !== 'all') {
+        params.status = activeFilter
+      }
       const res = await api.get('/suppliers/me/orders/export/', {
-        params: activeFilter !== 'all' ? { status: activeFilter } : {},
+        params,
         responseType: 'blob',
       })
       const url = URL.createObjectURL(res.data as Blob)
@@ -476,9 +482,10 @@ export default function VendorOrdersPage() {
           variant="outline"
           size="sm"
           className="mr-auto gap-1.5 border-emerald-500/40 text-emerald-700 hover:bg-emerald-600 hover:text-white"
-          title="تنزيل الطلبات المعروضة ملف إكسل"
+          title={selectedIds.size > 0 ? `تصدير الطلبات المحددة (${selectedIds.size})` : 'تنزيل الطلبات المعروضة ملف إكسل'}
         >
-          <FileDown size={14} className={exporting ? 'animate-pulse' : ''} /> {exporting ? 'جارٍ التجهيز…' : 'تصدير إكسل'}
+          <FileDown size={14} className={exporting ? 'animate-pulse' : ''} />
+          {exporting ? 'جارٍ التجهيز…' : selectedIds.size > 0 ? `تصدير المحدد (${selectedIds.size})` : 'تصدير إكسل'}
         </Button>
         <Button
           onClick={syncAll}
