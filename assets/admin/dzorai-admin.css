@@ -65,3 +65,12 @@ body.model-supplier span.absolute.left-3::after {
 [dir="rtl"] input.vTimeField {
   padding-right: 2.75rem !important;   /* 44px: الأيقونة ~31px من اليمين + هامش */
 }
+
+/* سهم طي الأقسام (Unfold): content "expand_more" مثبت فيزيائياً right:12px فوق رأس القسم —
+   والصفحة RTL فيبدأ العنوان من اليمين فيتراكب معه («الأبعاد والوزن»، «SEO»، «منتج متغير»،
+   «تواريخ»... كل الأقسام القابلة للطي). السهم ينتقل للجهة المقابلة (يسار) في الواجهة
+   العربية — يستعيد إصلاح rtl-fix.css القديم الذي كان في staticfiles فقط بلا مصدر متتبع */
+[dir="rtl"] fieldset details > summary::after {
+  right: auto;
+  left: calc(var(--spacing) * 3);
+}
