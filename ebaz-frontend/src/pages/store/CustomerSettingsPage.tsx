@@ -19,7 +19,6 @@ const FIELDS = [
 
 export default function CustomerSettingsPage() {
   const { user, setUser } = useAuth()
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const [savingField, setSavingField] = useState<string | null>(null)
   const [editField, setEditField] = useState<string | null>(null)
   const [message, setMessage] = useState<{ type: string; text: string } | null>(null)
@@ -107,15 +106,9 @@ export default function CustomerSettingsPage() {
           </CardHeader>
           <CardContent>
             <div className="flex flex-col md:flex-row items-center gap-6 pb-6 border-b border-border">
-              <div className="relative group">
-                <input type="file" ref={fileInputRef} className="hidden" accept="image/*" />
-                <div className="w-24 h-24 bg-gradient-to-br from-primary/10 to-primary/5 text-primary rounded-3xl flex items-center justify-center text-3xl font-bold shadow-sm overflow-hidden transition-all group-hover:scale-[1.02]">
-                  {displayName.charAt(0).toUpperCase()}
-                </div>
-                <button type="button" onClick={() => fileInputRef.current?.click()}
-                  className="absolute -bottom-1 -left-1 bg-white shadow-lg border border-border p-2 rounded-full text-primary hover:scale-110 transition-all hover:bg-primary/5">
-                  <Pencil size={14} />
-                </button>
+              {/* الأفتار الافتراضي بحرف الاسم — قرار المالك: بلا رفع صورة للعميل تجنباً للتعقيد */}
+              <div className="w-24 h-24 bg-gradient-to-br from-primary/10 to-primary/5 text-primary rounded-3xl flex items-center justify-center text-3xl font-bold shadow-sm shrink-0">
+                {displayName.charAt(0).toUpperCase()}
               </div>
               <div className="text-center md:text-right">
                 <h3 className="text-xl font-bold text-foreground">{displayName}</h3>
