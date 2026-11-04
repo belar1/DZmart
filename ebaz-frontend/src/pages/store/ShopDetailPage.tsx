@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { Store, ShoppingCart, Package, ChevronRight, Plus, Check, Share2, ShieldCheck } from 'lucide-react'
+import { Store, ShoppingCart, Package, Plus, Check, Share2, Link2, MessageCircle, Facebook, Send } from 'lucide-react'
 import api from '../../lib/api'
 import { useCart } from '../../store/cartStore'
 import { useAuth } from '../../store/authStore'
@@ -48,6 +48,8 @@ export default function ShopDetailPage() {
   const [following, setFollowing] = useState(false)
   const [followers, setFollowers] = useState(0)
   const [followLoading, setFollowLoading] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
   const { addItem } = useCart()
   const { isLoggedIn } = useAuth()
   const navigate = useNavigate()
@@ -88,16 +90,17 @@ export default function ShopDetailPage() {
       .finally(() => setFollowLoading(false))
   }
 
-  // مشاركة رابط المتجر — واتساب على الحاسوب والهاتف معاً
-  const shareShop = async () => {
-    const url = window.location.href
-    const text = `شوف متجر ${shop?.public_name} على DZORAI: ${url}`
-    if (navigator.share) {
-      try { await navigator.share({ title: shop?.public_name, text, url }) } catch { /* ألغى المستخدم */ }
-    } else {
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')
-    }
+  // نسخ رابط المتجر — خيار المشاركة الأول
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch { /* المتصفح منع النسخ */ }
   }
+
+  const shareUrl = encodeURIComponent(window.location.href)
+  const shareText = encodeURIComponent(`شوف متجر ${shop?.public_name ?? ''} على DZORAI`)
 
   if (notFound) return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
@@ -119,26 +122,18 @@ export default function ShopDetailPage() {
 
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
-      <div className="container mx-auto px-4 py-8">
-        <nav className="flex items-center gap-2 text-sm text-gray-500 mb-8">
-          <Link to="/" className="hover:text-primary">الرئيسية</Link>
-          <ChevronRight size={14} className="rotate-180" />
-          <Link to="/shops" className="hover:text-primary">المتاجر</Link>
-          <ChevronRight size={14} className="rotate-180" />
-          <span className="text-gray-800 font-medium">{shop?.public_name}</span>
-        </nav>
+      {/* الغلاف — من الحافة إلى الحافة، ملتصق بالهيدر مباشرة */}
+      <div className="relative h-40 md:h-56 w-full overflow-hidden">
+        {shop?.cover_image_url ? (
+          <img src={shop.cover_image_url} alt="" className="w-full h-full object-cover" />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-l from-blue-900 via-slate-800 to-blue-950" />
+        )}
+      </div>
 
-        {/* ترويسة المتجر — بنمط واجهات العلامات: غلاف عريض ثم صف الهوية
-            (الدائرة أول عنصر = يمين في RTL ويسار تلقائياً في واجهة فرنسية مستقبلاً) */}
-        <div className="mb-8">
-          <div className="relative h-36 md:h-52 rounded-2xl overflow-hidden shadow-sm border border-gray-100">
-            {shop?.cover_image_url ? (
-              <img src={shop.cover_image_url} alt="" className="w-full h-full object-cover" />
-            ) : (
-              <div className="absolute inset-0 bg-gradient-to-l from-blue-900 via-slate-800 to-blue-950" />
-            )}
-          </div>
-          <div className="px-3 md:px-6 -mt-11 md:-mt-14 relative flex flex-col sm:flex-row items-start sm:items-end gap-4">
+      <div className="container mx-auto px-4">
+        {/* صف الهوية — الدائرة أول عنصر = يمين في RTL ويسار تلقائياً في واجهة فرنسية مستقبلاً */}
+        <div className="px-3 md:px-6 -mt-11 md:-mt-14 relative flex flex-col sm:flex-row items-start sm:items-end gap-4">
             <div className="w-24 h-24 md:w-28 md:h-28 rounded-full bg-white ring-4 ring-white shadow-lg overflow-hidden shrink-0 flex items-center justify-center">
               {shop?.logo_url ? (
                 <img src={shop.logo_url} alt={shop.public_name} className="w-full h-full object-cover" />
@@ -147,14 +142,7 @@ export default function ShopDetailPage() {
               )}
             </div>
             <div className="flex-1 min-w-0 sm:pb-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-2xl font-extrabold text-gray-900">{shop?.public_name}</h1>
-                {shop?.approved && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">
-                    <ShieldCheck size={12} /> موافق عليه
-                  </span>
-                )}
-              </div>
+              <h1 className="text-2xl font-extrabold text-gray-900">{shop?.public_name}</h1>
               {(shop?.short_description || shop?.description) && (
                 <p className="text-gray-500 text-sm mt-1 line-clamp-1">{shop.short_description || shop.description}</p>
               )}
@@ -165,12 +153,50 @@ export default function ShopDetailPage() {
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0 sm:pb-2">
-              <button
-                onClick={shareShop}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-gray-200 bg-white text-gray-700 text-sm font-bold hover:border-primary hover:text-primary transition"
-              >
-                <Share2 size={16} /> مشاركة
-              </button>
+              {/* مشاركة — قائمة كاملة: نسخ + واتساب + فيسبوك + تلغرام */}
+              <div className="relative">
+                <button
+                  onClick={() => setShareOpen(!shareOpen)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-gray-200 bg-white text-gray-700 text-sm font-bold hover:border-primary hover:text-primary transition"
+                >
+                  <Share2 size={16} /> مشاركة
+                </button>
+                {shareOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setShareOpen(false)} />
+                    <div className="absolute bottom-full mb-2 end-0 z-50 w-44 bg-white rounded-xl shadow-xl border border-gray-100 py-1">
+                      <button
+                        onClick={copyLink}
+                        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition"
+                      >
+                        {copied ? <Check size={16} className="text-emerald-600" /> : <Link2 size={16} />}
+                        {copied ? 'تم النسخ' : 'نسخ الرابط'}
+                      </button>
+                      <a
+                        href={`https://wa.me/?text=${shareText}%20${shareUrl}`}
+                        target="_blank" rel="noopener noreferrer"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition"
+                      >
+                        <MessageCircle size={16} className="text-emerald-600" /> واتساب
+                      </a>
+                      <a
+                        href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
+                        target="_blank" rel="noopener noreferrer"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition"
+                      >
+                        <Facebook size={16} className="text-blue-600" /> فيسبوك
+                      </a>
+                      <a
+                        href={`https://t.me/share/url?url=${shareUrl}&text=${shareText}`}
+                        target="_blank" rel="noopener noreferrer"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition"
+                      >
+                        <Send size={16} className="text-sky-500" /> تلغرام
+                      </a>
+                    </div>
+                  </>
+                )}
+              </div>
               <button
                 onClick={toggleFollow}
                 disabled={followLoading}
@@ -184,8 +210,9 @@ export default function ShopDetailPage() {
               </button>
             </div>
           </div>
-        </div>
+      </div>
 
+      <div className="container mx-auto px-4 py-8 pt-4">
         {/* منتجات المتجر */}
         <h2 className="text-xl font-extrabold text-gray-900 mb-4">منتجات المتجر</h2>
         {products.length === 0 ? (
