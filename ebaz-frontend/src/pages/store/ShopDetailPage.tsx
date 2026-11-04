@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { Store, ShoppingCart, Package, ChevronRight } from 'lucide-react'
+import { Store, ShoppingCart, Package, ChevronRight, Plus, Check, Share2, ShieldCheck } from 'lucide-react'
 import api from '../../lib/api'
 import { useCart } from '../../store/cartStore'
+import { useAuth } from '../../store/authStore'
 
 interface SupplierOffer {
   supplier_id: number
@@ -31,7 +32,11 @@ interface ShopInfo {
   description: string
   short_description: string
   logo_url: string | null
+  cover_image_url?: string | null
   is_enabled: boolean
+  followers_count?: number
+  is_following?: boolean
+  approved?: boolean
 }
 
 export default function ShopDetailPage() {
@@ -40,7 +45,11 @@ export default function ShopDetailPage() {
   const [notFound, setNotFound] = useState(false)
   const [products, setProducts] = useState<ShopProduct[]>([])
   const [loading, setLoading] = useState(true)
+  const [following, setFollowing] = useState(false)
+  const [followers, setFollowers] = useState(0)
+  const [followLoading, setFollowLoading] = useState(false)
   const { addItem } = useCart()
+  const { isLoggedIn } = useAuth()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -51,6 +60,8 @@ export default function ShopDetailPage() {
     api.get(`/shops/${id}/`)
       .then(res => {
         setShop(res.data)
+        setFollowing(!!res.data.is_following)
+        setFollowers(res.data.followers_count ?? 0)
         return api.get('/products/', { params: { shop: id } })
       })
       .then(res => {
@@ -60,6 +71,33 @@ export default function ShopDetailPage() {
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false))
   }, [id])
+
+  // متابعة البائع — الضيف يوجَّه لتسجيل الدخول، والمسجل يتبدل بنقرة واحدة
+  const toggleFollow = () => {
+    if (!isLoggedIn()) {
+      navigate('/login')
+      return
+    }
+    setFollowLoading(true)
+    api.post(`/shops/${id}/follow/`)
+      .then(res => {
+        setFollowing(!!res.data.following)
+        setFollowers(res.data.followers_count ?? 0)
+      })
+      .catch(() => {})
+      .finally(() => setFollowLoading(false))
+  }
+
+  // مشاركة رابط المتجر — واتساب على الحاسوب والهاتف معاً
+  const shareShop = async () => {
+    const url = window.location.href
+    const text = `شوف متجر ${shop?.public_name} على DZORAI: ${url}`
+    if (navigator.share) {
+      try { await navigator.share({ title: shop?.public_name, text, url }) } catch { /* ألغى المستخدم */ }
+    } else {
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')
+    }
+  }
 
   if (notFound) return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
@@ -90,25 +128,60 @@ export default function ShopDetailPage() {
           <span className="text-gray-800 font-medium">{shop?.public_name}</span>
         </nav>
 
-        {/* ترويسة المتجر */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 mb-8 flex flex-col md:flex-row items-center gap-8">
-          <div className="w-28 h-28 rounded-3xl bg-primary/5 border border-primary/10 flex items-center justify-center overflow-hidden shrink-0">
-            {shop?.logo_url ? (
-              <img src={shop.logo_url} alt={shop.public_name} className="w-full h-full object-cover" />
+        {/* ترويسة المتجر — بنمط واجهات العلامات: غلاف عريض ثم صف الهوية
+            (الدائرة أول عنصر = يمين في RTL ويسار تلقائياً في واجهة فرنسية مستقبلاً) */}
+        <div className="mb-8">
+          <div className="relative h-36 md:h-52 rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+            {shop?.cover_image_url ? (
+              <img src={shop.cover_image_url} alt="" className="w-full h-full object-cover" />
             ) : (
-              <Store size={52} className="text-primary/40" />
+              <div className="absolute inset-0 bg-gradient-to-l from-blue-900 via-slate-800 to-blue-950" />
             )}
           </div>
-          <div className="flex-1 text-center md:text-right">
-            <h1 className="text-2xl font-extrabold text-gray-900">{shop?.public_name}</h1>
-            {(shop?.short_description || shop?.description) && (
-              <p className="text-gray-500 text-sm mt-2 line-clamp-2">{shop.short_description || shop.description}</p>
-            )}
-            <div className="flex items-center justify-center md:justify-start gap-4 mt-3 text-sm">
-              <span className="inline-flex items-center gap-1.5 text-green-600 font-semibold">
-                <span className="w-2 h-2 rounded-full bg-green-500" /> متجر مفعّل
-              </span>
-              <span className="text-gray-400">{products.length} منتج متوفر</span>
+          <div className="px-3 md:px-6 -mt-11 md:-mt-14 relative flex flex-col sm:flex-row items-start sm:items-end gap-4">
+            <div className="w-24 h-24 md:w-28 md:h-28 rounded-full bg-white ring-4 ring-white shadow-lg overflow-hidden shrink-0 flex items-center justify-center">
+              {shop?.logo_url ? (
+                <img src={shop.logo_url} alt={shop.public_name} className="w-full h-full object-cover" />
+              ) : (
+                <Store size={44} className="text-gray-300" />
+              )}
+            </div>
+            <div className="flex-1 min-w-0 sm:pb-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-2xl font-extrabold text-gray-900">{shop?.public_name}</h1>
+                {shop?.approved && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">
+                    <ShieldCheck size={12} /> موافق عليه
+                  </span>
+                )}
+              </div>
+              {(shop?.short_description || shop?.description) && (
+                <p className="text-gray-500 text-sm mt-1 line-clamp-1">{shop.short_description || shop.description}</p>
+              )}
+              <div className="flex items-center gap-3 mt-1.5 text-sm text-gray-500">
+                <span className="font-bold text-gray-800">{followers.toLocaleString('fr-DZ')} متابع</span>
+                <span className="text-gray-300">·</span>
+                <span>{products.length} منتج متوفر</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0 sm:pb-2">
+              <button
+                onClick={shareShop}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-gray-200 bg-white text-gray-700 text-sm font-bold hover:border-primary hover:text-primary transition"
+              >
+                <Share2 size={16} /> مشاركة
+              </button>
+              <button
+                onClick={toggleFollow}
+                disabled={followLoading}
+                className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-bold transition shadow-sm ${
+                  following
+                    ? 'bg-white border border-gray-300 text-gray-700 hover:border-gray-400'
+                    : 'bg-primary hover:bg-primary/90 text-white'
+                }`}
+              >
+                {following ? <><Check size={16} /> متابَع</> : <><Plus size={16} /> متابعة</>}
+              </button>
             </div>
           </div>
         </div>

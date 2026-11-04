@@ -7,7 +7,7 @@ from rest_framework import serializers
 from django.db import transaction
 from django.contrib.auth.models import User
 from ebaz_app.models import (
-    Customer, Supplier, Shop, SupplierShop,
+    Customer, Supplier, Shop, SupplierShop, Follow,
     ProductCategory, Product, ProductImage,
     SuppliedProduct,
     Order, OrderLine,
@@ -146,14 +146,19 @@ class VendorRegisterSerializer(serializers.Serializer):
 
 class ShopSerializer(serializers.ModelSerializer):
     logo_url = serializers.SerializerMethodField()
+    cover_image_url = serializers.SerializerMethodField()
     is_enabled = serializers.ReadOnlyField()
+    followers_count = serializers.SerializerMethodField()
+    is_following = serializers.SerializerMethodField()
+    approved = serializers.SerializerMethodField()
 
     class Meta:
         model = Shop
         fields = [
             'id', 'name', 'public_name', 'currency',
             'description', 'short_description',
-            'logo_url', 'is_enabled', 'created_on',
+            'logo_url', 'cover_image_url', 'is_enabled', 'created_on',
+            'followers_count', 'is_following', 'approved',
         ]
         read_only_fields = ['id', 'created_on']
 
@@ -162,6 +167,29 @@ class ShopSerializer(serializers.ModelSerializer):
         if obj.logo and request:
             return request.build_absolute_uri(obj.logo.url)
         return None
+
+    def get_cover_image_url(self, obj):
+        request = self.context.get('request')
+        if obj.cover_image and request:
+            return request.build_absolute_uri(obj.cover_image.url)
+        return None
+
+    def get_followers_count(self, obj):
+        annotated = getattr(obj, 'n_followers', None)
+        return annotated if annotated is not None else obj.followers.count()
+
+    def get_is_following(self, obj):
+        annotated = getattr(obj, 'user_following', None)
+        if annotated is not None:
+            return annotated
+        request = self.context.get('request')
+        user = request.user if request else None
+        if not user or not user.is_authenticated:
+            return False
+        return Follow.objects.filter(customer__user=user, shop=obj).exists()
+
+    def get_approved(self, obj):
+        return obj.supplier_shops.filter(is_approved=True).exists()
 
 
 # ==================== Product ====================

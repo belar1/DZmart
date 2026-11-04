@@ -211,6 +211,11 @@ class Shop(models.Model):
     google_sheet_enabled = models.BooleanField(
         default=False, verbose_name=_('تفعيل جوجل شيت')
     )
+    cover_image = models.ImageField(
+        upload_to='shops/covers/', null=True, blank=True,
+        verbose_name=_('صورة الغلاف'),
+        help_text=_('الصورة العريضة أعلى صفحة المتجر العامة — يفضل 1200×400')
+    )
 
     class Meta:
         verbose_name = _('متجر')
@@ -223,6 +228,30 @@ class Shop(models.Model):
     @property
     def is_enabled(self):
         return self.status == ShopStatus.ENABLED
+
+
+class Follow(models.Model):
+    """متابعة عميل لمتجر — عدّاد المتابعين في رأس صفحة المتجر وعمود «بائعون تتابعهم»"""
+    customer = models.ForeignKey(
+        Customer, on_delete=models.CASCADE, related_name='follows',
+        verbose_name=_('العميل')
+    )
+    shop = models.ForeignKey(
+        Shop, on_delete=models.CASCADE, related_name='followers',
+        verbose_name=_('المتجر')
+    )
+    created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ المتابعة'))
+
+    class Meta:
+        verbose_name = _('متابعة')
+        verbose_name_plural = _('متابعات المتاجر')
+        constraints = [
+            models.UniqueConstraint(fields=['customer', 'shop'], name='unique_customer_shop_follow'),
+        ]
+        ordering = ['-created_on']
+
+    def __str__(self):
+        return f'{self.customer} ← {self.shop}'
 
 
 class SupplierShop(models.Model):

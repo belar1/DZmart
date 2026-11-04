@@ -18,7 +18,7 @@ from ebaz_app.models import (
     Supplier, Shop, SupplierShop, ShopStatus,
     ProductCategory, Product, ProductImage,
     SuppliedProduct,
-    Order, OrderLine, Customer,
+    Order, OrderLine, Customer, Follow,
     Advertisement, SupplierStaff,
 )
 from ebaz_app.api.serializers import (
@@ -217,10 +217,33 @@ class SupplierViewSet(viewsets.ModelViewSet):
 # ==================== Shop ====================
 
 class ShopViewSet(viewsets.ReadOnlyModelViewSet):
-    """المتاجر — قراءة فقط للعموم"""
-    queryset = Shop.objects.filter(status=1)
+    """المتاجر — قراءة فقط للعموم + متابعة/إلغاء متابعة للعملاء المسجلين"""
     serializer_class = ShopSerializer
     permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        from django.db.models import Count, Exists, OuterRef
+        qs = Shop.objects.filter(status=1).annotate(n_followers=Count('followers'))
+        user = self.request.user if self.request else None
+        if user and user.is_authenticated:
+            qs = qs.annotate(user_following=Exists(
+                Follow.objects.filter(shop=OuterRef('pk'), customer__user=user)
+            ))
+        return qs
+
+    @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
+    def follow(self, request, pk=None):
+        """متابعة/إلغاء متابعة — زر المتابعة في رأس صفحة المتجر (تبديل بنقرة واحدة)"""
+        shop = self.get_object()
+        customer, _ = Customer.objects.get_or_create(user=request.user)
+        existing = Follow.objects.filter(customer=customer, shop=shop).first()
+        if existing:
+            existing.delete()
+            following = False
+        else:
+            Follow.objects.create(customer=customer, shop=shop)
+            following = True
+        return Response({'following': following, 'followers_count': shop.followers.count()})
 
 
 # ==================== Advertisement ====================
@@ -281,6 +304,9 @@ class VendorShopView(APIView):
             'email': supplier.user.email if supplier.user else '',
             'phone': supplier.phone,
             'supplier_name': supplier.name,
+            # الهوية البصرية — الشعار والغلاف مع روابط مطلقة
+            'logo_url': self.request.build_absolute_uri(shop.logo.url) if shop.logo else None,
+            'cover_image_url': self.request.build_absolute_uri(shop.cover_image.url) if shop.cover_image else None,
             # التكاملات — بكسل فيسبوك وجوجل شيت (المفتاح يُعرض للبائع ليدخله في كود الشيت)
             'facebook_pixel_id': shop.facebook_pixel_id,
             'facebook_pixel_enabled': shop.facebook_pixel_enabled,
@@ -329,6 +355,11 @@ class VendorShopView(APIView):
                 shop.google_sheet_secret = _secrets.token_hex(16)
         if 'google_sheet_enabled' in data:
             shop.google_sheet_enabled = bool(data['google_sheet_enabled'])
+        # الهوية البصرية — رفع الشعار والغلاف (multipart)
+        if 'logo' in request.FILES:
+            shop.logo = request.FILES['logo']
+        if 'cover_image' in request.FILES:
+            shop.cover_image = request.FILES['cover_image']
         shop.save()
 
         if 'phone' in data:
