@@ -55,3 +55,13 @@ body.model-supplier span.absolute.left-3::after {
   position: absolute; right: -9px; top: 25%; bottom: 25%;
   border-right: 1px solid rgba(255,255,255,.25);
 }
+
+/* أيقونات منتقي التاريخ/الوقت (Unfold) مطلقة داخل طرف الحقل الأيمن
+   (.datetimeshortcuts { position:absolute; top:1px; right:1px }) — والصفحة RTL
+   فيبدأ نصها من اليمين فيسقط تحت الأيقونة الشفافة. التباعد الداخلي يميناً يحمي
+   النص في كل حقول التاريخ والوقت بالإدارة (بداية/نهاية الاشتراك وغيرهما) */
+[dir="rtl"] input.vDateField,
+[dir="rtl"] input.vDateTimeField,
+[dir="rtl"] input.vTimeField {
+  padding-right: 2.75rem !important;   /* 44px: الأيقونة ~31px من اليمين + هامش */
+}
