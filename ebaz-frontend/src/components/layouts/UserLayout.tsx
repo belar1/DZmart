@@ -6,10 +6,11 @@ import { LogoutButton } from './LogoutButton'
 import { UserHeaderCard } from './UserHeaderCard'
 import { SidebarAddressCard } from './SidebarAddressCard'
 import type { SidebarNavItem } from './NavItem'
-import { ShoppingBag, User } from 'lucide-react'
+import { ShoppingBag, User, Heart } from 'lucide-react'
 
 const NAV_ITEMS: SidebarNavItem[] = [
   { label: 'طلباتي', path: '/profile/orders', icon: ShoppingBag },
+  { label: 'المتاجر التي أتابعها', path: '/profile/following', icon: Heart },
   { label: 'إعدادات الحساب', path: '/profile/settings', icon: User },
 ]
 

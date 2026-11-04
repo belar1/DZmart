@@ -35,6 +35,7 @@ import CheckoutPage from './pages/store/CheckoutPage'
 import ShopsPage from './pages/store/ShopsPage'
 import ShopDetailPage from './pages/store/ShopDetailPage'
 import CustomerOrdersPage from './pages/store/CustomerOrdersPage'
+import CustomerFollowingPage from './pages/store/CustomerFollowingPage'
 import CustomerSettingsPage from './pages/store/CustomerSettingsPage'
 import VendorLoginPage from './pages/vendor/VendorLoginPage'
 import VendorRegisterPage from './pages/vendor/VendorRegisterPage'
@@ -83,6 +84,7 @@ export default function App() {
         {/* User Profile Routes (داخل UserLayout فقط — بدون Navbar/Footer) */}
         <Route element={<UserLayout />}>
           <Route path="/profile/orders" element={<CustomerOrdersPage />} />
+          <Route path="/profile/following" element={<CustomerFollowingPage />} />
           <Route path="/profile/settings" element={<CustomerSettingsPage />} />
         </Route>
 

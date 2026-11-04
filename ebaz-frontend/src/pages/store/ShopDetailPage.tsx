@@ -142,7 +142,11 @@ export default function ShopDetailPage() {
               )}
             </div>
             <div className="flex-1 min-w-0 sm:pb-1">
-              <h1 className="text-2xl font-extrabold text-gray-900">{shop?.public_name}</h1>
+              <h1 className="text-2xl font-extrabold text-gray-900">
+                <span className="inline-flex items-center bg-white border border-gray-200 shadow-sm rounded-full px-4 py-1 text-xl">
+                  {shop?.public_name}
+                </span>
+              </h1>
               {(shop?.short_description || shop?.description) && (
                 <p className="text-gray-500 text-sm mt-1 line-clamp-1">{shop.short_description || shop.description}</p>
               )}
@@ -164,7 +168,7 @@ export default function ShopDetailPage() {
                 {shareOpen && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setShareOpen(false)} />
-                    <div className="absolute bottom-full mb-2 end-0 z-50 w-44 bg-white rounded-xl shadow-xl border border-gray-100 py-1">
+                    <div className="absolute top-full mt-2 end-0 z-50 w-44 bg-white rounded-xl shadow-xl border border-gray-100 py-1">
                       <button
                         onClick={copyLink}
                         className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition"

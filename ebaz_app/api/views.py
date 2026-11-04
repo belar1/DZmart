@@ -867,6 +867,24 @@ def vendor_subscription(request):
     })
 
 
+@api_view(['GET'])
+@authentication_classes([JWTAuthentication])
+@permission_classes([IsAuthenticated])
+def customer_follows(request):
+    """المتاجر التي يتابعها العميل — صفحة «المتاجر التي أتابعها» في ملف العميل"""
+    follows = (Follow.objects.filter(customer__user=request.user)
+               .select_related('shop').order_by('-created_on'))
+    data = [{
+        'id': f.shop.pk,
+        'public_name': f.shop.public_name,
+        'logo_url': request.build_absolute_uri(f.shop.logo.url) if f.shop.logo else None,
+        'cover_image_url': request.build_absolute_uri(f.shop.cover_image.url) if f.shop.cover_image else None,
+        'followers_count': f.shop.followers.count(),
+        'followed_on': f.created_on,
+    } for f in follows]
+    return Response(data)
+
+
 @api_view(['POST'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated])
