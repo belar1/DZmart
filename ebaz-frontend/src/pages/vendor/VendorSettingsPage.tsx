@@ -19,7 +19,6 @@ const FIELDS = [
 
 export default function VendorSettingsPage() {
   const { user, setUser } = useAuth()
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const [savingField, setSavingField] = useState<string | null>(null)
   const [editField, setEditField] = useState<string | null>(null)
   const [message, setMessage] = useState<{ type: string; text: string } | null>(null)
@@ -27,6 +26,8 @@ export default function VendorSettingsPage() {
     supplier_name: '', public_name: '', description: '', email: '', phone: '',
   })
   const backup = useRef<Record<string, string>>({})
+  const logoInputRef = useRef<HTMLInputElement>(null)
+  const coverInputRef = useRef<HTMLInputElement>(null)
   const [identity, setIdentity] = useState({ logo_url: '', cover_image_url: '' })
   const [uploading, setUploading] = useState<'logo' | 'cover_image' | null>(null)
 
@@ -136,8 +137,12 @@ export default function VendorSettingsPage() {
               {/* الشعار — دائري كما يظهر في رأس صفحة المتجر */}
               <div className="flex flex-col items-center text-center gap-3">
                 <div className="relative group">
-                  <input type="file" className="hidden" accept="image/*"
-                    onChange={e => e.target.files?.[0] && uploadIdentity('logo', e.target.files[0])} />
+                  <input type="file" className="hidden" accept="image/*" ref={logoInputRef}
+                    onChange={e => {
+                      const file = e.target.files?.[0]
+                      if (file) uploadIdentity('logo', file)
+                      e.target.value = ''   // يسمح بإعادة اختيار نفس الملف لاحقاً
+                    }} />
                   <div className="w-28 h-28 rounded-full overflow-hidden bg-primary/5 border-2 border-dashed border-primary/20 flex items-center justify-center text-primary transition-all group-hover:border-primary/40">
                     {uploading === 'logo'
                       ? <Loader2 size={30} className="animate-spin" />
@@ -147,7 +152,7 @@ export default function VendorSettingsPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={e => (e.currentTarget.previousElementSibling as HTMLInputElement)?.click()}
+                    onClick={() => logoInputRef.current?.click()}
                     className="absolute -bottom-1 -right-1 bg-white shadow-lg border border-border p-2 rounded-full text-primary hover:scale-110 transition-all"
                   >
                     <Camera size={15} />
@@ -162,8 +167,12 @@ export default function VendorSettingsPage() {
               {/* الغلاف — الصورة العريضة أعلى صفحة المتجر */}
               <div className="flex flex-col items-center text-center gap-3">
                 <div className="relative group w-full">
-                  <input type="file" className="hidden" accept="image/*"
-                    onChange={e => e.target.files?.[0] && uploadIdentity('cover_image', e.target.files[0])} />
+                  <input type="file" className="hidden" accept="image/*" ref={coverInputRef}
+                    onChange={e => {
+                      const file = e.target.files?.[0]
+                      if (file) uploadIdentity('cover_image', file)
+                      e.target.value = ''   // يسمح بإعادة اختيار نفس الملف لاحقاً
+                    }} />
                   <div className="w-full h-28 rounded-xl overflow-hidden bg-gradient-to-l from-blue-900 via-slate-800 to-blue-950 border-2 border-dashed border-primary/20 flex items-center justify-center text-white/60 transition-all group-hover:border-primary/40">
                     {uploading === 'cover_image'
                       ? <Loader2 size={28} className="animate-spin" />
@@ -173,7 +182,7 @@ export default function VendorSettingsPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={e => (e.currentTarget.previousElementSibling as HTMLInputElement)?.click()}
+                    onClick={() => coverInputRef.current?.click()}
                     className="absolute -bottom-1 -right-1 bg-white shadow-lg border border-border p-2 rounded-full text-primary hover:scale-110 transition-all"
                   >
                     <Camera size={15} />
