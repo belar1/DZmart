@@ -94,3 +94,35 @@ body.model-supplier #content .form-row textarea:focus {
   direction: ltr; text-align: left;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+
+/* ═══ حقول نماذج الإدارة: خلفية بطاقة اللوحة (كحلي #22304A) بنص فاتح وحدود ظاهرة ═══ */
+.dark #content .form-row input,
+.dark #content .form-row textarea {
+  background-color: rgb(34 48 74) !important;
+  border: 1px solid rgb(71 85 105) !important;
+  color: rgb(241 245 249) !important;
+}
+.dark #content .form-row input:focus,
+.dark #content .form-row textarea:focus { border-color: #FF5E00 !important; }
+
+/* هاتف البائع (نموذج الإضافة): +213 ذهبية يساراً داخل الحقل بفاصل */
+body.model-supplier .form-row:has(input[name="phone"]) { position: relative; }
+body.model-supplier .form-row:has(input[name="phone"])::before {
+  content: "+213";
+  position: absolute;
+  left: 14px; top: 50%; transform: translateY(-50%);
+  color: #FFB25A; font-weight: 700; font-size: 13px;
+  pointer-events: none; z-index: 1;
+}
+body.model-supplier .form-row:has(input[name="phone"])::after {
+  content: "";
+  position: absolute;
+  left: 58px; top: 25%; bottom: 25%;
+  border-left: 1px solid rgba(255,255,255,.2);
+  pointer-events: none;
+}
+body.model-supplier input[name="phone"] {
+  padding-left: 68px !important;
+  direction: ltr; text-align: left;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
