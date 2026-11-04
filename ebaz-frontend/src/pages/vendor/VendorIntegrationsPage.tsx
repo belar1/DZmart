@@ -55,6 +55,7 @@ export default function VendorIntegrationsPage() {
   const [secret, setSecret] = useState('')
   const [sheetSaving, setSheetSaving] = useState(false)
   const [testing, setTesting] = useState(false)
+  const [tested, setTested] = useState(false)
   const [copied, setCopied] = useState(false)
 
   const load = () => {
@@ -135,6 +136,20 @@ export default function VendorIntegrationsPage() {
       setMsg({ type: 'error', text: 'احفظ الرابط أولاً ثم فعّل المزامنة' })
       return
     }
+    // التفعيل لا يتم إلا على اتصال نجح فعلاً — إن لم يُختبر الرابط نجربه الآن تلقائياً
+    if (!sheetEnabled && !tested) {
+      setTesting(true)
+      try {
+        await api.post('/vendor/sheet/test/')
+        setTested(true)
+      } catch (err: unknown) {
+        const e = err as { response?: { data?: { error?: string } } }
+        setTesting(false)
+        setMsg({ type: 'error', text: e.response?.data?.error || 'الرابط لم يجتز الاختبار — تأكد من نشر التطبيق بصلاحية «Anyone» ثم أعد المحاولة' })
+        return
+      }
+      setTesting(false)
+    }
     const next = !sheetEnabled
     setSheetEnabled(next)
     try {
@@ -150,8 +165,10 @@ export default function VendorIntegrationsPage() {
     setTesting(true)
     try {
       const res = await api.post('/vendor/sheet/test/')
+      setTested(true)
       setMsg({ type: 'success', text: res.data.message || 'الاتصال ناجح' })
     } catch (err: unknown) {
+      setTested(false)
       const e = err as { response?: { data?: { error?: string } } }
       setMsg({ type: 'error', text: e.response?.data?.error || 'فشل الاختبار — تحقق من نشر التطبيق بصلاحية «Anyone»' })
     } finally {
@@ -220,7 +237,7 @@ export default function VendorIntegrationsPage() {
                     dir="ltr" className="text-left flex-1 font-mono text-sm"
                     placeholder="https://script.google.com/macros/s/..."
                     value={sheetUrl}
-                    onChange={e => setSheetUrl(e.target.value)}
+                    onChange={e => { setSheetUrl(e.target.value); setTested(false) }}
                   />
                   <Button onClick={saveSheet} disabled={sheetSaving} className="gap-1.5">
                     {sheetSaving ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} حفظ الرابط
@@ -249,9 +266,12 @@ export default function VendorIntegrationsPage() {
                   </Button>
                 </div>
                 {secret && (
-                  <p className="text-xs text-slate-400" dir="ltr">
-                    مفتاح التحقق: <span className="font-mono">{secret}</span>
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                    <span>مفتاح التحقق — يحمي شيتك فلا يكتب فيه إلا طلبات متجرك:</span>
+                    <code dir="ltr" className="font-mono text-slate-300 bg-white/5 border border-white/10 rounded px-2 py-0.5">
+                      {secret}
+                    </code>
+                  </div>
                 )}
 
                 <div className="p-4 bg-slate-50 rounded-xl text-sm space-y-2">
