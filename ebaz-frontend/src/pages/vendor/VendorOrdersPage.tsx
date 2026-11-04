@@ -128,7 +128,7 @@ export default function VendorOrdersPage() {
   const isVendorUser = useAuth(s => s.isVendor())
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
   const [team, setTeam] = useState<Array<{ user_id: number; name: string; role: string; is_active: boolean }>>([])
-  const [assignTo, setAssignTo] = useState('')
+  const [assignMenuOpen, setAssignMenuOpen] = useState(false)
   const [shipForm, setShipForm] = useState({ shipping_phone: '', shipping_address: '', shipping_city: '', shipping_wilaya: '', delivery_type: 'home', delivery_price: '', customer_notes: '' })
 
   const openEditShipping = () => {
@@ -501,41 +501,67 @@ export default function VendorOrdersPage() {
         </Button>
       </div>
 
-      {/* شريط الطباعة الجماعية — يظهر عند تعليم طلبات لها ملصق */}
+      {/* شريط الطباعة الجماعية — يظهر عند تعليم طلبات لها ملصق (داكن متوافق مع الثيم) */}
       {selectedIds.size > 0 && (
-        <div className="flex flex-wrap items-center gap-3 mb-4 bg-purple-50 border border-purple-200 rounded-xl px-4 py-3">
-          <span className="text-sm font-bold text-purple-800">المحدد: {selectedIds.size} طلب</span>
+        <div className="flex flex-wrap items-center gap-3 mb-4 bg-purple-500/10 border border-purple-400/30 rounded-xl px-4 py-3">
+          <span className="text-sm font-bold text-purple-300">المحدد: {selectedIds.size} طلب</span>
           <Button onClick={printBulkLabels} disabled={busy} size="sm" className="gap-1.5 bg-purple-600 hover:bg-purple-700">
             <Printer size={14} /> {busy ? 'جارٍ الدمج…' : `طباعة الملصقات (${selectedIds.size})`}
           </Button>
           <Button
             variant="outline" size="sm"
             onClick={() => toggleAllSelection()}
-            className="border-purple-300 text-purple-700 hover:bg-purple-100"
+            className="border-purple-400/40 text-purple-300 hover:bg-purple-500/20"
           >
             علّم كل الظاهر
           </Button>
           {team.filter(m => m.is_active).length > 0 && (
             <>
-              <span className="text-purple-300">|</span>
-              <select
-                value={assignTo}
-                onChange={e => { setAssignTo(e.target.value); if (e.target.value) assignSelected(e.target.value) }}
-                className="border border-purple-300 rounded-lg px-3 py-2 text-sm bg-white text-purple-800"
-              >
-                <option value="">عيّن المحدد لمساعد…</option>
-                {team.filter(m => m.is_active).map(m => (
-                  <option key={m.user_id} value={m.user_id}>{m.name}</option>
-                ))}
-                <option value="0">إلغاء التعيين (للقائمة العامة)</option>
-              </select>
+              <span className="text-purple-400/50">|</span>
+              {/* التعيين: القائمة التوجيهية على الزر — الأسماء في القائمة الداكنة */}
+              <div className="relative">
+                <Button
+                  variant="outline" size="sm"
+                  onClick={() => setAssignMenuOpen(!assignMenuOpen)}
+                  className="gap-1.5 border-purple-400/40 text-purple-300 hover:bg-purple-500/20"
+                >
+                  <Users size={14} /> عيّن المحدد لمساعد <ChevronDown size={13} />
+                </Button>
+                {assignMenuOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setAssignMenuOpen(false)} />
+                    <div className="absolute top-full mt-2 end-0 z-50 w-56 bg-[#1B2436] rounded-xl shadow-2xl shadow-black/60 ring-1 ring-white/15 py-1">
+                      <p className="px-3 pt-1.5 pb-1 text-[10px] text-slate-400">عيّن {selectedIds.size} طلباً إلى:</p>
+                      {team.filter(m => m.is_active).map(m => (
+                        <button
+                          key={m.user_id}
+                          onClick={() => { assignSelected(String(m.user_id)); setAssignMenuOpen(false) }}
+                          className="w-full flex items-center justify-between px-3 py-2.5 text-xs font-bold text-slate-200 hover:bg-white/10 transition"
+                        >
+                          <span>{m.name}</span>
+                          {m.role === 'full'
+                            ? <span className="text-[9px] text-primary font-bold">تحكم كامل</span>
+                            : <span className="text-[9px] text-slate-400 font-bold">طلبات فقط</span>}
+                        </button>
+                      ))}
+                      <div className="border-t border-white/10 my-1" />
+                      <button
+                        onClick={() => { assignSelected('0'); setAssignMenuOpen(false) }}
+                        className="w-full flex items-center px-3 py-2.5 text-xs font-bold text-orange-300 hover:bg-white/10 transition"
+                      >
+                        إلغاء التعيين (للقائمة العامة)
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
               <Button variant="outline" size="sm" disabled={busy} onClick={autoSplit}
-                className="border-purple-300 text-purple-700 hover:bg-purple-100" title="توزيع طلبات «في الانتظار» غير المسندة بالتساوي">
+                className="border-purple-400/40 text-purple-300 hover:bg-purple-500/20" title="توزيع طلبات «في الانتظار» غير المسندة بالتساوي">
                 <Users size={14} /> قسّم تلقائياً
               </Button>
             </>
           )}
-          <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())} className="text-gray-500">
+          <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())} className="text-gray-400 hover:text-gray-200">
             مسح التحديد
           </Button>
         </div>
