@@ -47,7 +47,7 @@ import VendorSubscriptionPage from './pages/vendor/VendorSubscriptionPage'
 import VendorMessagesPage from './pages/vendor/VendorMessagesPage'
 import VendorInventoryPage from './pages/vendor/VendorInventoryPage'
 import VendorSettingsPage from './pages/vendor/VendorSettingsPage'
-import VendorPixelSettingsPage from './pages/vendor/VendorPixelSettingsPage'
+import VendorIntegrationsPage from './pages/vendor/VendorIntegrationsPage'
 import VendorDeliveryPage from './pages/vendor/VendorDeliveryPage'
 import VendorDeliveryRatesPage from './pages/vendor/VendorDeliveryRatesPage'
 import LoginPage from './pages/LoginPage'
@@ -105,7 +105,9 @@ export default function App() {
         <Route path="/vendor/delivery" element={<ProtectedVendorRoute><VendorDeliveryPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/delivery/rates" element={<ProtectedVendorRoute><VendorDeliveryRatesPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/settings" element={<ProtectedVendorRoute><VendorSettingsPage /></ProtectedVendorRoute>} />
-        <Route path="/vendor/pixel-settings" element={<ProtectedVendorRoute><VendorPixelSettingsPage /></ProtectedVendorRoute>} />
+        <Route path="/vendor/integrations" element={<ProtectedVendorRoute><VendorIntegrationsPage /></ProtectedVendorRoute>} />
+        {/* المسار القديم — إعادة توجيه للتكاملات حتى لا تنكسر الروابط المحفوظة */}
+        <Route path="/vendor/pixel-settings" element={<Navigate to="/vendor/integrations" replace />} />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -191,6 +191,27 @@ class Shop(models.Model):
     created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
     modified_on = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التعديل'))
 
+    # ==================== التكاملات ====================
+    facebook_pixel_id = models.CharField(
+        max_length=32, blank=True, default='',
+        verbose_name=_('معرف فيسبوك بيكسل')
+    )
+    facebook_pixel_enabled = models.BooleanField(
+        default=False, verbose_name=_('تفعيل فيسبوك بيكسل')
+    )
+    google_sheet_webhook_url = models.URLField(
+        blank=True, default='',
+        verbose_name=_('رابط تطبيق جوجل شيت'),
+        help_text=_('رابط Web App من Apps Script — الطلبات الجديدة تُدفع إليه')
+    )
+    google_sheet_secret = models.CharField(
+        max_length=64, blank=True, default='',
+        verbose_name=_('مفتاح تحقق جوجل شيت')
+    )
+    google_sheet_enabled = models.BooleanField(
+        default=False, verbose_name=_('تفعيل جوجل شيت')
+    )
+
     class Meta:
         verbose_name = _('متجر')
         verbose_name_plural = _('متاجر')

@@ -10,6 +10,8 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
 from rest_framework.views import APIView
 from django_filters.rest_framework import DjangoFilterBackend
+import threading
+from django.utils import timezone
 
 from ebaz_app.api.permissions import IsSupplierOwner, IsAdminOrReadOnly, IsOrderOwner
 from ebaz_app.models import (
@@ -48,6 +50,51 @@ def effective_supplier(request):
     if staff and staff.is_active:
         return staff.supplier, staff.role
     return None, None
+
+
+# ==================== جوجل شيت ====================
+
+def push_order_to_sheet(order):
+    """دفع الطلب الجديد إلى شيت التاجر (Apps Script Web App) — خيط منفصل لا يعطل إنشاء الطلب"""
+    shop = order.shop
+    if not (shop.google_sheet_enabled and shop.google_sheet_webhook_url):
+        return
+    threading.Thread(
+        target=_sheet_post,
+        args=(shop.google_sheet_webhook_url, shop.google_sheet_secret, order),
+        daemon=True,
+    ).start()
+
+
+def _sheet_post(url, secret, order):
+    """الإرسال الفعلي لشيت التاجر — فشل المزامنة لا يؤثر على الطلب أبداً"""
+    try:
+        import requests
+        products, quantity = [], 0
+        for line in order.lines.select_related('product'):
+            products.append(f'{line.product.name} × {line.quantity}')
+            quantity += line.quantity
+        customer_user = order.customer.user
+        payload = {
+            'secret': secret,
+            'order': {
+                'id': order.pk,
+                'created_on': timezone.localtime(order.created_on).strftime('%Y-%m-%d %H:%M'),
+                'customer': (customer_user.get_full_name() or customer_user.username) if customer_user else '',
+                'phone': order.shipping_phone,
+                'wilaya': order.shipping_wilaya,
+                'city': order.shipping_city,
+                'address': order.shipping_address,
+                'products': ' + '.join(products),
+                'quantity': quantity,
+                'total': str(order.total_price),
+                'delivery_price': str(order.delivery_price),
+                'status': order.get_status_display(),
+            },
+        }
+        requests.post(url, json=payload, timeout=10)
+    except Exception:
+        pass
 
 
 # ==================== Supplier ====================
@@ -234,6 +281,12 @@ class VendorShopView(APIView):
             'email': supplier.user.email if supplier.user else '',
             'phone': supplier.phone,
             'supplier_name': supplier.name,
+            # التكاملات — بكسل فيسبوك وجوجل شيت (المفتاح يُعرض للبائع ليدخله في كود الشيت)
+            'facebook_pixel_id': shop.facebook_pixel_id,
+            'facebook_pixel_enabled': shop.facebook_pixel_enabled,
+            'google_sheet_webhook_url': shop.google_sheet_webhook_url,
+            'google_sheet_enabled': shop.google_sheet_enabled,
+            'google_sheet_secret': shop.google_sheet_secret,
         }
 
     def get(self, request):
@@ -257,6 +310,25 @@ class VendorShopView(APIView):
         for field in shop_fields:
             if field in data:
                 setattr(shop, field, data[field])
+
+        # ==================== التكاملات (بكسل + جوجل شيت) ====================
+        if 'facebook_pixel_id' in data:
+            shop.facebook_pixel_id = (data['facebook_pixel_id'] or '').strip()
+        if 'facebook_pixel_enabled' in data:
+            shop.facebook_pixel_enabled = bool(data['facebook_pixel_enabled'])
+        if 'google_sheet_webhook_url' in data:
+            sheet_url = (data['google_sheet_webhook_url'] or '').strip()
+            if sheet_url and not sheet_url.startswith('https://script.google.com/'):
+                return Response(
+                    {'error': 'الرابط يجب أن يكون رابط تطبيق ويب من Apps Script (script.google.com)'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            shop.google_sheet_webhook_url = sheet_url
+            if sheet_url and not shop.google_sheet_secret:
+                import secrets as _secrets
+                shop.google_sheet_secret = _secrets.token_hex(16)
+        if 'google_sheet_enabled' in data:
+            shop.google_sheet_enabled = bool(data['google_sheet_enabled'])
         shop.save()
 
         if 'phone' in data:
@@ -634,6 +706,9 @@ class OrderViewSet(viewsets.ModelViewSet):
         order.total_price = total + order.delivery_price
         order.save(update_fields=['total_price'])
 
+        # مزامنة الطلب الجديد لشيت البائع إن كان الربط مفعلاً — خيط منفصل
+        push_order_to_sheet(order)
+
         out_serializer = OrderSerializer(order, context={'request': request})
         return Response(out_serializer.data, status=status.HTTP_201_CREATED)
 
@@ -759,6 +834,37 @@ def vendor_subscription(request):
         'days_left': supplier.subscription_days_left,
         'state': supplier.subscription_state,
     })
+
+
+@api_view(['POST'])
+@authentication_classes([JWTAuthentication])
+@permission_classes([IsAuthenticated])
+def vendor_sheet_test(request):
+    """اختبار رابط تطبيق الشيت — يرسل صف تجريبي ويعيد نتيجة رد الشيت"""
+    supplier, staff_role = effective_supplier(request)
+    if not supplier or staff_role:
+        return Response({'error': 'لستَ بائعاً'}, status=403)
+    link = (SupplierShop.objects.filter(supplier=supplier)
+            .select_related('shop').order_by('-is_approved', '-created_on').first())
+    shop = link.shop if link else None
+    if not shop or not shop.google_sheet_webhook_url:
+        return Response({'error': 'احفظ رابط تطبيق الويب أولاً'}, status=400)
+    try:
+        import requests
+        resp = requests.post(
+            shop.google_sheet_webhook_url,
+            json={'secret': shop.google_sheet_secret, 'test': True},
+            timeout=20,
+        )
+        try:
+            body = resp.json()
+        except Exception:
+            body = {}
+        if resp.ok and body.get('ok'):
+            return Response({'ok': True, 'message': 'الاتصال ناجح — تحقق من ورقة «طلبات DZORAI» في شيتك'})
+        return Response({'error': body.get('error') or f'رد غير متوقع من الرابط ({resp.status_code})'}, status=400)
+    except Exception as e:
+        return Response({'error': f'تعذر الوصول إلى الرابط: {e}'}, status=400)
 
 
 @api_view(['POST'])

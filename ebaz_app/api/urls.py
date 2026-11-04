@@ -23,6 +23,7 @@ from ebaz_app.api.views import (
     vendor_team_set_role,
     vendor_team_assign,
     vendor_subscription,
+    vendor_sheet_test,
 )
 from ebaz_app.api.abandoned_views import (
     capture_upsert,
@@ -131,6 +132,9 @@ urlpatterns = [
 
     # اشتراك البائع (تنبيه فقط لا حجب)
     path('vendor/subscription/', vendor_subscription, name='vendor-subscription'),
+
+    # تكاملات البائع — جوجل شيت
+    path('vendor/sheet/test/', vendor_sheet_test, name='vendor-sheet-test'),
 
     # فريق البائع (المساعدون)
     path('vendor/team/', vendor_team_list, name='vendor-team-list'),
