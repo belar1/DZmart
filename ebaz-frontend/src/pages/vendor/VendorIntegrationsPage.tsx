@@ -266,12 +266,10 @@ export default function VendorIntegrationsPage() {
                   </Button>
                 </div>
                 {secret && (
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                    <span>مفتاح التحقق — يحمي شيتك فلا يكتب فيه إلا طلبات متجرك:</span>
-                    <code dir="ltr" className="font-mono text-slate-300 bg-white/5 border border-white/10 rounded px-2 py-0.5">
-                      {secret}
-                    </code>
-                  </div>
+                  <p className="text-xs text-slate-400 flex items-center gap-1.5">
+                    <ShieldCheck size={13} className="text-emerald-500" />
+                    كود الشيت المنسوخ يحمل توقيع متجرك تلقائياً — شيتك محمي، لا يكتب فيه إلا طلبات متجرك.
+                  </p>
                 )}
 
                 <div className="p-4 bg-slate-50 rounded-xl text-sm space-y-2">
