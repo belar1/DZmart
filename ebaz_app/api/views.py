@@ -110,7 +110,7 @@ class SupplierViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         if self.action in ['list', 'retrieve']:
             return [AllowAny()]
-        if self.action in ['my_products', 'my_orders', 'my_stats', 'adjust_stock']:
+        if self.action in ['my_products', 'my_orders', 'my_orders_export', 'my_stats', 'adjust_stock']:
             return [IsAuthenticated()]
         return [IsAdminUser()]
 
@@ -212,6 +212,94 @@ class SupplierViewSet(viewsets.ModelViewSet):
         # المساعد الكامل ('full'): كل طلبات بائعه — كما تفُّق التصميم
         serializer = OrderSerializer(orders, many=True, context={'request': request})
         return Response(serializer.data)
+
+    @action(detail=False, methods=['get'], url_path='me/orders/export')
+    def my_orders_export(self, request):
+        """تصدير طلبات البائع إكسل — بنفس نطاق me/orders وبفلتر الحالة الاختياري"""
+        import io as _io
+        from urllib.parse import quote
+        from openpyxl import Workbook
+        from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+        from django.http import HttpResponse
+
+        supplier, staff_role = effective_supplier(request)
+        if not supplier:
+            return Response({'error': 'لستَ بائعاً'}, status=status.HTTP_403_FORBIDDEN)
+        if not staff_role and (not supplier.is_approved or not supplier.enabled):
+            return Response(
+                {'error': 'حسابك في انتظار موافقة الإدارة', 'pending_approval': True},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        orders = Order.objects.filter(lines__supplier=supplier).distinct().prefetch_related('lines__product')
+        if staff_role == 'orders':
+            orders = orders.filter(assigned_to=request.user)
+        status_param = request.query_params.get('status')
+        if status_param:
+            orders = orders.filter(status=status_param)
+
+        wb = Workbook()
+        ws = wb.active
+        ws.title = 'الطلبات'
+        ws.sheet_view.rightToLeft = True   # الورقة تُفتح RTL — تجربة عربية سليمة في إكسل
+
+        headers = ['رقم الطلب', 'التاريخ', 'العميل', 'الهاتف', 'الولاية', 'البلدية', 'العنوان',
+                   'المنتجات', 'الكمية', 'سعر المنتجات', 'التوصيل', 'الإجمالي', 'الحالة']
+        widths = [10, 17, 18, 14, 12, 14, 28, 32, 8, 13, 10, 12, 14]
+        header_fill = PatternFill('solid', fgColor='FF5E00')
+        header_font = Font(bold=True, color='FFFFFF')
+        thin = Side(style='thin', color='D9D9D9')
+        border = Border(left=thin, right=thin, top=thin, bottom=thin)
+
+        for col, (header, width) in enumerate(zip(headers, widths), start=1):
+            cell = ws.cell(row=1, column=col, value=header)
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal='center', vertical='center')
+            cell.border = border
+            ws.column_dimensions[cell.column_letter].width = width
+
+        for row_num, order in enumerate(orders.order_by('-created_on'), start=2):
+            products, quantity, products_price = [], 0, 0.0
+            for line in order.lines.all():
+                name = line.product.name if line.product else ''
+                products.append(f'{name} × {line.quantity}')
+                quantity += line.quantity
+                products_price += float(line.line_total)
+            row = [
+                f'#{order.pk}',
+                timezone.localtime(order.created_on).strftime('%Y-%m-%d %H:%M'),
+                (order.customer.user.get_full_name() or order.customer.user.username) if order.customer.user else '',
+                order.shipping_phone,
+                order.shipping_wilaya,
+                order.shipping_city,
+                order.shipping_address,
+                ' + '.join(products),
+                quantity,
+                round(products_price, 2),
+                float(order.delivery_price),
+                float(order.total_price),
+                order.get_status_display(),
+            ]
+            for col, value in enumerate(row, start=1):
+                cell = ws.cell(row=row_num, column=col, value=value)
+                cell.border = border
+                cell.alignment = Alignment(horizontal='right', vertical='center', wrap_text=(col == 8))
+
+        buffer = _io.BytesIO()
+        wb.save(buffer)
+        buffer.seek(0)
+
+        today = timezone.localdate().isoformat()
+        response = HttpResponse(
+            buffer.getvalue(),
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+        response['Content-Disposition'] = (
+            f'attachment; filename="orders-{today}.xlsx"; '
+            f"filename*=UTF-8''{quote(f'طلبات-{today}.xlsx')}"
+        )
+        return response
 
 
 # ==================== Shop ====================

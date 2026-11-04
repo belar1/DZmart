@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle, Clock, Package, XCircle, Eye, ChevronDown, Printer, Truck, Loader2, RotateCcw, RefreshCcw, Pencil, Inbox, Users } from 'lucide-react'
+import { CheckCircle, Clock, Package, XCircle, Eye, ChevronDown, Printer, Truck, Loader2, RotateCcw, RefreshCcw, Pencil, Inbox, Users, FileDown } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../store/authStore'
 import VendorLayout from '../../components/layouts/VendorLayout'
@@ -88,6 +88,30 @@ export default function VendorOrdersPage() {
   const [shipProvider, setShipProvider] = useState('')
   const [shipType, setShipType] = useState<'home' | 'desk'>('home')
   const [busy, setBusy] = useState(false)
+  const [exporting, setExporting] = useState(false)
+
+  // تصدير الطلبات المعروضة (بفلتر الحالة النشط) ملف إكسل — نفس نطاق قائمة الطلبات
+  const exportExcel = async () => {
+    setExporting(true)
+    try {
+      const res = await api.get('/suppliers/me/orders/export/', {
+        params: activeFilter !== 'all' ? { status: activeFilter } : {},
+        responseType: 'blob',
+      })
+      const url = URL.createObjectURL(res.data as Blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `طلبات-DZORAI-${new Date().toISOString().slice(0, 10)}.xlsx`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    } catch {
+      alert('تعذر تصدير الطلبات — حاول مجدداً')
+    } finally {
+      setExporting(false)
+    }
+  }
   const [pendingApproval, setPendingApproval] = useState(false)
   // قائمة تغيير الحالة — موضع ثابت على الشاشة كي لا تقصّها حاوية الجدول
   const [statusMenu, setStatusMenu] = useState<{ id: number; top: number; left: number } | null>(null)
@@ -447,6 +471,16 @@ export default function VendorOrdersPage() {
           </Button>
         ))}
         <Button
+          onClick={exportExcel}
+          disabled={exporting}
+          variant="outline"
+          size="sm"
+          className="mr-auto gap-1.5 border-emerald-500/40 text-emerald-700 hover:bg-emerald-600 hover:text-white"
+          title="تنزيل الطلبات المعروضة ملف إكسل"
+        >
+          <FileDown size={14} className={exporting ? 'animate-pulse' : ''} /> {exporting ? 'جارٍ التجهيز…' : 'تصدير إكسل'}
+        </Button>
+        <Button
           onClick={syncAll}
           disabled={busy || !orders.some(o => o.status === 'shipped' && o.shipment)}
           title={orders.some(o => o.status === 'shipped' && o.shipment)
@@ -454,7 +488,7 @@ export default function VendorOrdersPage() {
             : 'لا توجد شحنات جارية — اضغط «شحن» على طلب مؤكد أولاً'}
           variant="outline"
           size="sm"
-          className="mr-auto gap-1.5 border-primary/40 text-primary hover:bg-primary hover:text-white"
+          className="gap-1.5 border-primary/40 text-primary hover:bg-primary hover:text-white"
         >
           <RefreshCcw size={14} className={busy ? 'animate-spin' : ''} /> مزامنة الشحنات
         </Button>
