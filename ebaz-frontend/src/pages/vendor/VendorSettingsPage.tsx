@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/ca
 import { Input } from '../../components/ui/input'
 import { Textarea } from '../../components/ui/textarea'
 import { Button } from '../../components/ui/button'
+import { ImageCropDialog, type PendingCrop } from '../../components/ui/image-crop-dialog'
 
 // حقول الإعدادات — كل حقل يُعدَّل وحده بأيقونة القلم
 const FIELDS = [
@@ -30,6 +31,24 @@ export default function VendorSettingsPage() {
   const coverInputRef = useRef<HTMLInputElement>(null)
   const [identity, setIdentity] = useState({ logo_url: '', cover_image_url: '' })
   const [uploading, setUploading] = useState<'logo' | 'cover_image' | null>(null)
+  // نافذة القص: الاختيار يفتحها، والتأكيد يرفع المقطوع
+  const [pendingCrop, setPendingCrop] = useState<PendingCrop | null>(null)
+
+  const openCrop = (kind: 'logo' | 'cover_image', file: File) => {
+    setPendingCrop({
+      kind,
+      src: URL.createObjectURL(file),
+      aspect: kind === 'logo' ? 1 : 3,
+      shape: kind === 'logo' ? 'circle' : 'rect',
+      title: kind === 'logo' ? 'تحديد الشعار' : 'تحديد الغلاف',
+    })
+  }
+
+  const confirmCrop = async (kind: 'logo' | 'cover_image', blob: Blob) => {
+    const file = new File([blob], kind === 'logo' ? 'logo.png' : 'cover.jpg', { type: blob.type })
+    setPendingCrop(null)
+    await uploadIdentity(kind, file)
+  }
 
   useEffect(() => {
     api.get('/vendor/shop/').then(res => {
@@ -140,7 +159,7 @@ export default function VendorSettingsPage() {
                   <input type="file" className="hidden" accept="image/*" ref={logoInputRef}
                     onChange={e => {
                       const file = e.target.files?.[0]
-                      if (file) uploadIdentity('logo', file)
+                      if (file) openCrop('logo', file)
                       e.target.value = ''   // يسمح بإعادة اختيار نفس الملف لاحقاً
                     }} />
                   <div className="w-28 h-28 rounded-full overflow-hidden bg-primary/5 border-2 border-dashed border-primary/20 flex items-center justify-center text-primary transition-all group-hover:border-primary/40">
@@ -170,7 +189,7 @@ export default function VendorSettingsPage() {
                   <input type="file" className="hidden" accept="image/*" ref={coverInputRef}
                     onChange={e => {
                       const file = e.target.files?.[0]
-                      if (file) uploadIdentity('cover_image', file)
+                      if (file) openCrop('cover_image', file)
                       e.target.value = ''   // يسمح بإعادة اختيار نفس الملف لاحقاً
                     }} />
                   <div className="w-full h-28 rounded-xl overflow-hidden bg-gradient-to-l from-blue-900 via-slate-800 to-blue-950 border-2 border-dashed border-primary/20 flex items-center justify-center text-white/60 transition-all group-hover:border-primary/40">
@@ -290,6 +309,12 @@ export default function VendorSettingsPage() {
           </CardContent>
         </Card>
       </div>
+      {/* نافذة قص الصور — بنمط فيسبوك: سحب + تكبير ثم تأكيد */}
+      <ImageCropDialog
+        pending={pendingCrop}
+        onConfirm={confirmCrop}
+        onCancel={() => setPendingCrop(null)}
+      />
     </VendorLayout>
   )
 }
