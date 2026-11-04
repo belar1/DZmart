@@ -4,6 +4,8 @@
 """
 from django import forms
 from django.contrib import admin
+import calendar
+from urllib.parse import unquote
 from django.utils.translation import gettext_lazy as _
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
@@ -134,14 +136,73 @@ class SupplierCreationForm(forms.ModelForm):
         return obj
 
 
+def _add_months(d, months):
+    """زيادة تاريخ بعدد أشهر مع تصحيح اليوم الأخير من الشهر (28/29/30/31) — بلا اعتمادات خارجية"""
+    m = d.month - 1 + months
+    y = d.year + m // 12
+    m = m % 12 + 1
+    return d.replace(year=y, month=m, day=min(d.day, calendar.monthrange(y, m)[1]))
+
+
+def _subscription_days_phrase(days):
+    """صياغة عربية سليمة لعدد الأيام (متبقي أو مضى): يوم واحد/يومان/N أيام/N يوماً"""
+    n = abs(days)
+    if n == 1:
+        return 'يوم واحد'
+    if n == 2:
+        return 'يومان'
+    if 3 <= n <= 10:
+        return f'{n} أيام'
+    return f'{n} يوماً'
+
+
 @admin.register(Supplier)
 class SupplierAdmin(ModelAdmin):
-    list_display = ['name', 'full_status', 'enabled', 'is_approved', 'stock_managed', 'created_on']
+    list_display = ['name', 'full_status', 'subscription_status', 'enabled', 'is_approved', 'stock_managed', 'created_on']
     list_filter = ['enabled', 'is_approved', 'stock_managed']
     search_fields = ['name', 'description']
-    readonly_fields = ['created_on', 'modified_on']
+    readonly_fields = ['created_on', 'modified_on', 'subscription_status']
     compressed_fields = True
     actions = ['suspend_suppliers', 'restore_suppliers']
+    change_form_template = 'admin/ebaz_app/supplier/change_form.html'
+
+    def get_urls(self):
+        urls = super().get_urls()
+        custom = [
+            path(
+                '<path:object_id>/renew/<int:months>/',
+                self.admin_site.admin_view(self.renew_subscription),
+                name='ebaz_app_supplier_renew',
+            ),
+        ]
+        return custom + urls
+
+    def renew_subscription(self, request, object_id, months):
+        """زر تجديد سريع (+شهر/+3/+سنة): يضيف على المتبقي إن كان الاشتراك حياً، ومن اليوم إن كان منتهياً — تنبيه فقط لا حجب"""
+        supplier = self.get_object(request, unquote(object_id))
+        if supplier is None or months not in (1, 3, 12):
+            return redirect('admin:ebaz_app_supplier_changelist')
+        today = timezone.localdate()
+        base = supplier.subscription_ends_at if supplier.subscription_ends_at and supplier.subscription_ends_at >= today else today
+        supplier.subscription_ends_at = _add_months(base, months)
+        supplier.save(update_fields=['subscription_ends_at', 'modified_on'])
+        self.message_user(request, _('جُدد اشتراك «%s» حتى %s.') % (
+            supplier.name, supplier.subscription_ends_at.strftime('%Y-%m-%d')))
+        return redirect('admin:ebaz_app_supplier_change', supplier.pk)
+
+    @admin.display(description='الاشتراك')
+    def subscription_status(self, obj):
+        state = obj.subscription_state
+        days = obj.subscription_days_left
+        if state == 'unset':
+            return format_html('<span style="color:#64748B;font-weight:700">{}</span>', 'غير محدد')
+        phrase = _subscription_days_phrase(days)
+        if state == 'active':
+            return format_html('<span style="color:#047857;font-weight:700">{}</span>', f'نشط — المتبقي {phrase}')
+        if state == 'expiring':
+            text = 'ينتهي اليوم' if days == 0 else f'ينتهي بعد {phrase}'
+            return format_html('<span style="color:#b45309;font-weight:700">{}</span>', text)
+        return format_html('<span style="color:#b91c1c;font-weight:700">{}</span>', f'منتهٍ منذ {phrase}')
 
     @staticmethod
     def _sync_full_activation(supplier, activate):
@@ -197,11 +258,6 @@ class SupplierAdmin(ModelAdmin):
             kwargs['form'] = SupplierCreationForm
             kwargs['fields'] = None
         return super().get_form(request, obj, **kwargs)
-
-    def get_fieldsets(self, request, obj=None):
-        if obj is None:
-            return [(None, {'fields': ('username', 'password', 'name', 'phone', 'description')})]
-        return super().get_fieldsets(request, obj)
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)

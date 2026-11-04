@@ -86,6 +86,14 @@ class Supplier(models.Model):
     description = models.TextField(blank=True, verbose_name=_('الوصف'))
     phone = models.CharField(max_length=20, blank=True, verbose_name=_('رقم الهاتف'))
     address = models.TextField(blank=True, verbose_name=_('العنوان'))
+    subscription_start = models.DateField(
+        null=True, blank=True, verbose_name=_('بداية الاشتراك'),
+        help_text=_('يحددها الأدمن يدوياً — تاريخ بدء اشتراك البائع')
+    )
+    subscription_ends_at = models.DateField(
+        null=True, blank=True, verbose_name=_('نهاية الاشتراك'),
+        help_text=_('عند تجاوزها يظهر تنبيه للبائع فقط — لا حجب تلقائي')
+    )
     logo = models.ImageField(
         upload_to='suppliers/logos/', null=True, blank=True,
         verbose_name=_('الشعار')
@@ -104,6 +112,27 @@ class Supplier(models.Model):
     @property
     def active_products_count(self):
         return self.supplied_products.filter(is_active=True).count()
+
+    # ==================== الاشتراك ====================
+
+    @property
+    def subscription_days_left(self):
+        """الأيام المتبقية للاشتراك — None إن لم تحدد الإدارة نهاية"""
+        if not self.subscription_ends_at:
+            return None
+        return (self.subscription_ends_at - timezone.localdate()).days
+
+    @property
+    def subscription_state(self):
+        """unset: بلا نهاية محددة · active · expiring: 7 أيام أو أقل · expired"""
+        if not self.subscription_ends_at:
+            return 'unset'
+        days = self.subscription_days_left
+        if days < 0:
+            return 'expired'
+        if days <= 7:
+            return 'expiring'
+        return 'active'
 
 
 class SupplierStaff(models.Model):

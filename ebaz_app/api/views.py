@@ -5,7 +5,7 @@ API Views لمتجر ebaz
 
 from rest_framework import viewsets, status, filters
 from rest_framework_simplejwt.authentication import JWTAuthentication
-from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.decorators import action, api_view, permission_classes, authentication_classes
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
 from rest_framework.views import APIView
@@ -742,6 +742,23 @@ def vendor_team_list(request):
         'created_on': s.created_on,
     } for s in supplier.staff_members.all()]
     return Response(data)
+
+
+@api_view(['GET'])
+@authentication_classes([JWTAuthentication])
+@permission_classes([IsAuthenticated])
+def vendor_subscription(request):
+    """حالة اشتراك البائع لصفحة «اشتراكي» — تنبيه فقط لا حجب، الحجب يدوي من الإدارة"""
+    supplier, staff_role = effective_supplier(request)
+    if not supplier or staff_role:
+        return Response({'error': 'لستَ بائعاً'}, status=403)
+    return Response({
+        'supplier_name': supplier.name,
+        'start': supplier.subscription_start,
+        'ends_at': supplier.subscription_ends_at,
+        'days_left': supplier.subscription_days_left,
+        'state': supplier.subscription_state,
+    })
 
 
 @api_view(['POST'])

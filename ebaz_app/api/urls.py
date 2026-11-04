@@ -22,6 +22,7 @@ from ebaz_app.api.views import (
     vendor_team_delete,
     vendor_team_set_role,
     vendor_team_assign,
+    vendor_subscription,
 )
 from ebaz_app.api.abandoned_views import (
     capture_upsert,
@@ -127,6 +128,9 @@ urlpatterns = [
     path('abandoned/capture/', capture_upsert, name='abandoned-capture'),
     path('vendor/abandoned/', vendor_abandoned_list, name='vendor-abandoned-list'),
     path('vendor/abandoned/<int:record_id>/action/', vendor_abandoned_action, name='vendor-abandoned-action'),
+
+    # اشتراك البائع (تنبيه فقط لا حجب)
+    path('vendor/subscription/', vendor_subscription, name='vendor-subscription'),
 
     # فريق البائع (المساعدون)
     path('vendor/team/', vendor_team_list, name='vendor-team-list'),
