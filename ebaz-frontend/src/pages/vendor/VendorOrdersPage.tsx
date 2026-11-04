@@ -245,6 +245,7 @@ export default function VendorOrdersPage() {
   }, [])
 
   const filtered = activeFilter === 'all' ? orders : orders.filter((o) => o.status === activeFilter)
+  const allVisibleSelected = filtered.length > 0 && filtered.every((o) => selectedIds.has(o.id))
 
   const changeStatus = async (id: number, newStatus: string) => {
     try {
@@ -508,13 +509,6 @@ export default function VendorOrdersPage() {
           <Button onClick={printBulkLabels} disabled={busy} size="sm" className="gap-1.5 bg-purple-600 hover:bg-purple-700">
             <Printer size={14} /> {busy ? 'جارٍ الدمج…' : `طباعة الملصقات (${selectedIds.size})`}
           </Button>
-          <Button
-            variant="outline" size="sm"
-            onClick={() => toggleAllSelection()}
-            className="border-purple-400/40 text-purple-300 hover:bg-purple-500/20"
-          >
-            علّم كل الظاهر
-          </Button>
           {team.filter(m => m.is_active).length > 0 && (
             <>
               <span className="text-purple-400/50">|</span>
@@ -578,10 +572,11 @@ export default function VendorOrdersPage() {
                     <th className="text-right px-3 py-3.5 w-10">
                       <input
                         type="checkbox"
+                        ref={el => { if (el) el.indeterminate = selectedIds.size > 0 && !allVisibleSelected }}
                         className="w-4 h-4 accent-purple-600 cursor-pointer"
-                        checked={filtered.length > 0 && filtered.every(o => selectedIds.has(o.id))}
+                        checked={allVisibleSelected}
                         onChange={toggleAllSelection}
-                        title="تعليم كل الظاهر (طباعة ملصقات / تعيين لمساعد)"
+                        title="تعليم كل الظاهر — نقرة ثانية تلغي التعليم (⊟ = تحديد جزئي يتجاوز الظاهر)"
                       />
                     </th>
                   )}
