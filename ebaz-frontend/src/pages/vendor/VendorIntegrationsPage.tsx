@@ -11,10 +11,12 @@ import { Button } from '../../components/ui/button'
 
 type Msg = { type: 'success' | 'error'; text: string } | null
 
-/** كود Apps Script الجاهز — يلصقه التاجر في الشيت ويحصل منه على الرابط */
-const sheetSnippet = (secret: string) => `// كود ربط DZORAI بجوجل شيت — يضيف كل طلب جديد كصف في ورقة «طلبات DZORAI»
+/** كود Apps Script الجاهز — يلصقه التاجر في الشيت ويحصل منه على الرابط.
+    v2: الشيت الحي — يضيف الطلبات الجديدة ويحدّث حالة الصف نفسه ورقم تتبعه عند التطور */
+const sheetSnippet = (secret: string) => `// كود ربط DZORAI بجوجل شيت — طلبات جديدة تُضاف كصفوف، وحالاتها وتتبعها تتحدث تلقائياً في نفس الصف
 const SECRET = '${secret || "الصق-مفتاح-التحقق-هنا"}';
 const SHEET_NAME = 'طلبات DZORAI';
+const HEADERS = ['رقم الطلب','التاريخ','العميل','الهاتف','الولاية','البلدية','العنوان','المنتجات','الكمية','سعر المنتجات','التوصيل','الإجمالي','الحالة','رقم التتبع','شركة التوصيل'];
 
 function doPost(e) {
   const out = (o) => ContentService.createTextOutput(JSON.stringify(o))
@@ -24,14 +26,46 @@ function doPost(e) {
     if (data.secret !== SECRET) return out({ ok: false, error: 'مفتاح التحقق غير مطابق' });
     if (data.test) return out({ ok: true, message: 'اتصال ناجح' });
 
-    const o = data.order;
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     let sh = ss.getSheetByName(SHEET_NAME);
-    if (!sh) {
-      sh = ss.insertSheet(SHEET_NAME);
-      sh.appendRow(['رقم الطلب','التاريخ','العميل','الهاتف','الولاية','البلدية','العنوان','المنتجات','الكمية','السعر الإجمالي','سعر التوصيل','الحالة']);
+    if (!sh) { sh = ss.insertSheet(SHEET_NAME); sh.appendRow(HEADERS); }
+    // الأوراق القديمة: عمودا التتبع يُضافان تلقائياً إن لم يوجدا
+    let headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+    ['رقم التتبع', 'شركة التوصيل'].forEach(h => {
+      if (headers.indexOf(h) === -1) { sh.insertColumnAfter(sh.getLastColumn()); }
+    });
+    headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+    const col = (name) => headers.indexOf(name) + 1;
+
+    const o = data.order;
+
+    // تحديث صف موجود — يطابق بالرقم ويجدد الحالة والتتبع
+    if (data.action === 'update') {
+      const idCol = col('رقم الطلب');
+      const lastRow = sh.getLastRow();
+      if (lastRow < 2) return out({ ok: false, error: 'الشيت لا يحتوي طلبات بعد' });
+      const ids = sh.getRange(2, idCol, lastRow - 1, 1).getValues();
+      for (let i = 0; i < ids.length; i++) {
+        if (String(ids[i][0]) === String('#' + o.id)) {
+          const r = i + 2;
+          sh.getRange(r, col('الحالة')).setValue(o.status || '');
+          sh.getRange(r, col('رقم التتبع')).setValue(o.tracking_number || '');
+          sh.getRange(r, col('شركة التوصيل')).setValue(o.carrier_name || '');
+          return out({ ok: true, updated: true });
+        }
+      }
+      return out({ ok: false, error: 'الطلب غير موجود في الشيت' });
     }
-    sh.appendRow([o.id, o.created_on, o.customer, o.phone, o.wilaya, o.city, o.address, o.products, o.quantity, o.total, o.delivery_price, o.status]);
+
+    // طلب جديد — القيم توازن بالأسماء فتعمل مع أي ترتيب أعمدة
+    const values = {
+      'رقم الطلب': '#' + o.id, 'التاريخ': o.created_on, 'العميل': o.customer,
+      'الهاتف': o.phone, 'الولاية': o.wilaya, 'البلدية': o.city, 'العنوان': o.address,
+      'المنتجات': o.products, 'الكمية': o.quantity, 'سعر المنتجات': o.products_price,
+      'التوصيل': o.delivery_price, 'الإجمالي': o.total, 'الحالة': o.status,
+      'رقم التتبع': o.tracking_number || '', 'شركة التوصيل': o.carrier_name || '',
+    };
+    sh.appendRow(HEADERS.map(h => values[h] === undefined ? '' : values[h]));
     return out({ ok: true });
   } catch (err) {
     return out({ ok: false, error: String(err) });
@@ -245,6 +279,12 @@ export default function VendorIntegrationsPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {sheetUrl && (
+                    <p className="w-full text-xs text-amber-500 flex items-center gap-1.5 -mb-1">
+                      <Info size={13} /> جديد — الشيت صار حياً: الحالة ورقم التتبع يتحدثان تلقائياً في نفس الصف.
+                      انسخ الكود من جديد واستبدله في Apps Script مرة واحدة (الأعمدة تتمدد تلقائياً).
+                    </p>
+                  )}
                   <Button variant="outline" size="sm" onClick={testSheet} disabled={testing || !sheetUrl} className="gap-1.5">
                     {testing ? <Loader2 size={14} className="animate-spin" /> : <ShieldCheck size={14} />} اختبار الاتصال
                   </Button>

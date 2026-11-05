@@ -54,31 +54,47 @@ def effective_supplier(request):
 
 # ==================== جوجل شيت ====================
 
-def push_order_to_sheet(order):
-    """دفع الطلب الجديد إلى شيت التاجر (Apps Script Web App) — خيط منفصل لا يعطل إنشاء الطلب"""
+def sync_order_to_sheet(order, action='update'):
+    """مزامنة الطلب مع شيت التاجر — append عند الولادة و update عند كل تطور (حالة/تتبع).
+    خيط منفصل لا يعمل أي مسار طلبات، وفشل المزامنة لا يؤثر على الطلب أبداً."""
     shop = order.shop
     if not (shop.google_sheet_enabled and shop.google_sheet_webhook_url):
         return
     threading.Thread(
         target=_sheet_post,
-        args=(shop.google_sheet_webhook_url, shop.google_sheet_secret, order),
+        args=(shop.google_sheet_webhook_url, shop.google_sheet_secret, order, action),
         daemon=True,
     ).start()
 
 
-def _sheet_post(url, secret, order):
-    """الإرسال الفعلي لشيت التاجر — فشل المزامنة لا يؤثر على الطلب أبداً"""
+def _order_shipment_info(order):
+    """(رقم التتبع، اسم شركة التوصيل) من شحنة الطلب إن وُجدت"""
+    shipment = getattr(order, 'shipment', None)
+    return (
+        shipment.tracking_id if shipment else '',
+        shipment.provider.name if shipment and shipment.provider else '',
+    )
+
+
+def _sheet_post(url, secret, order, action='append'):
+    """الإرسال الفعلي لشيت التاجر عبر تطبيق Apps Script"""
     try:
         import requests
-        products, quantity = [], 0
-        for line in order.lines.select_related('product'):
-            products.append(f'{line.product.name} × {line.quantity}')
-            quantity += line.quantity
+        tracking, carrier = _order_shipment_info(order)
         customer_user = order.customer.user
-        payload = {
-            'secret': secret,
-            'order': {
-                'id': order.pk,
+        order_data = {
+            'id': order.pk,
+            'status': order.get_status_display(),
+            'tracking_number': tracking,
+            'carrier_name': carrier,
+        }
+        if action != 'update':
+            products, quantity, products_price = [], 0, 0.0
+            for line in order.lines.select_related('product'):
+                products.append(f'{line.product.name} × {line.quantity}')
+                quantity += line.quantity
+                products_price += float(line.line_total)
+            order_data.update({
                 'created_on': timezone.localtime(order.created_on).strftime('%Y-%m-%d %H:%M'),
                 'customer': (customer_user.get_full_name() or customer_user.username) if customer_user else '',
                 'phone': order.shipping_phone,
@@ -87,12 +103,11 @@ def _sheet_post(url, secret, order):
                 'address': order.shipping_address,
                 'products': ' + '.join(products),
                 'quantity': quantity,
-                'total': str(order.total_price),
-                'delivery_price': str(order.delivery_price),
-                'status': order.get_status_display(),
-            },
-        }
-        requests.post(url, json=payload, timeout=10)
+                'products_price': round(products_price, 2),
+                'delivery_price': float(order.delivery_price),
+                'total': float(order.total_price),
+            })
+        requests.post(url, json={'secret': secret, 'action': action, 'order': order_data}, timeout=10)
     except Exception:
         pass
 
@@ -831,7 +846,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         order.save(update_fields=['total_price'])
 
         # مزامنة الطلب الجديد لشيت البائع إن كان الربط مفعلاً — خيط منفصل
-        push_order_to_sheet(order)
+        sync_order_to_sheet(order, action='append')
 
         out_serializer = OrderSerializer(order, context={'request': request})
         return Response(out_serializer.data, status=status.HTTP_201_CREATED)
@@ -918,6 +933,8 @@ class OrderViewSet(viewsets.ModelViewSet):
                 )
         order.status = new_status
         order.save(update_fields=['status', 'modified_on'])
+        # الشيت الحي: صف الطلب في شيت البائع يتحول تلقائياً إلى الحالة الجديدة
+        sync_order_to_sheet(order)
         serializer = self.get_serializer(order)
         return Response(serializer.data)
 

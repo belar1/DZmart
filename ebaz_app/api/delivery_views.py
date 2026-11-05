@@ -355,6 +355,9 @@ def cancel_order_shipment(request, order_id):
     shipment.delete()
     order.status = OrderStatus.CONFIRMED
     order.save(update_fields=['status', 'modified_on'])
+    # الشيت الحي: الحالة تعود مؤكداً ورقم التتبع يُمسح
+    from ebaz_app.api.views import sync_order_to_sheet
+    sync_order_to_sheet(order)
     return Response({'success': True, 'message': 'أُلغيت الشحنة وعاد الطلب إلى "مؤكد"'})
 
 
@@ -584,6 +587,9 @@ def ship_vendor_order(request, order_id):
     )
     order.status = OrderStatus.SHIPPED
     order.save(update_fields=['status', 'modified_on'])
+    # الشيت الحي: صف الطلب يتحدث تلقائياً — تم الشحن + رقم التتبع + اسم الشركة
+    from ebaz_app.api.views import sync_order_to_sheet
+    sync_order_to_sheet(order)
 
     return Response({
         'success': True,
@@ -736,6 +742,9 @@ def _apply_carrier_status(order, result):
     if new_status in ('delivered', 'returned') and new_status != order.status:
         order.status = new_status
         order.save(update_fields=['status', 'modified_on'])
+        # الشيت الحي: الحالة النهائية (تسليم/إرجاع) تصل لشيت البائع تلقائياً
+        from ebaz_app.api.views import sync_order_to_sheet
+        sync_order_to_sheet(order)
         return True
     return False
 
