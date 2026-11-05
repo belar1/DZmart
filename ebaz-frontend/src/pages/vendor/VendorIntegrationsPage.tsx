@@ -16,7 +16,7 @@ type Msg = { type: 'success' | 'error'; text: string } | null
 const sheetSnippet = (secret: string) => `// كود ربط DZORAI بجوجل شيت — طلبات جديدة تُضاف كصفوف، وحالاتها وتتبعها تتحدث تلقائياً في نفس الصف
 const SECRET = '${secret || "الصق-مفتاح-التحقق-هنا"}';
 const SHEET_NAME = 'طلبات DZORAI';
-const HEADERS = ['رقم الطلب','التاريخ','العميل','الهاتف','الولاية','البلدية','العنوان','المنتجات','الكمية','سعر المنتجات','التوصيل','الإجمالي','الحالة','رقم التتبع','شركة التوصيل'];
+const HEADERS = ['رقم الطلب','التاريخ','العميل','الهاتف','الولاية','البلدية','العنوان','المنتجات','الكمية','سعر المنتجات','التوصيل','الإجمالي','الحالة','رقم التتبع','شركة التوصيل','الربح'];
 
 function doPost(e) {
   const out = (o) => ContentService.createTextOutput(JSON.stringify(o))
@@ -64,6 +64,7 @@ function doPost(e) {
       'المنتجات': o.products, 'الكمية': o.quantity, 'سعر المنتجات': o.products_price,
       'التوصيل': o.delivery_price, 'الإجمالي': o.total, 'الحالة': o.status,
       'رقم التتبع': o.tracking_number || '', 'شركة التوصيل': o.carrier_name || '',
+      'الربح': o.profit === undefined ? '' : o.profit,
     };
     sh.appendRow(HEADERS.map(h => values[h] === undefined ? '' : values[h]));
     return out({ ok: true });

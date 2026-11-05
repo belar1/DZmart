@@ -94,6 +94,19 @@ def _sheet_post(url, secret, order, action='append'):
                 products.append(f'{line.product.name} × {line.quantity}')
                 quantity += line.quantity
                 products_price += float(line.line_total)
+            # الربح الصافي من أسطر الطلب نفسها — كل سطر بتكلفة مورّده
+            # (مفتاح مورّد+منتج: المتجر قد يرتبط بأكثر من بائع، فلا حسم بأول رابط)
+            profit, profit_known = None, True
+            line_suppliers = {l.supplier_id for l in order.lines.all()}
+            costs = {(sp.supplier_id, sp.product_id): float(sp.cost_price) for sp in
+                     SuppliedProduct.objects.filter(supplier_id__in=line_suppliers, cost_price__gt=0)}
+            for line in order.lines.all():
+                cost = costs.get((line.supplier_id, line.product_id))
+                if cost:
+                    profit = (profit or 0.0) + (float(line.unit_price) - cost) * line.quantity
+                else:
+                    profit_known = False
+            order_data['profit'] = round(profit, 2) if (profit is not None and profit_known) else ''
             order_data.update({
                 'created_on': timezone.localtime(order.created_on).strftime('%Y-%m-%d %H:%M'),
                 'customer': (customer_user.get_full_name() or customer_user.username) if customer_user else '',
@@ -993,6 +1006,126 @@ def customer_follows(request):
         'followed_on': f.created_on,
     } for f in follows]
     return Response(data)
+
+
+@api_view(['GET'])
+@authentication_classes([JWTAuthentication])
+@permission_classes([IsAuthenticated])
+def vendor_reports(request):
+    """تقارير البائع — KPIs + أفضل المنتجات + أداء الولايات + تدرج 30 يوماً.
+    كل القيم مثبتة تاريخياً من الطلبات (التسعير الحالي لا يعدّل الماضي)؛
+    الربح = (سعر البيع − ثمن الشراء) × الكمية، ويُحسب فقط لمن أدخل ثمن الشراء."""
+    from datetime import timedelta, date
+
+    supplier, staff_role = effective_supplier(request)
+    if not supplier or staff_role:
+        return Response({'error': 'لستَ بائعاً'}, status=403)
+
+    period = request.query_params.get('period', 'month')
+    today = timezone.localdate()
+    if period == '30d':
+        start = today - timedelta(days=29)
+    elif period == 'year':
+        start = date(today.year, 1, 1)
+    elif period == 'all':
+        start = None
+    else:  # month (افتراضي)
+        start = date(today.year, today.month, 1)
+
+    lines = OrderLine.objects.filter(supplier=supplier).select_related('order', 'product')
+    lines = lines.exclude(order__status='cancelled')   # الملغاة خارج الإحصاءات المالية
+    if start:
+        lines = lines.filter(order__created_on__date__gte=start)
+
+    # خريطة ثمن الشراء لكل منتج — غيابه يعني ربحاً مجهولاً لا يُحتسب (صدق الأرقام)
+    cost_map = {sp.product_id: float(sp.cost_price) for sp in SuppliedProduct.objects.filter(supplier=supplier)}
+
+    orders_map, total_sales = {}, 0.0
+    net_profit = expected_profit = 0.0
+    profit_known = True
+    products_agg = {}
+    for line in lines:
+        order = line.order
+        orders_map.setdefault(order.pk, order)
+        qty, sale = line.quantity, float(line.line_total)
+        total_sales += sale
+        cost = cost_map.get(line.product_id)
+        line_profit = (float(line.unit_price) - cost) * qty if cost > 0 else None
+        if line_profit is None:
+            profit_known = False
+        st = order.status
+        prod = products_agg.setdefault(line.product_id, {
+            'name': line.product.name, 'qty': 0, 'sales': 0.0, 'profit': 0.0, 'profit_known': True,
+        })
+        prod['qty'] += qty
+        prod['sales'] += sale
+        if line_profit is not None:
+            prod['profit'] += line_profit
+        else:
+            prod['profit_known'] = False
+        if st in ('confirmed', 'shipped') and line_profit is not None:
+            expected_profit += line_profit
+        if st == 'delivered' and line_profit is not None:
+            net_profit += line_profit
+
+    orders_list = list(orders_map.values())
+    orders_count = len(orders_list)
+    by_status = {}
+    for o in orders_list:
+        by_status[o.status] = by_status.get(o.status, 0) + 1
+    confirmed_plus = sum(by_status.get(s, 0) for s in ('confirmed', 'shipped', 'delivered', 'returned'))
+    confirmed_rate = round(confirmed_plus / orders_count * 100, 1) if orders_count else 0
+    delivered, returned = by_status.get('delivered', 0), by_status.get('returned', 0)
+    delivery_rate = round(delivered / (delivered + returned) * 100, 1) if (delivered + returned) else 0
+
+    # أداء الولايات
+    wilayas = {}
+    for o in orders_list:
+        w = o.shipping_wilaya or '—'
+        entry = wilayas.setdefault(w, {'wilaya': w, 'orders': 0, 'confirmed': 0, 'delivered': 0, 'returned': 0})
+        entry['orders'] += 1
+        if o.status in ('confirmed', 'shipped', 'delivered', 'returned'):
+            entry['confirmed'] += 1
+        if o.status == 'delivered':
+            entry['delivered'] += 1
+        if o.status == 'returned':
+            entry['returned'] += 1
+    wilayas_list = sorted(wilayas.values(), key=lambda x: -x['orders'])
+    for w in wilayas_list:
+        w['confirmed_rate'] = round(w['confirmed'] / w['orders'] * 100, 1)
+        w['delivery_rate'] = round(w['delivered'] / (w['delivered'] + w['returned']) * 100, 1) if (w['delivered'] + w['returned']) else 0
+
+    top_products = sorted(
+        products_agg.values(),
+        key=lambda p: (-p['profit'] if p['profit_known'] else -1, -p['qty']),
+    )[:5]
+
+    # تدرج آخر 30 يوماً — مستقل عن الفترة المختارة دائماً
+    timeline = [{'date': (today - timedelta(days=i)).isoformat(), 'orders': 0, 'sales': 0.0} for i in range(29, -1, -1)]
+    tl_map = {t['date']: t for t in timeline}
+    for o in orders_list:
+        key = timezone.localtime(o.created_on).date().isoformat()
+        if key in tl_map:
+            tl_map[key]['orders'] += 1
+            tl_map[key]['sales'] += float(o.total_price)
+
+    return Response({
+        'period': period,
+        'kpi': {
+            'sales': round(total_sales, 2),
+            'orders_count': orders_count,
+            'confirmed_rate': confirmed_rate,
+            'delivery_rate': delivery_rate,
+            'delivered': delivered,
+            'returned': returned,
+            'net_profit': round(net_profit, 2),
+            'expected_profit': round(expected_profit, 2),
+            'profit_data_complete': profit_known,
+        },
+        'top_products': top_products,
+        'wilayas': wilayas_list,
+        'timeline': timeline,
+    })
 
 
 @api_view(['POST'])

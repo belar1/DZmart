@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Store, LayoutDashboard, Package, BarChart3, ShoppingBag, Truck, ChevronRight, MessageSquare, Plug, Coins, ShoppingCart, Users, CreditCard } from 'lucide-react'
+import { Store, LayoutDashboard, Package, BarChart3, ShoppingBag, Truck, ChevronRight, MessageSquare, Plug, Coins, ShoppingCart, Users, CreditCard, TrendingUp } from 'lucide-react'
 
 import { useAuth } from '../../store/authStore'
 import api from '../../lib/api'
@@ -15,6 +15,7 @@ const NAV_ITEMS: (SidebarNavItem | SidebarNavGroup)[] = [
   { label: 'المخزون', path: '/vendor/inventory', icon: BarChart3 },
   { label: 'الطلبات', path: '/vendor/orders', icon: ShoppingBag },
   { label: 'الطلبات المهجورة', path: '/vendor/abandoned', icon: ShoppingCart },
+  { label: 'التقارير', path: '/vendor/reports', icon: TrendingUp },
   { label: 'فريقي', path: '/vendor/team', icon: Users },
   { label: 'الرسائل', path: '/vendor/messages', icon: MessageSquare },
   {

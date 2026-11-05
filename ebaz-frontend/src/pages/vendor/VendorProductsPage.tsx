@@ -34,6 +34,7 @@ interface SuppliedProduct {
   id: number
   sku: string
   selling_price: string
+  cost_price?: number | null
   physical_count: number
   product: ProductDef
   quantity_tiers?: QuantityTierDef[]
@@ -58,6 +59,7 @@ export default function VendorProductsPage() {
     sku: '',
     slug: '',
     price: '',
+    cost: '',
     stock: '10',
     category: '',
     description: '',
@@ -137,6 +139,7 @@ export default function VendorProductsPage() {
       sku: sp.sku || sp.product.sku,
       slug: sp.product.slug || '',
       price: String(sp.selling_price),
+      cost: sp.cost_price != null ? String(sp.cost_price) : '',
       stock: String(sp.physical_count),
       category: sp.product.category ? String(sp.product.category) : '',
       description: sp.product.description || '',
@@ -224,7 +227,7 @@ export default function VendorProductsPage() {
           description: form.description,
           description_format: 'html',
         })
-        await api.patch(`/supplied-products/${editingSp.id}/`, { selling_price: form.price, tiers_input: buildTiersInput() })
+        await api.patch(`/supplied-products/${editingSp.id}/`, { selling_price: form.price, cost_price: form.cost || 0, tiers_input: buildTiersInput() })
         const delta = (parseInt(form.stock) || 0) - editingSp.physical_count
         if (delta !== 0) {
           await api.post(`/supplied-products/${editingSp.id}/adjust-stock/`, { delta })
@@ -252,6 +255,7 @@ export default function VendorProductsPage() {
           product_id: prodRes.data.id,
           sku: form.sku,
           selling_price: form.price,
+          cost_price: form.cost || 0,
           tiers_input: buildTiersInput(),
         })
         await api.post(`/supplied-products/${spRes.data.id}/adjust-stock/`, { delta: parseInt(form.stock) || 0 })
@@ -628,6 +632,12 @@ export default function VendorProductsPage() {
                       <label className="text-sm font-medium text-gray-700 mb-1 block">الكمية المتوفرة *</label>
                       <Input required type="number" value={form.stock} onChange={e => setForm({...form, stock: e.target.value})}
                         placeholder="10" />
+                    </div>
+                    <div className="col-span-2">
+                      <label className="text-sm font-medium text-gray-700 mb-1 block">ثمن الشراء (دج)</label>
+                      <Input type="number" value={form.cost} onChange={e => setForm({...form, cost: e.target.value})}
+                        placeholder="تكلفة شرائك القطعة من المورد — مثال: 1800" />
+                      <p className="text-xs text-gray-400 mt-1">اختياري — به يحسب لك <strong>الربح الصافي</strong> في صفحة التقارير وفي شيتك</p>
                     </div>
                   </div>
 

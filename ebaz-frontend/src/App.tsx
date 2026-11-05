@@ -44,6 +44,7 @@ import VendorProductsPage from './pages/vendor/VendorProductsPage'
 import VendorOrdersPage from './pages/vendor/VendorOrdersPage'
 import VendorAbandonedPage from './pages/vendor/VendorAbandonedPage'
 import VendorTeamPage from './pages/vendor/VendorTeamPage'
+import VendorReportsPage from './pages/vendor/VendorReportsPage'
 import VendorSubscriptionPage from './pages/vendor/VendorSubscriptionPage'
 import VendorMessagesPage from './pages/vendor/VendorMessagesPage'
 import VendorInventoryPage from './pages/vendor/VendorInventoryPage'
@@ -101,6 +102,7 @@ export default function App() {
         <Route path="/vendor/inventory" element={<ProtectedVendorRoute><VendorInventoryPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/orders" element={<ProtectedVendorRoute><VendorOrdersPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/abandoned" element={<ProtectedVendorRoute><VendorAbandonedPage /></ProtectedVendorRoute>} />
+        <Route path="/vendor/reports" element={<ProtectedVendorRoute><VendorReportsPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/team" element={<ProtectedVendorRoute><VendorTeamPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/subscription" element={<ProtectedVendorRoute><VendorSubscriptionPage /></ProtectedVendorRoute>} />
         <Route path="/vendor/messages" element={<ProtectedVendorRoute><VendorMessagesPage /></ProtectedVendorRoute>} />
