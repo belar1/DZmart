@@ -558,6 +558,14 @@ class Order(models.Model):
     # ملاحظات
     customer_notes = models.TextField(blank=True, verbose_name=_('ملاحظات العميل'))
 
+    # الخصم الوحيد من الشركة — يدخله البائع يدوياً بعد التسوية في حالتين فقط:
+    # توصيل مجاني سلّم (الأجرة ليست في الإجمالي) أو مرتجع بخصم (روتور مدفوع)
+    carrier_deduction = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True,
+        verbose_name=_('الخصم الوحيد من الشركة'),
+        help_text=_('رقم واحد — أجرة الشركة كما خصمتها التسوية (صفر أو أكثر إن كان روتور مجاني)'))
+
+
     created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
     modified_on = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التعديل'))
 

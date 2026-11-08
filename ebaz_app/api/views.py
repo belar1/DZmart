@@ -76,6 +76,28 @@ def _order_shipment_info(order):
     )
 
 
+def _sheet_profit(order):
+    """الربح الصافي في صف الشيت — صيغة المالك: الإجمالي − التوصيل − ثمن الشراء.
+    التوصيل المطرح: الخصم الوحيد إن سجّله البائع بعد التسوية، وإلا قيمة التوصيل المثبتة في الطلب.
+    المرتجع: خسارة الخصم الوحيد فقط (المنتج عاد للمخزون). بلا ثمن شراء لسطر = ربح مجهول (None)."""
+    line_suppliers = {l.supplier_id for l in order.lines.all()}
+    costs = {(sp.supplier_id, sp.product_id): float(sp.cost_price) for sp in
+             SuppliedProduct.objects.filter(supplier_id__in=line_suppliers, cost_price__gt=0)}
+    products_cost, profit_known = 0.0, True
+    for line in order.lines.all():
+        cost = costs.get((line.supplier_id, line.product_id))
+        if cost:
+            products_cost += cost * line.quantity
+        else:
+            profit_known = False
+    if not profit_known:
+        return None
+    delivery_cost = float(order.carrier_deduction) if order.carrier_deduction is not None else float(order.delivery_price)
+    if order.status == 'returned':
+        return -round(delivery_cost, 2)
+    return round(float(order.total_price) - delivery_cost - products_cost, 2)
+
+
 def _sheet_post(url, secret, order, action='append'):
     """الإرسال الفعلي لشيت التاجر عبر تطبيق Apps Script"""
     try:
@@ -88,25 +110,14 @@ def _sheet_post(url, secret, order, action='append'):
             'tracking_number': tracking,
             'carrier_name': carrier,
         }
+        # الربح الصافي — صيغة المالك: الإجمالي − التوصيل − ثمن الشراء (لكل سطر بتكلفة مورّده)
+        order_data['profit'] = _sheet_profit(order)
         if action != 'update':
             products, quantity, products_price = [], 0, 0.0
             for line in order.lines.select_related('product'):
                 products.append(f'{line.product.name} × {line.quantity}')
                 quantity += line.quantity
                 products_price += float(line.line_total)
-            # الربح الصافي من أسطر الطلب نفسها — كل سطر بتكلفة مورّده
-            # (مفتاح مورّد+منتج: المتجر قد يرتبط بأكثر من بائع، فلا حسم بأول رابط)
-            profit, profit_known = None, True
-            line_suppliers = {l.supplier_id for l in order.lines.all()}
-            costs = {(sp.supplier_id, sp.product_id): float(sp.cost_price) for sp in
-                     SuppliedProduct.objects.filter(supplier_id__in=line_suppliers, cost_price__gt=0)}
-            for line in order.lines.all():
-                cost = costs.get((line.supplier_id, line.product_id))
-                if cost:
-                    profit = (profit or 0.0) + (float(line.unit_price) - cost) * line.quantity
-                else:
-                    profit_known = False
-            order_data['profit'] = round(profit, 2) if (profit is not None and profit_known) else ''
             order_data.update({
                 'created_on': timezone.localtime(order.created_on).strftime('%Y-%m-%d %H:%M'),
                 'customer': (customer_user.get_full_name() or customer_user.username) if customer_user else '',
@@ -951,6 +962,26 @@ class OrderViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(order)
         return Response(serializer.data)
 
+    @action(detail=True, methods=['post'], url_path='set-deduction')
+    def set_deduction(self, request, pk=None):
+        """الخصم الوحيد من الشركة — يظهر للتوصيل المجاني بعد الشحن وللمرتجعات.
+        رقم واحد: أجرة الشركة كما خصمتها التسوية. يستبدل قيمة التوصيل في معادلة الربح (لا يُجمع عليها)."""
+        order = self.get_object()
+        if not self._can_manage_order(request, order):
+            return Response({'error': 'غير مسموح'}, status=status.HTTP_403_FORBIDDEN)
+        raw = request.data.get('deduction')
+        try:
+            deduction = round(float(raw), 2) if raw not in (None, '') else None
+        except (TypeError, ValueError):
+            return Response({'error': 'قيمة غير صالحة'}, status=status.HTTP_400_BAD_REQUEST)
+        if deduction is not None and deduction < 0:
+            return Response({'error': 'الخصم لا يكون سالباً'}, status=status.HTTP_400_BAD_REQUEST)
+        order.carrier_deduction = deduction
+        order.save(update_fields=['carrier_deduction'])
+        # الشيت الحي: عمود الربح في صف الطلب يصحح نفسه فوراً
+        sync_order_to_sheet(order)
+        return Response({'carrier_deduction': order.carrier_deduction})
+
 
 # ==================== فريق البائع (المساعدون) ====================
 
@@ -1077,6 +1108,9 @@ def vendor_reports(request):
     confirmed_rate = round(confirmed_plus / orders_count * 100, 1) if orders_count else 0
     delivered, returned = by_status.get('delivered', 0), by_status.get('returned', 0)
     delivery_rate = round(delivered / (delivered + returned) * 100, 1) if (delivered + returned) else 0
+    # خسائر المرتجعات — الخصم الوحيد الذي سجله البائع على الطلبات المرتجعة
+    return_losses = sum(float(o.carrier_deduction) for o in orders_list
+                        if o.status == 'returned' and o.carrier_deduction is not None)
 
     # أداء الولايات
     wilayas = {}
@@ -1120,12 +1154,62 @@ def vendor_reports(request):
             'returned': returned,
             'net_profit': round(net_profit, 2),
             'expected_profit': round(expected_profit, 2),
+            'return_losses': round(return_losses, 2),
+            'net_after_losses': round(net_profit - return_losses, 2),
             'profit_data_complete': profit_known,
         },
         'top_products': top_products,
         'wilayas': wilayas_list,
         'timeline': timeline,
     })
+
+
+@api_view(['GET'])
+@authentication_classes([JWTAuthentication])
+@permission_classes([IsAuthenticated])
+def customer_following_feed(request):
+    """رئيسية العميل — بائعوه المتبعون + منتجاتهم الجديدة (آخر 14 يوماً)"""
+    from datetime import timedelta
+
+    follows = (Follow.objects.filter(customer__user=request.user)
+               .select_related('shop').order_by('-created_on'))
+    shops, shop_ids = [], []
+    for f in follows:
+        shop = f.shop
+        shop_ids.append(shop.pk)
+        shops.append({
+            'id': shop.pk,
+            'public_name': shop.public_name,
+            'logo_url': request.build_absolute_uri(shop.logo.url) if shop.logo else None,
+            'cover_image_url': request.build_absolute_uri(shop.cover_image.url) if shop.cover_image else None,
+            'followers_count': shop.followers.count(),
+        })
+
+    new_products = []
+    if shop_ids:
+        since = timezone.now() - timedelta(days=14)
+        products = (Product.objects
+                    .filter(supplied_products__supplier__supplier_shops__shop_id__in=shop_ids,
+                            supplied_products__is_active=True)
+                    .distinct().order_by('-created_on')[:12])
+        for p in products:
+            offer = (p.supplied_products
+                     .filter(supplier__supplier_shops__shop_id__in=shop_ids, is_active=True)
+                     .order_by('selling_price').first())
+            if not offer:
+                continue
+            image = p.images.first()
+            new_products.append({
+                'id': p.pk,
+                'slug': p.slug,
+                'name': p.name,
+                'image': request.build_absolute_uri(image.image.url) if image else None,
+                'price': float(offer.selling_price),
+                'shop_name': offer.supplier.name,
+                'supplier_id': offer.supplier_id,
+            })
+
+    return Response({'shops': shops, 'new_products': new_products})
 
 
 @api_view(['POST'])

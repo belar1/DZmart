@@ -534,6 +534,7 @@ class OrderSerializer(serializers.ModelSerializer):
             'shipping_address', 'shipping_city',
             'shipping_wilaya', 'shipping_phone',
             'delivery_type', 'delivery_price', 'total_price', 'customer_notes',
+            'carrier_deduction',
             'assigned_to', 'assigned_to_name',
             'lines', 'shipment', 'created_on', 'modified_on',
         ]

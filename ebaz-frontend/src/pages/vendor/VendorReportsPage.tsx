@@ -15,6 +15,8 @@ interface KPI {
   returned: number
   net_profit: number
   expected_profit: number
+  return_losses: number
+  net_after_losses: number
   profit_data_complete: boolean
 }
 interface TopProduct { name: string; qty: number; sales: number; profit: number; profit_known: boolean }
@@ -143,6 +145,10 @@ export default function VendorReportsPage() {
                 <CardContent className="p-4 text-sm space-y-1.5">
                   <div className="flex justify-between"><span className="text-slate-500">ربح متوقع (مؤكد + مشحون)</span><span className="font-bold text-slate-900">{fmt(kpi.expected_profit)} دج</span></div>
                   <div className="flex justify-between"><span className="text-slate-500">ربح محقق (سلّمت فعلاً)</span><span className="font-bold text-emerald-600">{fmt(kpi.net_profit)} دج</span></div>
+                  {kpi.return_losses > 0 && (
+                    <div className="flex justify-between"><span className="text-slate-500">خسائر المرتجعات (الخصم الوحيد)</span><span className="font-bold text-red-500">− {fmt(kpi.return_losses)} دج</span></div>
+                  )}
+                  <div className="flex justify-between border-t border-gray-100 pt-1.5"><span className="font-bold text-slate-800">الصافي بعد الخسائر</span><span className="font-extrabold text-slate-900">{fmt(kpi.net_after_losses)} دج</span></div>
                 </CardContent>
               </Card>
               <Card>

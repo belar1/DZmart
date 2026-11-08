@@ -25,6 +25,7 @@ from ebaz_app.api.views import (
     vendor_subscription,
     vendor_sheet_test,
     customer_follows,
+    customer_following_feed,
     vendor_reports,
 )
 from ebaz_app.api.abandoned_views import (
@@ -138,8 +139,9 @@ urlpatterns = [
     # تكاملات البائع — جوجل شيت
     path('vendor/sheet/test/', vendor_sheet_test, name='vendor-sheet-test'),
 
-    # ملف العميل — المتاجر التي يتابعها
+    # ملف العميل — المتاجر التي يتابعها + تغذية الرئيسية
     path('customer/follows/', customer_follows, name='customer-follows'),
+    path('customer/following-feed/', customer_following_feed, name='customer-following-feed'),
 
     # تقارير البائع
     path('vendor/reports/', vendor_reports, name='vendor-reports'),

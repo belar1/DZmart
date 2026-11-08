@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate , useLocation } from 'react-router-dom'
 import { User, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react'
 import { useAuth } from '../store/authStore'
 import api from '../lib/api'
@@ -11,6 +11,7 @@ export default function LoginPage() {
   const [error, setError] = useState('')
   const { login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
 
   // نموذج الدخول متاح دائماً — الدخول بحساب جديد يستبدل الجلسة السابقة.
 
@@ -25,7 +26,9 @@ export default function LoginPage() {
       if (data.user.role === 'vendor' || data.user.role === 'admin') {
         navigate('/vendor/dashboard')
       } else {
-        navigate('/')
+        // return-path: العودة للصفحة التي دعا للدخول (مثلاً متابعة متجر)
+        const from = (location.state as { from?: string } | null)?.from
+        navigate(from && from.startsWith('/') ? from : '/')
       }
     } catch (err: any) {
       setError(err.response?.data?.error || 'بيانات تسجيل الدخول غير صحيحة')

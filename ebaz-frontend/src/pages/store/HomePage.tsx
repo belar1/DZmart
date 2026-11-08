@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ShoppingCart, Store, ChevronLeft } from 'lucide-react'
+import { ShoppingCart, Store, ChevronLeft, Heart, Sparkles } from 'lucide-react'
 import { useCart } from '../../store/cartStore'
 import ProductCardImage from '../../components/store/ProductCardImage'
 import api from '../../lib/api'
 import MobileAutoSlider from '../../components/ui/MobileAutoSlider'
 import AdHeroCarousel from '../../components/ads/AdHeroCarousel'
 import { type AdData } from '../../components/ads/AdBanners'
+import { useAuth } from '../../store/authStore'
+
+// بائعو العميل المتبعون + منتجاتهم الجديدة (آخر 14 يوماً) — للمسجلين فقط
+interface FollowedShop { id: number; public_name: string; logo_url: string | null; followers_count: number }
+interface FeedProduct { id: number; slug: string; name: string; image: string | null; price: number; shop_name: string; supplier_id: number }
 
 interface CategoryItem {
   id: number
@@ -30,9 +35,20 @@ interface FeaturedProduct {
 export default function HomePage() {
   const { addItem } = useCart()
   const navigate = useNavigate()
+  const { isLoggedIn } = useAuth()
+  const [feed, setFeed] = useState<{ shops: FollowedShop[]; new_products: FeedProduct[] } | null>(null)
   const [categories, setCategories] = useState<CategoryItem[]>([])
   // إعلانات الإدارة — سلايدر أفقي واحد داخل بطاقة الـHero
   const [ads, setAds] = useState<AdData[]>([])
+
+  // تغذية المتابعة — للمسجلين فقط (الزائر لا يرى العمودين إطلاقاً)
+  useEffect(() => {
+    if (!isLoggedIn()) return
+    api.get('/customer/following-feed/')
+      .then(res => setFeed(res.data))
+      .catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     api.get('/ads/')
@@ -85,6 +101,65 @@ export default function HomePage() {
       <section className="container mx-auto px-4 mt-4 md:mt-6">
         {ads.length > 0 && <AdHeroCarousel ads={ads} />}
       </section>
+
+      {/* بائعون تتابعهم — للمسجلين فقط، ويظهر إن وُجدت متابعات */}
+      {feed && feed.shops.length > 0 && (
+        <section className="container mx-auto px-4 pt-6">
+          <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 flex items-center gap-2.5 mb-5">
+            <span className="w-1.5 h-7 rounded-full bg-gradient-to-b from-primary to-[#FFB25A]" />
+            <Heart size={22} className="text-primary" /> بائعون تتابعهم
+          </h2>
+          <div className="flex gap-3 overflow-x-auto pb-2">
+            {feed.shops.map(s => (
+              <Link key={s.id} to={`/shops/${s.id}`} className="shrink-0 w-36 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all p-3 text-center group">
+                <div className="w-16 h-16 mx-auto rounded-full overflow-hidden bg-gray-50 ring-2 ring-white shadow flex items-center justify-center mb-2">
+                  {s.logo_url ? <img src={s.logo_url} alt={s.public_name} className="w-full h-full object-cover" /> : <Store size={26} className="text-gray-300" />}
+                </div>
+                <h3 className="text-sm font-bold text-gray-800 truncate group-hover:text-primary transition">{s.public_name}</h3>
+                <p className="text-[11px] text-gray-400 mt-0.5">{s.followers_count} متابع</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* جديد بائعيك المفضلين — منتجات آخر 14 يوماً من متاجر المتابعة */}
+      {feed && feed.new_products.length > 0 && (
+        <section className="container mx-auto px-4 pt-8">
+          <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 flex items-center gap-2.5 mb-6">
+            <span className="w-1.5 h-7 rounded-full bg-gradient-to-b from-blue-600 to-blue-400" />
+            <Sparkles size={22} className="text-primary" /> جديد بائعيك المفضلين
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
+            {feed.new_products.map(product => (
+              <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-gray-100 group flex flex-col">
+                <Link to={`/products/${product.slug}`} className="relative overflow-hidden aspect-square block">
+                  <ProductCardImage urls={[product.image]} alt={product.name} />
+                  <div className="absolute top-2 left-2 bg-primary text-white text-[10px] px-2 py-1 rounded-lg font-bold">جديد</div>
+                </Link>
+                <div className="p-4 flex flex-col flex-1">
+                  <Link to={`/shops/${product.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-primary transition">
+                    <Store size={11} /> {product.shop_name}
+                  </Link>
+                  <Link to={`/products/${product.slug}`}>
+                    <h3 className="font-bold text-gray-800 line-clamp-2 text-sm leading-tight mb-2 hover:text-primary transition">{product.name}</h3>
+                  </Link>
+                  <div className="flex items-center justify-between gap-2 mt-auto">
+                    <span className="text-lg font-extrabold text-gray-900">{product.price.toLocaleString('fr-DZ')} دج</span>
+                    <button
+                      onClick={() => navigate(`/products/${product.slug}#order-form`)}
+                      aria-label={`اطلب ${product.name} الآن`}
+                      className="px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition hover:shadow-md active:scale-95 cursor-pointer"
+                    >
+                      اطلب الآن
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Categories — من لوحة الإدارة، سلايدر تلقائي على جميع المقاسات */}
       {categories.length > 0 && (

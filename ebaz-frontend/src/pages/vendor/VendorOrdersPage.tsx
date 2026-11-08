@@ -36,6 +36,7 @@ interface VendorOrder {
   delivery_price: string
   customer_notes: string
   total_price: string
+  carrier_deduction?: number | null
   created_on: string
   lines: OrderLine[]
   shipment: Shipment | null
@@ -246,6 +247,30 @@ export default function VendorOrdersPage() {
 
   const filtered = activeFilter === 'all' ? orders : orders.filter((o) => o.status === activeFilter)
   const allVisibleSelected = filtered.length > 0 && filtered.every((o) => selectedIds.has(o.id))
+  // الخصم الوحيد من الشركة — يظهر في حالتين فقط: توصيل مجاني بعد الشحن، أو مرتجع (بأي قيمة توصيل)
+  const [deductionInput, setDeductionInput] = useState('')
+  const [savingDeduction, setSavingDeduction] = useState(false)
+  useEffect(() => {
+    if (detailOrder) setDeductionInput(detailOrder.carrier_deduction != null ? String(detailOrder.carrier_deduction) : '')
+  }, [detailOrder])
+  const showDeduction = !!detailOrder && (
+    detailOrder.status === 'returned' ||
+    (Number(detailOrder.delivery_price || 0) === 0 && ['shipped', 'delivered', 'returned'].includes(detailOrder.status))
+  )
+  const saveDeduction = async () => {
+    if (!detailOrder) return
+    setSavingDeduction(true)
+    try {
+      const { data } = await api.post(`/orders/${detailOrder.id}/set-deduction/`, { deduction: deductionInput })
+      setDetailOrder({ ...detailOrder, carrier_deduction: data.carrier_deduction })
+      setOrders((prev: VendorOrder[]) => prev.map(o => o.id === detailOrder.id ? { ...o, carrier_deduction: data.carrier_deduction } : o))
+      setMessage({ type: 'success', text: 'حُفظ الخصم — الربح الصافي تحدّث في التقارير وفي شيتك' })
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err.response?.data?.error || 'تعذر حفظ الخصم' })
+    } finally {
+      setSavingDeduction(false)
+    }
+  }
 
   const changeStatus = async (id: number, newStatus: string) => {
     try {
@@ -824,6 +849,21 @@ export default function VendorOrdersPage() {
                   </div>
                 ))}
               </div>
+
+              {showDeduction && (
+                <div className="border-t border-gray-100 pt-3 space-y-2 bg-amber-50/60 -mx-1 px-1 pb-2 rounded-lg">
+                  <div className="text-xs font-bold text-amber-700">الخصم الوحيد من الشركة (بعد التسوية)</div>
+                  <div className="flex items-center gap-2">
+                    <Input type="number" min={0} dir="ltr" value={deductionInput}
+                      onChange={e => setDeductionInput(e.target.value)}
+                      placeholder="رقم واحد — اتركه فارغاً إن كان الروتور مجانياً" />
+                    <Button size="sm" onClick={saveDeduction} disabled={savingDeduction} className="gap-1.5 shrink-0">
+                      {savingDeduction ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle size={14} />} حفظ
+                    </Button>
+                  </div>
+                  <p className="text-[11px] text-gray-400">يستبدل قيمة التوصيل في معادلة الربح ولا يُجمع عليها — الربح يصحح فوراً في التقارير وفي شيتك.</p>
+                </div>
+              )}
 
               {detailOrder.shipment && (
                 <div className="border-t border-gray-100 pt-3 flex items-center justify-between">
