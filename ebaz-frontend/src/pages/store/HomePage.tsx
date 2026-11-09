@@ -130,7 +130,7 @@ export default function HomePage() {
             <span className="w-1.5 h-7 rounded-full bg-gradient-to-b from-blue-600 to-blue-400" />
             <Sparkles size={22} className="text-primary" /> جديد بائعيك المفضلين
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {feed.new_products.map(product => (
               <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-gray-100 group flex flex-col">
                 <Link to={`/products/${product.slug}`} className="relative overflow-hidden aspect-square block">
@@ -144,15 +144,24 @@ export default function HomePage() {
                   <Link to={`/products/${product.slug}`}>
                     <h3 className="font-bold text-gray-800 line-clamp-2 text-sm leading-tight mb-2 hover:text-primary transition">{product.name}</h3>
                   </Link>
-                  <div className="flex items-center justify-between gap-2 mt-auto">
-                    <span className="text-lg font-extrabold text-gray-900">{product.price.toLocaleString('fr-DZ')} دج</span>
-                    <button
-                      onClick={() => navigate(`/products/${product.slug}#order-form`)}
-                      aria-label={`اطلب ${product.name} الآن`}
-                      className="px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition hover:shadow-md active:scale-95 cursor-pointer"
-                    >
-                      اطلب الآن
-                    </button>
+                  <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2 mt-auto">
+                    <span className="text-lg font-extrabold text-gray-900 text-center sm:text-right">{product.price.toLocaleString('fr-DZ')} دج</span>
+                    <div className="flex items-center justify-center gap-1.5">
+                      <button
+                        onClick={() => navigate(`/products/${product.slug}#order-form`)}
+                        aria-label={`اطلب ${product.name} الآن`}
+                        className="flex-1 px-2 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition hover:shadow-md active:scale-95 cursor-pointer"
+                      >
+                        اطلب الآن
+                      </button>
+                      <button
+                        onClick={() => addItem({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image || '', vendor_name: product.shop_name, supplier_id: product.supplier_id })}
+                        aria-label={`أضف ${product.name} إلى السلة`}
+                        className="p-2.5 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition hover:shadow-md active:scale-90 cursor-pointer w-10 h-10 flex items-center justify-center shrink-0"
+                        title="أضف للسلة">
+                        <ShoppingCart size={18} />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -204,14 +213,14 @@ export default function HomePage() {
             <div>
               <h2 className="text-2xl font-extrabold text-gray-900 flex items-center gap-2.5">
               <span className="w-1.5 h-7 rounded-full bg-gradient-to-b from-blue-600 to-blue-400" />
-              منتجات مميزة</h2>
-              <p className="text-gray-500 mt-1 text-sm">اختيارات حصرية من أفضل بائعينا</p>
+              أحدث المنتجات</h2>
+              <p className="text-gray-500 mt-1 text-sm">آخر ما رفعته بائعينا — مرتبة من الأحدث</p>
             </div>
             <Link to="/products" className="text-primary font-medium flex items-center gap-1 text-sm hover:text-[#FFB25A] transition-colors">
               عرض الكل <ChevronLeft size={16} />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {loadingProducts && featured.length === 0
               ? Array.from({ length: 8 }).map((_, i) => (
                   <div key={i} className="bg-white rounded-2xl overflow-hidden border border-gray-100 animate-pulse motion-reduce:animate-none">
