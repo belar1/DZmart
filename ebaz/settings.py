@@ -271,6 +271,13 @@ UNFOLD = {
                 ],
             },
             {
+                "title": "إعدادات الموقع",
+                "separator": False,
+                "items": [
+                    {"title": "إعدادات الفوتر", "icon": "contact_page", "link": "/admin/ebaz_app/siteconfig/1/change/"},
+                ],
+            },
+            {
                 "title": "الحسابات",
                 "separator": False,
                 "items": [

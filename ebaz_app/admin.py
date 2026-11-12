@@ -404,6 +404,11 @@ class SiteConfigAdmin(ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False
 
+    def changelist_view(self, request, extra_context=None):
+        """سجل وحيد — لا قائمة: الضغط على «إعدادات الفوتر» يقفز مباشرة لنموذج التعديل الكامل"""
+        obj = SiteConfig.load()
+        return redirect(f'/admin/ebaz_app/siteconfig/{obj.pk}/change/')
+
 
 @admin.register(SuppliedProduct)
 class SuppliedProductAdmin(ModelAdmin):
