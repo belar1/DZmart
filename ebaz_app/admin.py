@@ -25,7 +25,7 @@ from .models import (
     Supplier, SupplierShop, Shop, Product,
     SuppliedProduct, ProductCategory,
     DeliveryProvider, VendorDeliverySetting, OrderShipment, AbandonedCheckout,
-    Advertisement, Message,
+    Advertisement, Message, SiteConfig,
 )
 
 
@@ -386,6 +386,23 @@ class SuppliedProductInline(TabularInline):
     model = SuppliedProduct
     extra = 0
     fields = ['supplier', 'sku', 'physical_count', 'logical_count', 'selling_price', 'is_active']
+
+
+@admin.register(SiteConfig)
+class SiteConfigAdmin(ModelAdmin):
+    """التحكم بمعلومات الفوتر — الإدارة فقط (البائعون لا يصلون للإدارة أصلاً)"""
+    list_display = ['phone', 'email']
+    fieldsets = (
+        (_('شبكات التواصل'), {'fields': ('facebook_url', 'instagram_url', 'tiktok_url', 'whatsapp_number')}),
+        (_('التواصل الرسمي'), {'fields': ('phone', 'email')}),
+        (_('الموقع الجغرافي'), {'fields': ('address',)}),
+    )
+
+    def has_add_permission(self, request):
+        return not SiteConfig.objects.exists()   # السجل الوحيد يُنشأ تلقائياً
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(SuppliedProduct)

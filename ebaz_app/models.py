@@ -565,7 +565,6 @@ class Order(models.Model):
         verbose_name=_('الخصم الوحيد من الشركة'),
         help_text=_('رقم واحد — أجرة الشركة كما خصمتها التسوية (صفر أو أكثر إن كان روتور مجاني)'))
 
-
     created_on = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
     modified_on = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التعديل'))
 
@@ -580,6 +579,37 @@ class Order(models.Model):
     def calculate_total(self):
         self.total_price = sum(line.line_total for line in self.lines.all())
         self.save(update_fields=['total_price', 'modified_on'])
+
+
+class SiteConfig(models.Model):
+    """إعدادات الموقع العامة — سجل واحد تحرره الإدارة ويقرأه الفوتر ديناميكياً"""
+    facebook_url = models.URLField(blank=True, default='', verbose_name=_('رابط فيسبوك'))
+    instagram_url = models.URLField(blank=True, default='', verbose_name=_('رابط إنستغرام'))
+    tiktok_url = models.URLField(blank=True, default='', verbose_name=_('رابط تيك توك'))
+    whatsapp_number = models.CharField(
+        max_length=20, blank=True, default='',
+        verbose_name=_('رقم واتساب'),
+        help_text=_('بالصيغة الدولية بدون + — مثال: 213661234567'))
+    phone = models.CharField(max_length=20, blank=True, default='', verbose_name=_('الهاتف'))
+    email = models.EmailField(blank=True, default='', verbose_name=_('البريد الإلكتروني'))
+    address = models.TextField(blank=True, default='', verbose_name=_('العنوان / الموقع الجغرافي'))
+
+    class Meta:
+        verbose_name = _('إعدادات الموقع (الفوتر)')
+        verbose_name_plural = _('إعدادات الموقع (الفوتر)')
+
+    def save(self, *args, **kwargs):
+        # Singleton: سجل واحد دائماً
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def __str__(self):
+        return 'إعدادات الموقع'
 
 
 class OrderLine(models.Model):

@@ -1165,6 +1165,23 @@ def vendor_reports(request):
 
 
 @api_view(['GET'])
+@permission_classes([AllowAny])
+def site_config(request):
+    """إعدادات الفوتر العامة — تقرأها واجهة المتجر (زوار وبدون دخول)"""
+    from ebaz_app.models import SiteConfig
+    cfg = SiteConfig.load()
+    return Response({
+        'facebook_url': cfg.facebook_url,
+        'instagram_url': cfg.instagram_url,
+        'tiktok_url': cfg.tiktok_url,
+        'whatsapp_number': cfg.whatsapp_number,
+        'phone': cfg.phone,
+        'email': cfg.email,
+        'address': cfg.address,
+    })
+
+
+@api_view(['GET'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated])
 def customer_following_feed(request):

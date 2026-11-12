@@ -27,6 +27,7 @@ from ebaz_app.api.views import (
     customer_follows,
     customer_following_feed,
     vendor_reports,
+    site_config,
 )
 from ebaz_app.api.abandoned_views import (
     capture_upsert,
@@ -145,6 +146,9 @@ urlpatterns = [
 
     # تقارير البائع
     path('vendor/reports/', vendor_reports, name='vendor-reports'),
+
+    # إعدادات الموقع العامة (الفوتر)
+    path('site-config/', site_config, name='site-config'),
 
     # فريق البائع (المساعدون)
     path('vendor/team/', vendor_team_list, name='vendor-team-list'),
