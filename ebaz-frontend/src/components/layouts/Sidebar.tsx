@@ -127,6 +127,7 @@ return (
 
 /** زر فتح الـ Sidebar على الجوال (يوضع في الـ topbar) */
 export function SidebarTrigger({ onClick, className }: { onClick: () => void; className?: string }) {
+  const { t } = useTranslation()
   return (
     <button
       onClick={onClick}

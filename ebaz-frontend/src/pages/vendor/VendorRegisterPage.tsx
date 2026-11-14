@@ -32,6 +32,7 @@ export default function VendorRegisterPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
   const { login, isLoggedIn } = useAuth()
+  const { t } = useTranslation()
   const navigate = useNavigate()
 
   // المسجل من قبل (عند تحميل الصفحة) يُحوَّل مباشرة — بعد كل الخطافات التزاماً بقواعد React
