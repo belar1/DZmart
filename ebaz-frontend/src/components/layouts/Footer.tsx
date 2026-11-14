@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Phone, Mail, MapPin, Facebook, Instagram, Music2, MessageCircle } from 'lucide-react'
 import api from '../../lib/api'
+import { useTranslation } from 'react-i18next'
 
 interface SiteConfig {
   facebook_url: string
@@ -15,6 +16,7 @@ interface SiteConfig {
 
 /** الفوتر الديناميكي — يقرأ إعدادات الموقع من الإدارة؛ الحقل الفارغ أيقونته/سطره يختفيان */
 export default function Footer() {
+  const { t } = useTranslation()
   const [cfg, setCfg] = useState<SiteConfig | null>(null)
 
   useEffect(() => {
@@ -22,23 +24,23 @@ export default function Footer() {
   }, [])
 
   const socials = cfg ? [
-    { url: cfg.facebook_url, label: 'فيسبوك', Icon: Facebook },
-    { url: cfg.instagram_url, label: 'انستغرام', Icon: Instagram },
-    { url: cfg.tiktok_url, label: 'تيك توك', Icon: Music2 },
-    { url: cfg.whatsapp_number ? `https://wa.me/${cfg.whatsapp_number}` : '', label: 'واتساب', Icon: MessageCircle },
+    { url: cfg.facebook_url, label: 'Facebook', Icon: Facebook },
+    { url: cfg.instagram_url, label: 'Instagram', Icon: Instagram },
+    { url: cfg.tiktok_url, label: 'TikTok', Icon: Music2 },
+    { url: cfg.whatsapp_number ? `https://wa.me/${cfg.whatsapp_number}` : '', label: 'WhatsApp', Icon: MessageCircle },
   ].filter(s => s.url) : []
 
   const hasContact = cfg && (cfg.phone || cfg.email || cfg.address)
 
-  const SocialRow = ({ size }: { size: number }) => (
+  const SocialRow = () => (
     socials.length > 0 && (
       <div className="flex items-center gap-2.5">
         {socials.map(({ url, label, Icon }) => (
           <a
             key={label} href={url} target="_blank" rel="noopener noreferrer" aria-label={label}
-            className={`w-${size} h-${size} bg-white/[0.07] ring-1 ring-white/10 hover:bg-[#FF5E00] hover:ring-[#FF5E00] rounded-full flex items-center justify-center transition`}
+            className="bg-white/[0.07] ring-1 ring-white/10 hover:bg-[#FF5E00] hover:ring-[#FF5E00] rounded-full flex items-center justify-center transition"
           >
-            <Icon size={size === 8 ? 14 : 13} />
+            <Icon size={14} className="m-2" />
           </a>
         ))}
       </div>
@@ -57,22 +59,22 @@ export default function Footer() {
                 <span>DZORAI</span>
               </Link>
               <div className="flex items-center gap-2 md:hidden">
-                <SocialRow size={7} />
+                <SocialRow />
               </div>
             </div>
             <p className="text-gray-400 text-xs md:text-sm leading-relaxed mt-2.5">
-              المنصة الجزائرية الأولى للتجارة الإلكترونية متعددة البائعين. تسوق بأمان وادفع عند الاستلام.
+              {t('footer.tagline')}
             </p>
             <div className="hidden md:flex items-center gap-2.5 mt-4">
-              <SocialRow size={8} />
+              <SocialRow />
             </div>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-white font-bold text-sm md:text-lg mb-2.5 md:mb-4">روابط سريعة</h3>
+            <h3 className="text-white font-bold text-sm md:text-lg mb-2.5 md:mb-4">{t('footer.quickLinks')}</h3>
             <ul className="space-y-1 md:space-y-2 text-xs md:text-sm">
-              {[['الرئيسية', '/'], ['المنتجات', '/products'], ['المتاجر', '/shops'], ['عربة التسوق', '/cart'], ['طلباتي', '/orders']].map(([label, path]) => (
+              {[[t('footer.home'), '/'], [t('footer.products'), '/products'], [t('footer.shops'), '/shops'], [t('footer.cart'), '/cart'], [t('footer.myOrders'), '/orders']].map(([label, path]) => (
                 <li key={label}><Link to={path} className="hover:text-[#FFB25A] transition">{label}</Link></li>
               ))}
             </ul>
@@ -80,9 +82,9 @@ export default function Footer() {
 
           {/* Vendors */}
           <div>
-            <h3 className="text-white font-bold text-sm md:text-lg mb-2.5 md:mb-4">للبائعين</h3>
+            <h3 className="text-white font-bold text-sm md:text-lg mb-2.5 md:mb-4">{t('footer.forVendors')}</h3>
             <ul className="space-y-1 md:space-y-2 text-xs md:text-sm">
-              {[['كن بائعاً', '/vendor/register'], ['دخول البائعين', '/vendor/login'], ['لوحة التحكم', '/vendor/dashboard'], ['إدارة المنتجات', '/vendor/products']].map(([label, path]) => (
+              {[[t('footer.becomeVendor'), '/vendor/register'], [t('footer.vendorLogin'), '/vendor/login'], [t('footer.vendorDashboard'), '/vendor/dashboard'], [t('footer.manageProducts'), '/vendor/products']].map(([label, path]) => (
                 <li key={label}><Link to={path} className="hover:text-[#FFB25A] transition">{label}</Link></li>
               ))}
             </ul>
@@ -91,7 +93,7 @@ export default function Footer() {
           {/* Contact — يظهر فقط إن أدخلت الإدارة معلومة واحدة على الأقل */}
           {hasContact && (
             <div className="col-span-2 md:col-span-1">
-              <h3 className="text-white font-bold text-sm md:text-lg mb-2.5 md:mb-4">تواصل معنا</h3>
+              <h3 className="text-white font-bold text-sm md:text-lg mb-2.5 md:mb-4">{t('footer.contactUs')}</h3>
               <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs md:text-sm md:flex-col md:gap-0 md:space-y-3">
                 {cfg?.phone && <li className="flex items-center gap-1.5"><Phone size={13} className="text-[#FFB25A] shrink-0" /> {cfg.phone}</li>}
                 {cfg?.email && <li className="flex items-center gap-1.5"><Mail size={13} className="text-[#FFB25A] shrink-0" /> {cfg.email}</li>}
@@ -102,7 +104,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-white/10 pt-4 text-center text-[11px] md:text-sm text-slate-500">
-          <p>جميع الحقوق محفوظة &copy; {new Date().getFullYear()} <span className="text-[#FFB25A] font-bold">DZORAI</span> — الجزائر</p>
+          <p>{t('footer.rights')} &copy; {new Date().getFullYear()} <span className="text-[#FFB25A] font-bold">DZORAI</span> — {t('footer.algeria')}</p>
         </div>
       </div>
     </footer>
