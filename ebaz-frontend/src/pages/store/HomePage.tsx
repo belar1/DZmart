@@ -8,6 +8,7 @@ import MobileAutoSlider from '../../components/ui/MobileAutoSlider'
 import AdHeroCarousel from '../../components/ads/AdHeroCarousel'
 import { type AdData } from '../../components/ads/AdBanners'
 import { useAuth } from '../../store/authStore'
+import { useTranslation } from 'react-i18next'
 
 // بائعو العميل المتبعون + منتجاتهم الجديدة (آخر 14 يوماً) — للمسجلين فقط
 interface FollowedShop { id: number; public_name: string; logo_url: string | null; followers_count: number }
@@ -36,6 +37,7 @@ export default function HomePage() {
   const { addItem } = useCart()
   const navigate = useNavigate()
   const { isLoggedIn } = useAuth()
+  const { t } = useTranslation()
   const [feed, setFeed] = useState<{ shops: FollowedShop[]; new_products: FeedProduct[] } | null>(null)
   const [categories, setCategories] = useState<CategoryItem[]>([])
   // إعلانات الإدارة — سلايدر أفقي واحد داخل بطاقة الـHero
@@ -107,7 +109,7 @@ export default function HomePage() {
         <section className="container mx-auto px-4 pt-6">
           <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 flex items-center gap-2.5 mb-5">
             <span className="w-1.5 h-7 rounded-full bg-gradient-to-b from-primary to-[#FFB25A]" />
-            <Heart size={22} className="text-primary" /> بائعون تتابعهم
+            <Heart size={22} className="text-primary" /> {t('home.followedTitle')}
           </h2>
           <div className="flex gap-3 overflow-x-auto pb-2">
             {feed.shops.map(s => (
@@ -116,7 +118,7 @@ export default function HomePage() {
                   {s.logo_url ? <img src={s.logo_url} alt={s.public_name} className="w-full h-full object-cover" /> : <Store size={26} className="text-gray-300" />}
                 </div>
                 <h3 className="text-sm font-bold text-gray-800 truncate group-hover:text-primary transition">{s.public_name}</h3>
-                <p className="text-[11px] text-gray-400 mt-0.5">{s.followers_count} متابع</p>
+                <p className="text-[11px] text-gray-400 mt-0.5">{s.followers_count} {t('home.followers')}</p>
               </Link>
             ))}
           </div>
@@ -128,14 +130,14 @@ export default function HomePage() {
         <section className="container mx-auto px-4 pt-8">
           <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 flex items-center gap-2.5 mb-6">
             <span className="w-1.5 h-7 rounded-full bg-gradient-to-b from-blue-600 to-blue-400" />
-            <Sparkles size={22} className="text-primary" /> جديد بائعيك المفضلين
+            <Sparkles size={22} className="text-primary" /> {t('home.newFromFollowedTitle')}
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {feed.new_products.map(product => (
               <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-gray-100 group flex flex-col">
                 <Link to={`/products/${product.slug}`} className="relative overflow-hidden aspect-square block">
                   <ProductCardImage urls={[product.image]} alt={product.name} />
-                  <div className="absolute top-2 left-2 bg-primary text-white text-[10px] px-2 py-1 rounded-lg font-bold">جديد</div>
+                  <div className="absolute top-2 left-2 bg-primary text-white text-[10px] px-2 py-1 rounded-lg font-bold">{t('common.new')}</div>
                 </Link>
                 <div className="p-4 flex flex-col flex-1">
                   <Link to={`/shops/${product.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-primary transition">
@@ -182,7 +184,7 @@ export default function HomePage() {
                 <p className="text-gray-500 mt-1 text-xs md:text-sm">اختر القسم الذي يناسبك</p>
               </div>
               <Link to="/products" className="text-primary font-medium flex items-center gap-1 text-sm hover:text-[#FFB25A] transition-colors">
-                عرض الكل <ChevronLeft size={16} />
+                {t('common.viewAll')} <ChevronLeft size={16} />
               </Link>
             </div>
             <MobileAutoSlider desktopSlider intervalMs={2400} className="gap-3 md:gap-4 -mx-4 px-4 md:mx-0 md:px-0 pb-1">
@@ -213,11 +215,11 @@ export default function HomePage() {
             <div>
               <h2 className="text-2xl font-extrabold text-gray-900 flex items-center gap-2.5">
               <span className="w-1.5 h-7 rounded-full bg-gradient-to-b from-blue-600 to-blue-400" />
-              أحدث المنتجات</h2>
-              <p className="text-gray-500 mt-1 text-sm">آخر ما رفعته بائعينا — مرتبة من الأحدث</p>
+              {t('home.latestTitle')}</h2>
+              <p className="text-gray-500 mt-1 text-sm">{t('home.latestSub')}</p>
             </div>
             <Link to="/products" className="text-primary font-medium flex items-center gap-1 text-sm hover:text-[#FFB25A] transition-colors">
-              عرض الكل <ChevronLeft size={16} />
+              {t('common.viewAll')} <ChevronLeft size={16} />
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
