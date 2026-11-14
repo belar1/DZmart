@@ -7,12 +7,8 @@ import { UserHeaderCard } from './UserHeaderCard'
 import { SidebarAddressCard } from './SidebarAddressCard'
 import type { SidebarNavItem } from './NavItem'
 import { ShoppingBag, User, Heart } from 'lucide-react'
-
-const NAV_ITEMS: SidebarNavItem[] = [
-  { label: 'طلباتي', path: '/profile/orders', icon: ShoppingBag },
-  { label: 'المتاجر التي أتابعها', path: '/profile/following', icon: Heart },
-  { label: 'إعدادات الحساب', path: '/profile/settings', icon: User },
-]
+import { useTranslation } from 'react-i18next'
+import LanguageSwitcher from '../ui/language-switcher'
 
 /**
  * UserLayout — layout route لمنطقة العميل (Profile)
@@ -23,6 +19,12 @@ const NAV_ITEMS: SidebarNavItem[] = [
 export default function UserLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const { user } = useAuth()
+  const { t } = useTranslation()
+  const NAV_ITEMS: SidebarNavItem[] = [
+    { label: t('profile.myOrders'), path: '/profile/orders', icon: ShoppingBag },
+    { label: t('profile.following'), path: '/profile/following', icon: Heart },
+    { label: t('profile.settings'), path: '/profile/settings', icon: User },
+  ]
 
   return (
     <div className="min-h-screen flex" dir="rtl">
@@ -35,8 +37,9 @@ export default function UserLayout() {
         footer={
           <div className="space-y-2">
             <SidebarAddressCard />
+            <LanguageSwitcher variant="light" />
             <LogoutButton onAfterLogout={() => setSidebarOpen(false)}>
-              تسجيل الخروج
+              {t('common.logout')}
             </LogoutButton>
           </div>
         }

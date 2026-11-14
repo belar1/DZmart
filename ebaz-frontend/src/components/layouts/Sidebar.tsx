@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 
 import { cn } from '../../lib/utils'
 import { NavItem, NavGroup, isNavGroup, type SidebarNavItem, type SidebarNavGroup } from './NavItem'
+import { useTranslation } from 'react-i18next'
 
 export interface SidebarBadgeMap {
   /** خريطة مسار → شارة لعرضها على العنصر (مثل عدد غير المقروء) */
@@ -59,7 +60,8 @@ export function Sidebar({ items, header, footer, badges, open, onClose, classNam
     })
   }
 
-  return (
+    const { t } = useTranslation()
+return (
     <>
       {/* Overlay على الجوال فقط — يُغلق الـ drawer عند النقر خارجه */}
       {open && (
@@ -86,7 +88,7 @@ export function Sidebar({ items, header, footer, badges, open, onClose, classNam
         <button
           onClick={onClose}
           className="md:hidden absolute left-3 top-3 p-1.5 text-slate-300 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition-all"
-          aria-label="إغلاق القائمة"
+          aria-label={t('layout.closeMenu')}
         >
           <X size={20} />
         </button>
@@ -132,7 +134,7 @@ export function SidebarTrigger({ onClick, className }: { onClick: () => void; cl
         'md:hidden p-2 text-slate-300 hover:bg-slate-800 hover:text-slate-100 rounded-lg transition-all',
         className,
       )}
-      aria-label="فتح القائمة الجانبية"
+      aria-label={t('layout.openMenu')}
     >
       <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <line x1="3" y1="6" x2="21" y2="6" />

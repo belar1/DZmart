@@ -8,28 +8,8 @@ import { Sidebar, SidebarTrigger } from './Sidebar'
 import type { SidebarNavItem, SidebarNavGroup } from './NavItem'
 import { LogoutButton } from './LogoutButton'
 import { FacebookPixel } from '../../components/ui/facebook-pixel'
-
-const NAV_ITEMS: (SidebarNavItem | SidebarNavGroup)[] = [
-  { label: 'لوحة التحكم', path: '/vendor/dashboard', icon: LayoutDashboard },
-  { label: 'منتجاتي', path: '/vendor/products', icon: Package },
-  { label: 'المخزون', path: '/vendor/inventory', icon: BarChart3 },
-  { label: 'الطلبات', path: '/vendor/orders', icon: ShoppingBag },
-  { label: 'الطلبات المهجورة', path: '/vendor/abandoned', icon: ShoppingCart },
-  { label: 'التقارير', path: '/vendor/reports', icon: TrendingUp },
-  { label: 'فريقي', path: '/vendor/team', icon: Users },
-  { label: 'الرسائل', path: '/vendor/messages', icon: MessageSquare },
-  {
-    label: 'التوصيل',
-    icon: Truck,
-    children: [
-      { label: 'شركات التوصيل', path: '/vendor/delivery', icon: Truck, exact: true },
-      { label: 'أسعار الشحن', path: '/vendor/delivery/rates', icon: Coins },
-    ],
-  },
-  { label: 'اشتراكي', path: '/vendor/subscription', icon: CreditCard },
-  { label: 'التكاملات', path: '/vendor/integrations', icon: Plug },
-  { label: 'الإعدادات', path: '/vendor/settings', icon: Store },
-]
+import { useTranslation } from 'react-i18next'
+import LanguageSwitcher from '../ui/language-switcher'
 
 // قائمة المساعد (صلاحية الطلبات) — طلباته المسندة فقط
 const STAFF_NAV_ITEMS: SidebarNavItem[] = [
@@ -54,6 +34,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   const [unread, setUnread] = useState(0)
   const [pixelId, setPixelId] = useState<string>('')
   const { user, setUser } = useAuth()
+  const { t } = useTranslation()
   const location = useLocation()
   const isOrdersStaff = useAuth((s) => s.isOrdersStaff())
   const navItems = isOrdersStaff ? STAFF_NAV_ITEMS : NAV_ITEMS
@@ -64,6 +45,29 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     api.get('/auth/me/').then(res => setUser(res.data)).catch(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // بنود الشريط الجانبي — مترجمة حسب اللغة الحالية
+  const NAV_ITEMS: (SidebarNavItem | SidebarNavGroup)[] = [
+    { label: t('vendorNav.dashboard'), path: '/vendor/dashboard', icon: LayoutDashboard },
+    { label: t('vendorNav.products'), path: '/vendor/products', icon: Package },
+    { label: t('vendorNav.inventory'), path: '/vendor/inventory', icon: BarChart3 },
+    { label: t('vendorNav.orders'), path: '/vendor/orders', icon: ShoppingBag },
+    { label: t('vendorNav.abandoned'), path: '/vendor/abandoned', icon: ShoppingCart },
+    { label: t('vendorNav.reports'), path: '/vendor/reports', icon: TrendingUp },
+    { label: t('vendorNav.team'), path: '/vendor/team', icon: Users },
+    { label: t('vendorNav.messages'), path: '/vendor/messages', icon: MessageSquare },
+    {
+      label: t('vendorNav.delivery'),
+      icon: Truck,
+      children: [
+        { label: t('vendorNav.deliveryCompanies'), path: '/vendor/delivery', icon: Truck, exact: true },
+        { label: t('vendorNav.deliveryRates'), path: '/vendor/delivery/rates', icon: Coins },
+      ],
+    },
+    { label: t('vendorNav.subscription'), path: '/vendor/subscription', icon: CreditCard },
+    { label: t('vendorNav.integrations'), path: '/vendor/integrations', icon: Plug },
+    { label: t('vendorNav.settings'), path: '/vendor/settings', icon: Store },
+  ]
 
   // جلب Pixel ID من إعدادات المتجر
   useEffect(() => {
@@ -121,7 +125,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
                     {user.supplier_name || user.first_name || user.username}
                   </div>
                   <div className={`text-[10px] font-medium truncate mt-0.5 ${user.is_approved ? 'text-emerald-400' : 'text-yellow-400'}`}>
-                    {user.is_approved ? '✅ موافق عليه' : '⏳ في انتظار الموافقة'}
+                    {user.is_approved ? `✅ ${t('vendorNav.approved')}` : `⏳ ${t('vendorNav.pendingApproval')}`}
                   </div>
                 </div>
               </div>
@@ -135,10 +139,11 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
               onClick={() => setSidebarOpen(false)}
               className="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm text-slate-200 hover:bg-[#FF5E00]/15 hover:text-[#FFB25A] transition-all"
             >
-              <Store size={18} /> زيارة متجري
+              <Store size={18} /> {t('vendorNav.visitMyShop')}
             </Link>
+            <LanguageSwitcher variant="light" />
             <LogoutButton onAfterLogout={() => setSidebarOpen(false)}>
-              تسجيل الخروج
+              {t('common.logout')}
             </LogoutButton>
           </>
         }
@@ -152,7 +157,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
         <header className="bg-gradient-to-l from-[#22304A] to-[#0F1622] border-b border-white/10 px-4 sm:px-6 py-4 flex items-center justify-between sticky top-0 z-30">
           <SidebarTrigger onClick={() => setSidebarOpen(true)} />
           <div className="flex items-center gap-1 text-sm text-slate-400">
-            <Link to="/vendor/dashboard" className="hover:text-slate-200">البائع</Link>
+            <Link to="/vendor/dashboard" className="hover:text-slate-200">{t('vendorNav.vendor')}</Link>
             <ChevronRight size={14} className="rotate-180" />
             <span className="text-slate-100 font-medium">
               {findNavLabel(location.pathname)}
