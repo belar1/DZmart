@@ -37,22 +37,23 @@ const SORT_OPTIONS = [
 
 export default function ProductsPage() {
   const [searchParams] = useSearchParams()
+  const ALL = '__all__'   // قيمة ثابتة — لا تتأثر بالترجمة
+  const { t } = useTranslation()
   const [search, setSearch] = useState(searchParams.get('search') || '')
-  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || t('products.all'))
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || ALL)
   const [sortBy, setSortBy] = useState('newest')
   const [priceRange, setPriceRange] = useState([0, 100000])
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [sortOpen, setSortOpen] = useState(false)
   // الأقسام من لوحة الإدارة — 'الكل' ثابتة في الأعلى
-  const [categories, setCategories] = useState<string[]>([t('products.all')])
+  const [categories, setCategories] = useState<string[]>([ALL])
   const [products, setProducts] = useState<StoreProduct[]>([])
   const [loading, setLoading] = useState(true)
   const { addItem } = useCart()
   const navigate = useNavigate()
-  const { t } = useTranslation()
 
   useEffect(() => {
-    setSelectedCategory(searchParams.get('category') || t('products.all'));
+    setSelectedCategory(searchParams.get('category') || ALL);
   }, [searchParams]);
 
   useEffect(() => {
@@ -60,7 +61,7 @@ export default function ProductsPage() {
       .then((res) => {
         const list = Array.isArray(res.data) ? res.data : res.data?.results
         if (Array.isArray(list)) {
-          setCategories([t('products.all'), ...list.map((c: { name: string }) => c.name)])
+          setCategories([ALL, ...list.map((c: { name: string }) => c.name)])
         }
       })
       .catch(() => {})
@@ -81,7 +82,7 @@ export default function ProductsPage() {
 
   let filtered = products
     .filter(p => p.min_price !== null) // متوفر لدى بائع واحد على الأقل
-    .filter(p => selectedCategory === t('products.all') || p.category_name === selectedCategory)
+    .filter(p => selectedCategory === ALL || p.category_name === selectedCategory)
     .filter(p => !search || p.name.toLowerCase().includes(search.toLowerCase()) || (p.category_name || '').includes(search))
     .filter(p => { const pr = priceOf(p); return !isNaN(pr) && pr >= priceRange[0] && pr <= priceRange[1] })
 
@@ -97,7 +98,7 @@ export default function ProductsPage() {
           {categories.map(cat => (
             <button key={cat} onClick={() => setSelectedCategory(cat)}
               className={`w-full text-right px-3 py-2 rounded-lg text-sm transition ${selectedCategory === cat ? 'bg-primary text-white font-semibold' : 'text-gray-600 hover:bg-gray-50'}`}>
-              {cat}
+              {cat === ALL ? t('products.all') : cat}
             </button>
           ))}
         </div>
@@ -117,7 +118,7 @@ export default function ProductsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 py-6">
         <div className="container mx-auto px-4">
@@ -154,7 +155,7 @@ export default function ProductsPage() {
             <div className="flex items-center gap-2">
               <button onClick={() => setFiltersOpen(true)} className="md:hidden relative flex items-center gap-1.5 text-sm font-medium text-gray-700 bg-gray-100 active:bg-gray-200 px-4 py-2 rounded-full transition">
                 <SlidersHorizontal size={15} /> {t('products.filter')}
-                {selectedCategory !== t('products.all') && <span className="absolute -top-1 -left-1 w-2.5 h-2.5 bg-primary rounded-full" title={selectedCategory} />}
+                {selectedCategory !== ALL && <span className="absolute -top-1 -left-1 w-2.5 h-2.5 bg-primary rounded-full" title={selectedCategory} />}
               </button>
               <div className="relative">
                 <button type="button" onClick={() => setSortOpen(!sortOpen)}

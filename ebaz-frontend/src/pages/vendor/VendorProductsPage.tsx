@@ -462,7 +462,7 @@ export default function VendorProductsPage() {
       {/* Add/Edit Modal — شادكن Card */}
       {showModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+          <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-6 border-b border-gray-100 sticky top-0 bg-white z-10 rounded-t-2xl">
               <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                 <Package size={24} className="text-primary" /> {editingSp ? 'تعديل المنتج' : 'إضافة منتج جديد'}

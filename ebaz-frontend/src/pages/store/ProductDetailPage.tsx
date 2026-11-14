@@ -120,7 +120,7 @@ export default function ProductDetailPage() {
   }, [product, orderForm.wilaya, orderForm.delivery_type])
 
   if (notFound) return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="text-center">
         <Package size={64} className="mx-auto mb-4 text-gray-300" />
         <h2 className="text-2xl font-bold text-gray-600 mb-2">المنتج غير موجود</h2>
@@ -130,7 +130,7 @@ export default function ProductDetailPage() {
   )
 
   if (!product) return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="w-full h-64 max-w-md animate-pulse bg-white rounded-2xl border border-gray-100" />
     </div>
   )
@@ -197,7 +197,7 @@ export default function ProductDetailPage() {
 
   if (step === 'success') {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-primary/5 via-gray-50 to-gray-50 flex items-center justify-center p-4" dir="rtl">
+      <div className="min-h-screen bg-gradient-to-b from-primary/5 via-gray-50 to-gray-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-3xl shadow-2xl shadow-gray-200 p-10 max-w-md w-full text-center animate-in zoom-in-95 duration-300">
           <div className="w-24 h-24 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-green-200">
             <Check size={48} className="text-white" strokeWidth={3} />
@@ -229,7 +229,7 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 relative" dir="rtl">
+    <div className="min-h-screen bg-gray-50 relative">
       {/* تدرج علوي ناعم */}
       <div className="absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-primary/[0.06] to-transparent pointer-events-none" />
 
@@ -617,7 +617,7 @@ export default function ProductDetailPage() {
           {product.description_format === 'html' && product.description ? (
             <div
               className="rich-description text-gray-600 leading-loose"
-              dir="rtl"
+             
               dangerouslySetInnerHTML={{ __html: product.description }}
             />
           ) : (
@@ -629,7 +629,7 @@ export default function ProductDetailPage() {
       </div>
 
       {/* شريط الطلب الثابت — للهاتف فقط */}
-      <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] px-4 py-3" dir="rtl">
+      <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] px-4 py-3">
         <div className="flex items-center gap-3">
           <div className="shrink-0">
             <div className="text-[11px] text-gray-400">الإجمالي</div>

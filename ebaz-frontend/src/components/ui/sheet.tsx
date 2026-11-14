@@ -60,7 +60,7 @@ const SheetContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(sheetVariants({ side }), "sm:rounded-2xl", className)}
-      dir="rtl"
+     
       {...props}
     >
       {children}

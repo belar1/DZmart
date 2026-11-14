@@ -76,7 +76,7 @@ export function ImageCropDialog({ pending, onConfirm, onCancel }: ImageCropDialo
 
   return (
     <Dialog open={!!pending} onOpenChange={o => { if (!o) close() }}>
-      <DialogContent className="max-w-md gap-4" dir="rtl">
+      <DialogContent className="max-w-md gap-4">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg">
             {pending?.title}

@@ -105,7 +105,7 @@ export default function ShopDetailPage() {
   const shareText = encodeURIComponent(`شوف متجر ${shop?.public_name ?? ''} على DZORAI`)
 
   if (notFound) return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="text-center">
         <Store size={64} className="mx-auto mb-4 text-gray-300" />
         <h2 className="text-2xl font-bold text-gray-600 mb-2">المتجر غير موجود</h2>
@@ -115,7 +115,7 @@ export default function ShopDetailPage() {
   )
 
   if (loading) return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="w-full h-64 max-w-md animate-pulse bg-white rounded-2xl border border-gray-100" />
     </div>
   )
@@ -123,7 +123,7 @@ export default function ShopDetailPage() {
   const priceOf = (p: ShopProduct) => Number(p.min_price ?? NaN)
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50">
       {/* الغلاف — من الحافة إلى الحافة، ملتصق بالهيدر مباشرة */}
       <div className="relative h-40 md:h-56 w-full overflow-hidden">
         {shop?.cover_image_url ? (

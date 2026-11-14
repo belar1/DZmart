@@ -48,7 +48,7 @@ export default function Footer() {
   )
 
   return (
-    <footer className="bg-gradient-to-b from-[#1B2436] to-[#0F1622] text-slate-300 pt-7 md:pt-14 pb-5 border-t border-white/10" dir="rtl">
+    <footer className="bg-gradient-to-b from-[#1B2436] to-[#0F1622] text-slate-300 pt-7 md:pt-14 pb-5 border-t border-white/10">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-6 md:gap-10 mb-6 md:mb-10">
           {/* Brand — بعرض كامل على الهاتف */}

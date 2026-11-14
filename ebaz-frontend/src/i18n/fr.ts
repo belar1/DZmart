@@ -19,7 +19,7 @@ const fr = {
   nav: {
     products: 'Produits',
     shops: 'Boutiques',
-    startSelling: 'Vendre sur DZORAI',
+    startSelling: 'Devenir vendeur',
     vendorLogin: 'Espace vendeur',
     adminPanel: 'Administration',
     vendorPanel: 'Tableau de bord vendeur',

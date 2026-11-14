@@ -27,7 +27,7 @@ export default function UserLayout() {
   ]
 
   return (
-    <div className="min-h-screen flex" dir="rtl">
+    <div className="min-h-screen flex">
       <Sidebar
         theme="dzorai"
         items={NAV_ITEMS}

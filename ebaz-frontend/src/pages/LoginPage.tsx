@@ -4,7 +4,6 @@ import { User, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react'
 import { useAuth } from '../store/authStore'
 import api from '../lib/api'
 import { useTranslation } from 'react-i18next'
-import LanguageSwitcher from '../components/ui/language-switcher'
 
 export default function LoginPage() {
   const [form, setForm] = useState({ username: '', password: '' })
@@ -41,7 +40,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4" dir="rtl">
+    <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex flex-col items-center gap-3 group">
@@ -49,7 +48,6 @@ export default function LoginPage() {
             <span className="text-white font-extrabold text-2xl tracking-wide">DZORAI</span>
           </Link>
           <p className="text-slate-400 mt-2">{t('auth.login.subtitle')}</p>
-          <div className="mt-3 flex justify-center"><LanguageSwitcher /></div>
         </div>
 
         <div className="bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-2xl shadow-black/50 ring-1 ring-white/12 p-8">

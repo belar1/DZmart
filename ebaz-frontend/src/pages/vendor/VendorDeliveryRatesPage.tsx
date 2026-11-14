@@ -190,7 +190,7 @@ export default function VendorDeliveryRatesPage() {
   if (loading) {
     return (
       <VendorLayout>
-        <div className="space-y-4" dir="rtl">
+        <div className="space-y-4">
           <div className="h-20 animate-pulse rounded-xl bg-muted" />
           <div className="h-96 animate-pulse rounded-xl bg-muted" />
         </div>
@@ -200,7 +200,7 @@ export default function VendorDeliveryRatesPage() {
 
   return (
     <VendorLayout>
-      <div className="space-y-5 pb-24 lg:pb-0" dir="rtl">
+      <div className="space-y-5 pb-24 lg:pb-0">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h1 className="text-2xl font-extrabold text-foreground flex items-center gap-2">

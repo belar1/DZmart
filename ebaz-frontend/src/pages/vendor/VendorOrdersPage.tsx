@@ -779,7 +779,7 @@ export default function VendorOrdersPage() {
       {/* Detail Modal — شادكن Card */}
       {detailOrder && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setDetailOrder(null)}>
-          <Card className="w-full max-w-md max-h-[90vh] overflow-y-auto" dir="rtl" onClick={e => e.stopPropagation()}>
+          <Card className="w-full max-w-md max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between p-6 border-b border-gray-100 sticky top-0 bg-white z-10 rounded-t-2xl">
               <h2 className="text-xl font-bold text-gray-900">تفاصيل الطلب #{detailOrder.id}</h2>
               <div className="flex items-center gap-1">
@@ -928,7 +928,7 @@ export default function VendorOrdersPage() {
       {/* Ship Modal — شادكن Card */}
       {shipTarget && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => !busy && setShipTarget(null)}>
-          <Card className="w-full max-w-sm" dir="rtl" onClick={e => e.stopPropagation()}>
+          <Card className="w-full max-w-sm" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between p-5 border-b border-gray-100">
               <h2 className="text-lg font-bold text-gray-900">شحن الطلب #{shipTarget.id}</h2>
               <Button size="icon" variant="ghost" onClick={() => setShipTarget(null)} disabled={busy} className="h-9 w-9">✕</Button>

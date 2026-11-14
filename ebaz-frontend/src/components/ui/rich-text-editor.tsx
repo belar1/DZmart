@@ -75,7 +75,7 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
         rows={6}
         disabled={disabled}
         placeholder={placeholder}
-        dir="rtl"
+       
         className="w-full min-h-[220px] px-4 py-3 outline-none text-sm leading-7 text-gray-800 bg-white rounded-xl"
       />
     )
@@ -112,7 +112,7 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition" dir="rtl">
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition">
       {/* شريط الأدوات */}
       <div className="flex items-center gap-0.5 flex-wrap px-2 py-1.5 border-b border-gray-100 bg-gray-50/70">
         <button type="button" title="عريض" onClick={() => editor.chain().focus().toggleBold().run()} className={btn(editor.isActive('bold'))}>

@@ -4,7 +4,7 @@ import Footer from './Footer'
 
 export default function StoreLayout() {
   return (
-    <div className="min-h-screen flex flex-col" dir="rtl">
+    <div className="min-h-screen flex flex-col">
       <Navbar />
       <main className="flex-1">
         <Outlet />

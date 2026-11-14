@@ -11,23 +11,27 @@ import { FacebookPixel } from '../../components/ui/facebook-pixel'
 import { useTranslation } from 'react-i18next'
 import LanguageSwitcher from '../ui/language-switcher'
 
-// قائمة المساعد (صلاحية الطلبات) — طلباته المسندة فقط
-const STAFF_NAV_ITEMS: SidebarNavItem[] = [
-  { label: 'الطلبات', path: '/vendor/orders', icon: ShoppingBag },
-]
+// تعريف البنود بمفاتيح الترجمة — التسمية تُحل في المكوّن حسب اللغة الحالية
+interface NavDef { labelKey: string; path: string; icon: typeof LayoutDashboard; exact?: boolean }
+interface NavGroupDef { labelKey: string; icon: typeof LayoutDashboard; children: NavDef[] }
 
-// breadcrumb: يبحث في العناصر الفردية + أبناء المجموعات
-function findNavLabel(pathname: string): string {
-  for (const item of NAV_ITEMS) {
-    if ('children' in item) {
-      const child = item.children.find(c => c.path === pathname)
-      if (child) return child.label
-    } else if (item.path === pathname) {
-      return item.label
-    }
-  }
-  return 'لوحة التحكم'
-}
+const NAV_ITEMS_DEF: (NavDef | NavGroupDef)[] = [
+  { labelKey: 'vendorNav.dashboard', path: '/vendor/dashboard', icon: LayoutDashboard },
+  { labelKey: 'vendorNav.products', path: '/vendor/products', icon: Package },
+  { labelKey: 'vendorNav.inventory', path: '/vendor/inventory', icon: BarChart3 },
+  { labelKey: 'vendorNav.orders', path: '/vendor/orders', icon: ShoppingBag },
+  { labelKey: 'vendorNav.abandoned', path: '/vendor/abandoned', icon: ShoppingCart },
+  { labelKey: 'vendorNav.reports', path: '/vendor/reports', icon: TrendingUp },
+  { labelKey: 'vendorNav.team', path: '/vendor/team', icon: Users },
+  { labelKey: 'vendorNav.messages', path: '/vendor/messages', icon: MessageSquare },
+  { labelKey: 'vendorNav.delivery', icon: Truck, children: [
+    { labelKey: 'vendorNav.deliveryCompanies', path: '/vendor/delivery', icon: Truck, exact: true },
+    { labelKey: 'vendorNav.deliveryRates', path: '/vendor/delivery/rates', icon: Coins },
+  ]},
+  { labelKey: 'vendorNav.subscription', path: '/vendor/subscription', icon: CreditCard },
+  { labelKey: 'vendorNav.integrations', path: '/vendor/integrations', icon: Plug },
+  { labelKey: 'vendorNav.settings', path: '/vendor/settings', icon: Store },
+]
 
 export default function VendorLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -37,7 +41,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   const { t } = useTranslation()
   const location = useLocation()
   const isOrdersStaff = useAuth((s) => s.isOrdersStaff())
-  const navItems = isOrdersStaff ? STAFF_NAV_ITEMS : NAV_ITEMS
+
 
   // تحديث حالة الموافقة من الخادم — النسخة المحفوظة محلياً (localStorage)
   useEffect(() => {
@@ -46,28 +50,27 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // بنود الشريط الجانبي — مترجمة حسب اللغة الحالية
-  const NAV_ITEMS: (SidebarNavItem | SidebarNavGroup)[] = [
-    { label: t('vendorNav.dashboard'), path: '/vendor/dashboard', icon: LayoutDashboard },
-    { label: t('vendorNav.products'), path: '/vendor/products', icon: Package },
-    { label: t('vendorNav.inventory'), path: '/vendor/inventory', icon: BarChart3 },
-    { label: t('vendorNav.orders'), path: '/vendor/orders', icon: ShoppingBag },
-    { label: t('vendorNav.abandoned'), path: '/vendor/abandoned', icon: ShoppingCart },
-    { label: t('vendorNav.reports'), path: '/vendor/reports', icon: TrendingUp },
-    { label: t('vendorNav.team'), path: '/vendor/team', icon: Users },
-    { label: t('vendorNav.messages'), path: '/vendor/messages', icon: MessageSquare },
-    {
-      label: t('vendorNav.delivery'),
-      icon: Truck,
-      children: [
-        { label: t('vendorNav.deliveryCompanies'), path: '/vendor/delivery', icon: Truck, exact: true },
-        { label: t('vendorNav.deliveryRates'), path: '/vendor/delivery/rates', icon: Coins },
-      ],
-    },
-    { label: t('vendorNav.subscription'), path: '/vendor/subscription', icon: CreditCard },
-    { label: t('vendorNav.integrations'), path: '/vendor/integrations', icon: Plug },
-    { label: t('vendorNav.settings'), path: '/vendor/settings', icon: Store },
-  ]
+  // بنود الشريط الجانبي — التسميات تُحل حسب اللغة الحالية
+  const translateNav = (items: (NavDef | NavGroupDef)[]): (SidebarNavItem | SidebarNavGroup)[] =>
+    items.map(item =>
+      'children' in item
+        ? { label: t(item.labelKey), icon: item.icon, children: item.children.map(c => ({ label: t(c.labelKey), path: c.path, icon: c.icon, exact: c.exact })) }
+        : { label: t(item.labelKey), path: item.path, icon: item.icon, exact: item.exact },
+    )
+  const navItems = isOrdersStaff
+    ? [{ label: t('vendorNav.orders'), path: '/vendor/orders', icon: ShoppingBag } as SidebarNavItem]
+    : translateNav(NAV_ITEMS_DEF)
+  const navLabel = (pathname: string): string => {
+    for (const item of NAV_ITEMS_DEF) {
+      if ('children' in item) {
+        const child = item.children.find(c => c.path === pathname)
+        if (child) return t(child.labelKey)
+      } else if (item.path === pathname) {
+        return t(item.labelKey)
+      }
+    }
+    return t('vendorNav.dashboard')
+  }
 
   // جلب Pixel ID من إعدادات المتجر
   useEffect(() => {
@@ -101,7 +104,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
   }, [location.pathname])
 
   return (
-    <div className="min-h-screen bg-slate-50 flex" dir="rtl">
+    <div className="min-h-screen bg-slate-50 flex">
       {/* Sidebar موحد — يستجيب لرابط الصفحة الحالي تلقائياً */}
       <Sidebar
         theme="dzorai"
@@ -160,7 +163,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
             <Link to="/vendor/dashboard" className="hover:text-slate-200">{t('vendorNav.vendor')}</Link>
             <ChevronRight size={14} className="rotate-180" />
             <span className="text-slate-100 font-medium">
-              {findNavLabel(location.pathname)}
+              {navLabel(location.pathname)}
             </span>
           </div>
           <Link to="/products" className="text-sm text-slate-300 hover:text-[#FFB25A] hover:underline hidden md:block transition-colors">← المتجر</Link>

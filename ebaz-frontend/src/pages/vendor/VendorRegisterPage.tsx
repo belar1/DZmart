@@ -4,7 +4,6 @@ import { Store, User, Lock, Eye, EyeOff, Mail, AlertCircle, CheckCircle, Globe, 
 import { useAuth } from '../../store/authStore'
 import api from '../../lib/api'
 import { useTranslation } from 'react-i18next'
-import LanguageSwitcher from '../../components/ui/language-switcher'
 
 function slugify(text: string) {
   return text
@@ -85,7 +84,7 @@ export default function VendorRegisterPage() {
   // Success state
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4" dir="rtl">
+      <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4">
         <div className="bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-2xl shadow-black/50 ring-1 ring-white/12 p-10 max-w-md w-full text-center">
           <div className="w-24 h-24 bg-emerald-500/15 ring-1 ring-emerald-400/30 rounded-full flex items-center justify-center mx-auto mb-5">
             <CheckCircle size={52} className="text-emerald-400" />
@@ -102,7 +101,7 @@ export default function VendorRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4 py-12" dir="rtl">
+    <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4 py-12">
       <div className="w-full max-w-lg">
         <div className="bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-2xl shadow-black/50 ring-1 ring-white/12 p-8">
           {/* الشعار + العنوان جنباً إلى جنب — بطاقة أقصر */}
@@ -112,7 +111,6 @@ export default function VendorRegisterPage() {
               <h1 className="text-xl font-extrabold text-white">{t('auth.vendorRegister.title')}</h1>
               <p className="text-slate-400 text-sm">{t('auth.vendorRegister.subtitle')}</p>
             </div>
-            <div className="ms-auto"><LanguageSwitcher /></div>
           </div>
 
           {error && (

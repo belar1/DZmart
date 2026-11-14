@@ -125,7 +125,7 @@ export default function VendorDeliveryPage() {
 
   return (
     <VendorLayout>
-      <div className="space-y-6" dir="rtl">
+      <div className="space-y-6">
 
         {/* Header */}
         <div>
@@ -278,7 +278,7 @@ export default function VendorDeliveryPage() {
 
       {/* Modal — شادكن Dialog */}
       {activeModal && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" dir="rtl">
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <Card className="w-full max-w-md overflow-hidden">
             {/* Modal Header */}
             <div className="bg-gradient-to-l from-primary/5 to-primary/10 px-6 py-5 border-b border-primary/10 flex items-center gap-3">

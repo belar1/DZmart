@@ -4,7 +4,6 @@ import { User, Lock, Eye, EyeOff, Mail, AlertCircle, CheckCircle } from 'lucide-
 import { useAuth } from '../store/authStore'
 import api from '../lib/api'
 import { useTranslation } from 'react-i18next'
-import LanguageSwitcher from '../components/ui/language-switcher'
 
 // Customer registration page component
 export default function RegisterPage() {
@@ -78,7 +77,7 @@ export default function RegisterPage() {
   // Success state after registration
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4" dir="rtl">
+      <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4">
         <div className="bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-2xl shadow-black/50 ring-1 ring-white/12 p-10 max-w-md w-full text-center">
           <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
             <CheckCircle size={52} className="text-green-500" />
@@ -98,7 +97,7 @@ export default function RegisterPage() {
   // المسجل من قبل (عند تحميل الصفحة) يُحوَّل مباشرة — بعد كل الخطافات التزاماً بقواعد React
   if (isLoggedIn()) return <Navigate to="/" replace />
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4 py-12" dir="rtl">
+    <div className="min-h-screen bg-gradient-to-br from-[#1B2436] via-[#151D2E] to-[#0F1622] flex items-center justify-center p-4 py-12">
       <div className="w-full max-w-lg">
         <div className="bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-2xl shadow-black/50 ring-1 ring-white/12 p-8">
           <div className="flex items-center justify-between gap-4 mb-6 pb-5 border-b border-white/10">
