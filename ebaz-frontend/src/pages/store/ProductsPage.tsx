@@ -4,6 +4,7 @@ import { ShoppingCart, Search, Store, SlidersHorizontal, X, ChevronDown, Check, 
 import { useCart } from '../../store/cartStore'
 import ProductCardImage from '../../components/store/ProductCardImage'
 import api from '../../lib/api'
+import { useTranslation } from 'react-i18next'
 
 // عرض بائع متاح كما يرجعه ProductListSerializer
 interface SupplierOffer {
@@ -29,28 +30,29 @@ interface StoreProduct {
 }
 
 const SORT_OPTIONS = [
-  { value: 'newest', label: 'الأحدث' },
-  { value: 'price_asc', label: 'الأرخص أولاً' },
-  { value: 'price_desc', label: 'الأغلى أولاً' },
+  { value: 'newest', key: 'products.sortNewest' },
+  { value: 'price_asc', key: 'products.sortPriceAsc' },
+  { value: 'price_desc', key: 'products.sortPriceDesc' },
 ]
 
 export default function ProductsPage() {
   const [searchParams] = useSearchParams()
   const [search, setSearch] = useState(searchParams.get('search') || '')
-  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'الكل')
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || t('products.all'))
   const [sortBy, setSortBy] = useState('newest')
   const [priceRange, setPriceRange] = useState([0, 100000])
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [sortOpen, setSortOpen] = useState(false)
   // الأقسام من لوحة الإدارة — 'الكل' ثابتة في الأعلى
-  const [categories, setCategories] = useState<string[]>(['الكل'])
+  const [categories, setCategories] = useState<string[]>([t('products.all')])
   const [products, setProducts] = useState<StoreProduct[]>([])
   const [loading, setLoading] = useState(true)
   const { addItem } = useCart()
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
   useEffect(() => {
-    setSelectedCategory(searchParams.get('category') || 'الكل');
+    setSelectedCategory(searchParams.get('category') || t('products.all'));
   }, [searchParams]);
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export default function ProductsPage() {
       .then((res) => {
         const list = Array.isArray(res.data) ? res.data : res.data?.results
         if (Array.isArray(list)) {
-          setCategories(['الكل', ...list.map((c: { name: string }) => c.name)])
+          setCategories([t('products.all'), ...list.map((c: { name: string }) => c.name)])
         }
       })
       .catch(() => {})
@@ -79,7 +81,7 @@ export default function ProductsPage() {
 
   let filtered = products
     .filter(p => p.min_price !== null) // متوفر لدى بائع واحد على الأقل
-    .filter(p => selectedCategory === 'الكل' || p.category_name === selectedCategory)
+    .filter(p => selectedCategory === t('products.all') || p.category_name === selectedCategory)
     .filter(p => !search || p.name.toLowerCase().includes(search.toLowerCase()) || (p.category_name || '').includes(search))
     .filter(p => { const pr = priceOf(p); return !isNaN(pr) && pr >= priceRange[0] && pr <= priceRange[1] })
 
@@ -90,7 +92,7 @@ export default function ProductsPage() {
   const filterControls = (
     <>
       <div className="mb-6">
-        <h4 className="text-sm font-semibold text-gray-700 mb-3">الأقسام</h4>
+        <h4 className="text-sm font-semibold text-gray-700 mb-3">{t('products.categories')}</h4>
         <div className="space-y-1">
           {categories.map(cat => (
             <button key={cat} onClick={() => setSelectedCategory(cat)}
@@ -102,7 +104,7 @@ export default function ProductsPage() {
       </div>
 
       <div>
-        <h4 className="text-sm font-semibold text-gray-700 mb-3">نطاق السعر</h4>
+        <h4 className="text-sm font-semibold text-gray-700 mb-3">{t('products.priceRange')}</h4>
         <div className="text-xs text-gray-500 mb-2 flex justify-between">
           <span>{priceRange[0].toLocaleString('fr-DZ')} دج</span>
           <span>{priceRange[1].toLocaleString('fr-DZ')} دج</span>
@@ -119,14 +121,14 @@ export default function ProductsPage() {
       {/* Header */}
       <div className="bg-white border-b border-gray-200 py-6">
         <div className="container mx-auto px-4">
-          <h1 className="text-2xl font-extrabold text-gray-900 mb-4">جميع المنتجات</h1>
+          <h1 className="text-2xl font-extrabold text-gray-900 mb-4">{t('products.title')}</h1>
           {/* Search bar */}
             <div className="relative max-w-xl">
               <input
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="ابحث عن منتج..."
+                placeholder={t('common.searchPlaceholder')}
                 className="w-full pr-10 pl-10 py-3 bg-gray-100 rounded-xl border-2 border-transparent focus:border-primary focus:bg-white outline-none transition-all"
               />
               <Search className="absolute right-3 top-3.5 text-gray-400" size={20} />
@@ -139,7 +141,7 @@ export default function ProductsPage() {
         {/* Sidebar */}
         <aside className="hidden md:block w-64 shrink-0">
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sticky top-24">
-            <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2"><SlidersHorizontal size={18} /> التصفية</h3>
+            <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2"><SlidersHorizontal size={18} /> {t('products.filter')}</h3>
             {filterControls}
           </div>
         </aside>
@@ -148,17 +150,17 @@ export default function ProductsPage() {
         <main className="flex-1">
           {/* Sort & Filter Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 mb-6 bg-white p-3 md:p-4 rounded-xl border border-gray-100 shadow-sm">
-            <span className="text-sm text-gray-500 shrink-0">{filtered.length} منتج</span>
+            <span className="text-sm text-gray-500 shrink-0">{filtered.length} {t('products.count')}</span>
             <div className="flex items-center gap-2">
               <button onClick={() => setFiltersOpen(true)} className="md:hidden relative flex items-center gap-1.5 text-sm font-medium text-gray-700 bg-gray-100 active:bg-gray-200 px-4 py-2 rounded-full transition">
-                <SlidersHorizontal size={15} /> تصفية
-                {selectedCategory !== 'الكل' && <span className="absolute -top-1 -left-1 w-2.5 h-2.5 bg-primary rounded-full" title={selectedCategory} />}
+                <SlidersHorizontal size={15} /> {t('products.filter')}
+                {selectedCategory !== t('products.all') && <span className="absolute -top-1 -left-1 w-2.5 h-2.5 bg-primary rounded-full" title={selectedCategory} />}
               </button>
               <div className="relative">
                 <button type="button" onClick={() => setSortOpen(!sortOpen)}
                   className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-gray-700 transition ${sortOpen ? 'bg-gray-200' : 'bg-gray-100 hover:bg-gray-200'}`}>
-                  <span className="text-gray-500 hidden md:inline">ترتيب:</span>
-                  {SORT_OPTIONS.find(o => o.value === sortBy)?.label}
+                  <span className="text-gray-500 hidden md:inline">{t('products.sortLabel')}</span>
+                  {t(SORT_OPTIONS.find(o => o.value === sortBy)?.key || '')}
                   <ChevronDown size={14} className={`text-gray-400 transition-transform ${sortOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {sortOpen && (
@@ -198,7 +200,7 @@ export default function ProductsPage() {
           ) : filtered.length === 0 ? (
             <div className="text-center py-24 text-gray-400">
               <Search size={48} className="mx-auto mb-4 opacity-30" />
-              <p className="text-xl font-medium">لا توجد منتجات تطابق بحثك أو القسم المحدد</p>
+              <p className="text-xl font-medium">{t('products.noResults')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
