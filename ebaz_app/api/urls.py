@@ -25,6 +25,7 @@ from ebaz_app.api.views import (
     vendor_subscription,
     vendor_sheet_test,
     customer_follows,
+    geo_reference,
     customer_following_feed,
     vendor_reports,
     site_config,
@@ -149,6 +150,7 @@ urlpatterns = [
 
     # إعدادات الموقع العامة (الفوتر)
     path('site-config/', site_config, name='site-config'),
+    path('geo/reference/', geo_reference, name='geo-reference'),
 
     # فريق البائع (المساعدون)
     path('vendor/team/', vendor_team_list, name='vendor-team-list'),

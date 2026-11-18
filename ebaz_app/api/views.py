@@ -20,6 +20,7 @@ from ebaz_app.models import (
     SuppliedProduct,
     Order, OrderLine, Customer, Follow,
     Advertisement, SupplierStaff,
+    Wilaya, Commune,
 )
 from ebaz_app.api.serializers import (
     SupplierSerializer,
@@ -1019,6 +1020,22 @@ def vendor_subscription(request):
         'days_left': supplier.subscription_days_left,
         'state': supplier.subscription_state,
     })
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def geo_reference(request):
+    """مرجع الجغرافيا للواجهة — الولايات والبلديات بالعربية والفرنسية من جداول المرجع (جسر الشركات).
+    القيم المرسلة من الواجهة تبقى بالعربية — الفرنسية للعرض فقط."""
+    data = []
+    for w in Wilaya.objects.prefetch_related('communes').order_by('code'):
+        data.append({
+            'code': w.code,
+            'name_ar': w.name_ar,
+            'name_fr': w.name_fr,
+            'communes': [{'name_ar': c.name_ar, 'name_fr': c.name_fr} for c in w.communes.all()],
+        })
+    return Response(data)
 
 
 @api_view(['GET'])
