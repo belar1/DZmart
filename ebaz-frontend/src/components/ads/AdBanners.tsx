@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { adTextLabel } from '../../lib/ads'
 import CountdownTimer from './CountdownTimer'
 
 /**
@@ -21,13 +23,15 @@ export interface AdData {
 }
 
 const CTABtn = ({ ad, dark }: { ad: AdData; dark?: boolean }) => {
+  const { t, i18n } = useTranslation()
+  const isRtl = i18n.dir() === 'rtl'
   if (!ad.button_text || !ad.cta_url) return null
   return (
     <Link to={ad.cta_url}
       className={`inline-flex items-center gap-2 py-2.5 px-6 rounded-lg font-bold text-xs sm:text-sm transition-all duration-200 hover:-translate-y-0.5 shadow-md ${dark
         ? 'bg-gray-900 text-white hover:bg-gray-800 shadow-gray-900/20'
         : 'bg-primary text-white hover:bg-primary/90 shadow-primary/25'}`}>
-      {ad.button_text} <span aria-hidden>←</span>
+      {adTextLabel(ad.button_text, t)} <span aria-hidden>{isRtl ? '←' : '→'}</span>
     </Link>
   )
 }
@@ -41,11 +45,11 @@ export function AdCountdownCard({ ad }: { ad: AdData }) {
       {/* صورة الإعلان — مطلقة على أرضية البطاقة يساراً (مرآة المرجع)، خلف النص */}
       {ad.image_url && (
         <img src={ad.image_url} alt={ad.headline || ''}
-          className="mx-auto sm:mx-0 sm:absolute sm:bottom-0 sm:left-3 lg:left-10 w-[150px] h-[185px] sm:w-[210px] sm:h-[260px] lg:w-[255px] lg:h-[315px] object-cover rounded-t-xl drop-shadow-2xl pointer-events-none select-none shrink-0" />
+          className="mx-auto sm:mx-0 sm:absolute sm:bottom-0 sm:end-3 lg:end-10 w-[150px] h-[185px] sm:w-[210px] sm:h-[260px] lg:w-[255px] lg:h-[315px] object-cover rounded-t-xl drop-shadow-2xl pointer-events-none select-none shrink-0" />
       )}
 
       {/* النص — عرض أقصى 422px، لا يمتد فوق الصورة */}
-      <div className="relative max-w-[422px] w-full px-4 pb-4 sm:p-6 lg:p-8 text-center sm:text-right">
+      <div className="relative max-w-[422px] w-full px-4 pb-4 sm:p-6 lg:p-8 text-center sm:text-start">
         {ad.subtitle && (
           <span className="block text-primary font-bold text-xs sm:text-sm mb-2.5">{ad.subtitle}</span>
         )}

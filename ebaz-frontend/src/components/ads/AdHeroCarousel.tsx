@@ -8,7 +8,8 @@ import { AdSlide, AdCountdownCard, type AdData } from './AdBanners'
  * خفيف بلا مكتبات: مؤشر حالة + انتقال انزلاق.
  */
 export default function AdHeroCarousel({ ads }: { ads: AdData[] }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const isRtl = i18n.dir() === 'rtl'
   const [index, setIndex] = useState(0)
   const paused = useRef(false)
   const count = ads.length
@@ -31,7 +32,7 @@ export default function AdHeroCarousel({ ads }: { ads: AdData[] }) {
       onMouseEnter={() => { paused.current = true }}
       onMouseLeave={() => { paused.current = false }}>
       {/* الشرائح — أفقياً: كل إعلان بطاقة بيضاء داخل بطاقة الـHero الداكنة */}
-      <div className="flex transition-transform duration-500 ease-out" style={{ transform: `translateX(${index * 100}%)` }}>
+      <div className="flex transition-transform duration-500 ease-out" style={{ transform: `translateX(${(isRtl ? 1 : -1) * index * 100}%)` }}>
         {ads.map(ad => (
           <div key={ad.id} className="w-full shrink-0 p-0.5">
             {/* الخلفية: صورة تغطي اللون — ثم المحتوى فوقهما */}
@@ -53,12 +54,12 @@ export default function AdHeroCarousel({ ads }: { ads: AdData[] }) {
       {count > 1 && (
         <>
           <button onClick={() => setIndex(i => (i - 1 + count) % count)} aria-label={t('slider.prev')}
-            className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/30 backdrop-blur-sm text-white flex items-center justify-center opacity-75 hover:opacity-100 hover:bg-black/50 transition-all cursor-pointer">
-            <ChevronRight size={17} />
+            className="absolute start-2 sm:start-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/30 backdrop-blur-sm text-white flex items-center justify-center opacity-75 hover:opacity-100 hover:bg-black/50 transition-all cursor-pointer">
+            <ChevronRight size={17} className={isRtl ? '' : 'rotate-180'} />
           </button>
           <button onClick={() => setIndex(i => (i + 1) % count)} aria-label={t('slider.next')}
-            className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/30 backdrop-blur-sm text-white flex items-center justify-center opacity-75 hover:opacity-100 hover:bg-black/50 transition-all cursor-pointer">
-            <ChevronLeft size={17} />
+            className="absolute end-2 sm:end-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/30 backdrop-blur-sm text-white flex items-center justify-center opacity-75 hover:opacity-100 hover:bg-black/50 transition-all cursor-pointer">
+            <ChevronLeft size={17} className={isRtl ? '' : 'rotate-180'} />
           </button>
 
           {/* نقاط الترقيم */}

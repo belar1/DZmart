@@ -183,6 +183,10 @@ const fr = {
     editAddress: 'Modifier l’adresse',
   },
   layout: { closeMenu: 'Fermer le menu', openMenu: 'Ouvrir le menu latéral' },
+  ads: {
+    buyNow: 'Achetez maintenant',
+    browseOffers: 'Parcourez les offres',
+  },
   slider: {
     prev: 'Précédent',
     next: 'Suivant',

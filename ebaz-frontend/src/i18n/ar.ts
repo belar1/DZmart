@@ -184,6 +184,10 @@ const ar = {
     editAddress: 'تعديل العنوان',
   },
   layout: { closeMenu: 'إغلاق القائمة', openMenu: 'فتح القائمة الجانبية' },
+  ads: {
+    buyNow: 'اشتري الآن',
+    browseOffers: 'تصفح العروض',
+  },
   slider: {
     prev: 'السابق',
     next: 'التالي',
