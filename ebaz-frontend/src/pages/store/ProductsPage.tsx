@@ -5,6 +5,7 @@ import { useCart } from '../../store/cartStore'
 import ProductCardImage from '../../components/store/ProductCardImage'
 import api from '../../lib/api'
 import { useTranslation } from 'react-i18next'
+import { categoryLabel } from '../../lib/categories'
 
 // عرض بائع متاح كما يرجعه ProductListSerializer
 interface SupplierOffer {

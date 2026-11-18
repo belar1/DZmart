@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { Package, Plus, Search, Trash2, RefreshCcw, Camera, Image as ImageIcon, CheckCircle, Layers, ChevronDown, Pencil } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { categoryLabel } from '../../lib/categories'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { Card, CardContent } from '../../components/ui/card'
