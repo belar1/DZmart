@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Store, Camera, Pencil, Check, X, AlertCircle, CheckCircle, Loader2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import { useAuth } from '../../store/authStore'
 import api from '../../lib/api'
@@ -11,14 +12,15 @@ import { ImageCropDialog, type PendingCrop } from '../../components/ui/image-cro
 
 // حقول الإعدادات — كل حقل يُعدَّل وحده بأيقونة القلم
 const FIELDS = [
-  { key: 'supplier_name', label: 'اسم البائع', type: 'text', placeholder: 'مثلاً: متجر الحر', hint: 'اسمك في سجلات المنصة — يتحدث تلقائياً في صفحات الإدارة.' },
-  { key: 'public_name', label: 'الاسم العلني للمتجر', type: 'text', placeholder: 'مثلاً: متجر التقنية الحديثة', hint: 'هذا هو الاسم الذي سيظهر للعملاء في واجهة المتجر.' },
-  { key: 'description', label: 'وصف المتجر', type: 'textarea', placeholder: 'اكتب نبذة عن متجرك وما تقدمه للعملاء...', hint: '' },
-  { key: 'email', label: 'البريد الإلكتروني للتواصل', type: 'email', placeholder: 'store@example.com', hint: '' },
-  { key: 'phone', label: 'رقم هاتف المتجر', type: 'tel', placeholder: '05XXXXXXXX', hint: '' },
+  { key: 'supplier_name', labelKey: 'vendorSet.supplierName', phKey: 'vendorSet.supplierNamePh', hintKey: 'vendorSet.supplierNameHint', type: 'text' },
+  { key: 'public_name', labelKey: 'vendorSet.publicName', phKey: 'vendorSet.publicNamePh', hintKey: 'vendorSet.publicNameHint', type: 'text' },
+  { key: 'description', labelKey: 'vendorSet.description', phKey: 'vendorSet.descriptionPh', hintKey: '', type: 'textarea' },
+  { key: 'email', labelKey: 'vendorSet.email', phKey: 'settings.emailPh', hintKey: '', type: 'email' },
+  { key: 'phone', labelKey: 'vendorSet.phone', phKey: 'settings.phonePh', hintKey: '', type: 'tel' },
 ] as const
 
 export default function VendorSettingsPage() {
+  const { t } = useTranslation()
   const { user, setUser } = useAuth()
   const [savingField, setSavingField] = useState<string | null>(null)
   const [editField, setEditField] = useState<string | null>(null)
@@ -40,7 +42,7 @@ export default function VendorSettingsPage() {
       src: URL.createObjectURL(file),
       aspect: kind === 'logo' ? 1 : 3,
       shape: kind === 'logo' ? 'circle' : 'rect',
-      title: kind === 'logo' ? 'تحديد الشعار' : 'تحديد الغلاف',
+      title: kind === 'logo' ? t('vendorSet.logoTitle') : t('vendorSet.coverTitle'),
     })
   }
 
@@ -81,10 +83,10 @@ export default function VendorSettingsPage() {
         logo_url: res.data.logo_url || '',
         cover_image_url: res.data.cover_image_url || '',
       })
-      setMessage({ type: 'success', text: kind === 'logo' ? 'تم تحديث الشعار — يظهر الآن في رأس صفحة متجرك' : 'تم تحديث الغلاف — يظهر الآن أعلى صفحة متجرك' })
+      setMessage({ type: 'success', text: kind === 'logo' ? t('vendorSet.logoUpdated') : t('vendorSet.coverUpdated') })
     } catch (err) {
       const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error
-      setMessage({ type: 'error', text: msg || 'تعذر رفع الصورة — حاول مجدداً' })
+      setMessage({ type: 'error', text: msg || t('vendorSet.uploadError') })
     } finally {
       setUploading(null)
     }
@@ -110,10 +112,10 @@ export default function VendorSettingsPage() {
         setUser({ ...user, supplier_name: form[key] })
       }
       setEditField(null)
-      setMessage({ type: 'success', text: 'تم الحفظ بنجاح' })
+      setMessage({ type: 'success', text: t('vendorSet.saved') })
     } catch (err) {
       const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error
-      setMessage({ type: 'error', text: msg || 'حدث خطأ أثناء الحفظ' })
+      setMessage({ type: 'error', text: msg || t('vendorSet.saveError') })
     } finally {
       setSavingField(null)
     }
@@ -123,8 +125,8 @@ export default function VendorSettingsPage() {
     <VendorLayout>
       <div className="max-w-4xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-2xl font-extrabold text-foreground">إعدادات المتجر</h1>
-          <p className="text-muted-foreground mt-1">انقر على القلم بجانب أي حقل لتعديله</p>
+          <h1 className="text-2xl font-extrabold text-foreground">{t('vendorSet.title')}</h1>
+          <p className="text-muted-foreground mt-1">{t('settings.sub')}</p>
         </div>
 
         {message && (
@@ -148,7 +150,7 @@ export default function VendorSettingsPage() {
         <Card className="mb-6 shadow-sm hover:shadow-md transition-shadow">
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Camera size={20} className="text-primary" /> الهوية البصرية
+              <Camera size={20} className="text-primary" /> {t('vendorSet.visualIdentity')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -166,7 +168,7 @@ export default function VendorSettingsPage() {
                     {uploading === 'logo'
                       ? <Loader2 size={30} className="animate-spin" />
                       : identity.logo_url
-                        ? <img src={identity.logo_url} alt="الشعار" className="w-full h-full object-cover" />
+                        ? <img src={identity.logo_url} alt={t('vendorSet.logoLabel')} className="w-full h-full object-cover" />
                         : <Store size={42} />}
                   </div>
                   <button
@@ -178,8 +180,8 @@ export default function VendorSettingsPage() {
                   </button>
                 </div>
                 <div>
-                  <div className="font-bold text-foreground text-sm">شعار المتجر</div>
-                  <p className="text-xs text-muted-foreground mt-1">دائري — مربع 512×512 على الأقل</p>
+                  <div className="font-bold text-foreground text-sm">{t('vendorSet.logoLabel')}</div>
+                  <p className="text-xs text-muted-foreground mt-1">{t('vendorSet.logoHint')}</p>
                 </div>
               </div>
 
@@ -196,7 +198,7 @@ export default function VendorSettingsPage() {
                     {uploading === 'cover_image'
                       ? <Loader2 size={28} className="animate-spin" />
                       : identity.cover_image_url
-                        ? <img src={identity.cover_image_url} alt="الغلاف" className="w-full h-full object-cover" />
+                        ? <img src={identity.cover_image_url} alt={t('vendorSet.coverLabel')} className="w-full h-full object-cover" />
                         : <Camera size={34} />}
                   </div>
                   <button
@@ -208,8 +210,8 @@ export default function VendorSettingsPage() {
                   </button>
                 </div>
                 <div>
-                  <div className="font-bold text-foreground text-sm">صورة الغلاف</div>
-                  <p className="text-xs text-muted-foreground mt-1">الخلفية العريضة — عريضة 1200×400 على الأقل</p>
+                  <div className="font-bold text-foreground text-sm">{t('vendorSet.coverLabel')}</div>
+                  <p className="text-xs text-muted-foreground mt-1">{t('vendorSet.coverHint')}</p>
                 </div>
               </div>
             </div>
@@ -220,7 +222,7 @@ export default function VendorSettingsPage() {
         <Card className="shadow-sm hover:shadow-md transition-shadow">
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Store size={20} className="text-primary" /> معلومات المتجر
+              <Store size={20} className="text-primary" /> {t('vendorSet.infoCard')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -237,7 +239,7 @@ export default function VendorSettingsPage() {
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <div className="text-sm font-medium text-muted-foreground">{f.label}</div>
+                      <div className="text-sm font-medium text-muted-foreground">{t(f.labelKey)}</div>
                       <div className="flex items-center gap-1.5">
                         {editing ? (
                           <>
@@ -246,7 +248,7 @@ export default function VendorSettingsPage() {
                               variant="ghost"
                               onClick={() => saveField(f.key)}
                               disabled={savingField === f.key}
-                              title="حفظ"
+                              title={t('common.save')}
                               className="h-8 w-8 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700 transition-all"
                             >
                               {savingField === f.key ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
@@ -255,7 +257,7 @@ export default function VendorSettingsPage() {
                               size="icon"
                               variant="ghost"
                               onClick={() => cancelEdit(f.key)}
-                              title="إلغاء"
+                              title={t('common.cancel')}
                               className="h-8 w-8 bg-destructive/10 text-destructive hover:bg-destructive/20 transition-all"
                             >
                               <X size={15} />
@@ -266,7 +268,7 @@ export default function VendorSettingsPage() {
                             size="icon"
                             variant="ghost"
                             onClick={() => startEdit(f.key)}
-                            title="تعديل"
+                            title={t('settings.edit')}
                             className="h-8 w-8 text-primary hover:bg-primary/10 hover:text-primary transition-all"
                           >
                             <Pencil size={15} />
@@ -282,7 +284,7 @@ export default function VendorSettingsPage() {
                           rows={3}
                           value={form[f.key]}
                           onChange={e => setForm({ ...form, [f.key]: e.target.value })}
-                          placeholder={f.placeholder}
+                          placeholder={t(f.phKey)}
                           className="border-primary/40 focus-visible:ring-primary/30 bg-background mt-1 resize-none"
                         />
                       ) : (
@@ -292,16 +294,16 @@ export default function VendorSettingsPage() {
                           value={form[f.key]}
                           onChange={e => setForm({ ...form, [f.key]: e.target.value })}
                           onKeyDown={e => { if (e.key === 'Enter') saveField(f.key) }}
-                          placeholder={f.placeholder}
+                          placeholder={t(f.phKey)}
                           className="border-primary/40 focus-visible:ring-primary/30 bg-background mt-1 h-10"
                         />
                       )
                     ) : (
                       <div className="text-base text-foreground whitespace-pre-wrap break-words mt-1 py-2">
-                        {value || <span className="text-muted-foreground/60 italic">غير محدد</span>}
+                        {value || <span className="text-muted-foreground/60 italic">{t('vendorSet.notSet')}</span>}
                       </div>
                     )}
-                    {f.hint && <div className="text-xs text-muted-foreground mt-2 leading-relaxed">{f.hint}</div>}
+                    {f.hintKey && <div className="text-xs text-muted-foreground mt-2 leading-relaxed">{t(f.hintKey)}</div>}
                   </div>
                 )
               })}
