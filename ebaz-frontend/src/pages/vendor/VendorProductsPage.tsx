@@ -666,17 +666,17 @@ export default function VendorProductsPage() {
                           <div className="grid grid-cols-[70px_1fr_1fr_40px_36px] gap-2 text-[11px] font-bold text-gray-400 px-1">
                             <span>{t('vendorProd.colTierQty')}</span><span>{t('vendorProd.colTierPrice')}</span><span>{t('vendorProd.colTierSaving')}</span><span className="text-center">{t('vendorProd.colTierBadge')}</span><span />
                           </div>
-                          {tiers.map((t, i) => {
-                            const qty = parseInt(t.quantity) || 0
-                            const price = parseFloat(t.price) || 0
+                          {tiers.map((tier, i) => {
+                            const qty = parseInt(tier.quantity) || 0
+                            const price = parseFloat(tier.price) || 0
                             const unitTotal = qty * (parseFloat(form.price) || 0)
                             const savings = qty > 0 && price > 0 ? Math.max(unitTotal - price, 0) : 0
                             const pct = qty > 0 && unitTotal > 0 && savings > 0 ? Math.round((savings / unitTotal) * 100) : 0
                             return (
                               <div key={i} className="grid grid-cols-[70px_1fr_1fr_40px_36px] gap-2 items-center">
-                                <Input type="number" min={1} value={t.quantity}
+                                <Input type="number" min={1} value={tier.quantity}
                                   onChange={e => updateTier(i, { quantity: e.target.value })} placeholder={String(i + 2)} className="h-10 text-sm" />
-                                <Input type="number" min={0} value={t.price}
+                                <Input type="number" min={0} value={tier.price}
                                   onChange={e => updateTier(i, { price: e.target.value })} placeholder="150" className="h-10 text-sm" />
                                 <div className="text-xs font-bold text-center">
                                   {savings > 0
@@ -685,7 +685,7 @@ export default function VendorProductsPage() {
                                 </div>
                                 <div className="flex justify-center">
                                   <input type="radio" name="most_popular_tier" className="w-4 h-4 accent-primary cursor-pointer"
-                                    checked={t.is_most_popular} onChange={() => {
+                                    checked={tier.is_most_popular} onChange={() => {
                                       // شارة واحدة فقط — النقر يعيد توزيعها
                                       setTiers(tiers.map((x, j) => ({ ...x, is_most_popular: j === i })))
                                     }} title={t('vendorProd.mostPopularTitle')} />

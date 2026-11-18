@@ -7,13 +7,14 @@ import { MapPin, ChevronDown, Search, Check } from 'lucide-react'
  * مشتركة بين صفحة المنتج وصفحة السلة — بنمط بطاقة الحقل الرمادية.
  */
 export default function SearchSelect({
-  const { t } = useTranslation() value, onChange, options, placeholder, disabled }: {
+  value, onChange, options, placeholder, disabled }: {
   value: string
   onChange: (v: string) => void
   options: string[]
   placeholder: string
   disabled?: boolean
 }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const ref = useRef<HTMLDivElement>(null)
