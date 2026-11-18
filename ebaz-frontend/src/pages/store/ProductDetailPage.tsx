@@ -7,6 +7,7 @@ import { useAbandonTracking } from '../../lib/abandonment'
 import { resolveLineTotal, perPiecePrice } from '../../lib/pricing'
 import SearchSelect from '../../components/ui/search-select'
 import api from '../../lib/api'
+import { useTranslation } from 'react-i18next'
 
 // عرض البائع كما يرجعه ProductDetailSerializer — مرتب من الأرخص
 interface QuantityTier {
@@ -48,6 +49,7 @@ export default function ProductDetailPage() {
   const [qty, setQty] = useState(1)
   const [addedToCart, setAddedToCart] = useState(false)
   const { addItem } = useCart()
+  const { t } = useTranslation()
 
   // نموذج الطلب المباشر — منفصل تماماً عن مسار السلة
   const [step, setStep] = useState<'view' | 'success'>('view')
@@ -123,8 +125,8 @@ export default function ProductDetailPage() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="text-center">
         <Package size={64} className="mx-auto mb-4 text-gray-300" />
-        <h2 className="text-2xl font-bold text-gray-600 mb-2">المنتج غير موجود</h2>
-        <Link to="/products" className="text-primary hover:underline">العودة للمنتجات</Link>
+        <h2 className="text-2xl font-bold text-gray-600 mb-2">{t('detail.notFound')}</h2>
+        <Link to="/products" className="text-primary hover:underline">{t('detail.backToProducts')}</Link>
       </div>
     </div>
   )
@@ -158,7 +160,7 @@ export default function ProductDetailPage() {
     e.preventDefault()
     // صيغة شركات التوصيل: 10 أرقام محلية تبدأ بـ 05/06/07
     if (!/^0[5-7]\d{8}$/.test(orderForm.phone)) {
-      setPhoneError('رقم غير صحيح — أدخل 10 أرقام تبدأ بـ 05 أو 06 أو 07')
+      setPhoneError(t('detail.phoneErr'))
       return
     }
     if (!offer) return
@@ -187,7 +189,7 @@ export default function ProductDetailPage() {
           .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join('، ') : v}`)
           .join(' | ')
       }
-      alert('تعذر إرسال الطلب' + (msg ? ':\n' + msg : ' — حاول مرة أخرى'))
+      alert(t('detail.orderErr') + (msg ? ':\n' + msg : ''))
     } finally {
       setPlacing(false)
     }
@@ -202,13 +204,13 @@ export default function ProductDetailPage() {
           <div className="w-24 h-24 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-green-200">
             <Check size={48} className="text-white" strokeWidth={3} />
           </div>
-          <h1 className="text-3xl font-extrabold text-gray-900 mb-3">تم استلام طلبك!</h1>
-          <p className="text-gray-500 text-lg mb-2">شكراً لطلب {product.name}</p>
-          <p className="text-gray-400 text-sm mb-8">الكمية: {qty} — الدفع عند الاستلام</p>
+          <h1 className="text-3xl font-extrabold text-gray-900 mb-3">{t('detail.successTitle')}</h1>
+          <p className="text-gray-500 text-lg mb-2">{t('detail.thanks')} {product.name}</p>
+          <p className="text-gray-400 text-sm mb-8">{t('detail.codNote')} {qty} — {t('detail.codPay')}</p>
           <div className="bg-gray-50 rounded-2xl p-4 mb-8 text-sm text-gray-600 space-y-2">
             <div className="flex items-center gap-2">
               <Phone size={16} className="text-primary" />
-              <span>سنتصل بك للتأكيد على: <strong dir="ltr">{orderForm.phone}</strong></span>
+              <span>{t('detail.callConfirm')} <strong dir="ltr">{orderForm.phone}</strong></span>
             </div>
             <div className="flex items-center gap-2">
               <MapPin size={16} className="text-primary" />
@@ -217,10 +219,10 @@ export default function ProductDetailPage() {
           </div>
           <div className="flex gap-3">
             <Link to="/" className="flex-1 py-3 border-2 border-gray-200 text-gray-700 rounded-xl font-bold hover:border-primary hover:text-primary transition text-center">
-              الرئيسية
+              {t('detail.home')}
             </Link>
             <Link to="/products" className="flex-1 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary/90 transition text-center shadow-lg shadow-primary/25">
-              مواصلة التسوق
+              {t('detail.continueShopping')}
             </Link>
           </div>
         </div>
@@ -236,9 +238,9 @@ export default function ProductDetailPage() {
       <div className="container mx-auto px-4 py-6 max-w-6xl relative pb-28 lg:pb-10">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-sm text-gray-500 mb-6">
-          <Link to="/" className="hover:text-primary transition">الرئيسية</Link>
+          <Link to="/" className="hover:text-primary transition">{t('detail.home')}</Link>
           <ChevronRight size={14} className="rotate-180" />
-          <Link to="/products" className="hover:text-primary transition">المنتجات</Link>
+          <Link to="/products" className="hover:text-primary transition">{t('detail.products')}</Link>
           <ChevronRight size={14} className="rotate-180" />
           <span className="text-gray-800 font-medium truncate max-w-[200px]">{product.name}</span>
         </nav>
@@ -258,7 +260,7 @@ export default function ProductDetailPage() {
               </div>
               {offer?.stock_status === 'low' && (
                 <div className="absolute top-6 right-6 bg-orange-500 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg flex items-center gap-1.5">
-                  <Zap size={13} /> باقي {offer.stock} فقط
+                  <Zap size={13} /> {t('detail.lowStockLeft')} {offer.stock} {t('detail.lowStockRight')}
                 </div>
               )}
             </div>
@@ -279,15 +281,15 @@ export default function ProductDetailPage() {
             <div className="hidden lg:grid grid-cols-3 gap-3">
               <div className="bg-white rounded-2xl border border-gray-100 p-4 text-center shadow-sm">
                 <BadgeCheck size={22} className="text-primary mx-auto mb-2" />
-                <div className="text-xs font-bold text-gray-700">دفع عند الاستلام</div>
+                <div className="text-xs font-bold text-gray-700">{t('detail.cod')}</div>
               </div>
               <div className="bg-white rounded-2xl border border-gray-100 p-4 text-center shadow-sm">
                 <Truck size={22} className="text-primary mx-auto mb-2" />
-                <div className="text-xs font-bold text-gray-700">توصيل سريع</div>
+                <div className="text-xs font-bold text-gray-700">{t('detail.fastDelivery')}</div>
               </div>
               <div className="bg-white rounded-2xl border border-gray-100 p-4 text-center shadow-sm">
                 <RotateCcw size={22} className="text-primary mx-auto mb-2" />
-                <div className="text-xs font-bold text-gray-700">تأكيد هاتفي</div>
+                <div className="text-xs font-bold text-gray-700">{t('detail.phoneConfirm')}</div>
               </div>
             </div>
           </div>
@@ -304,11 +306,11 @@ export default function ProductDetailPage() {
                 {offer && (
                   <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full ${offer.stock_status === 'low' ? 'bg-orange-50 text-orange-600' : 'bg-emerald-50 text-emerald-600'}`}>
                     <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${offer.stock_status === 'low' ? 'bg-orange-500' : 'bg-emerald-500'}`} />
-                    {offer.stock_status === 'low' ? 'مخزون محدود' : 'متوفر الآن'}
+                    {offer.stock_status === 'low' ? t('detail.lowStock') : t('detail.inStock')}
                   </span>
                 )}
                 {!offer && (
-                  <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-red-50 text-red-500">غير متوفر حالياً</span>
+                  <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-red-50 text-red-500">{t('detail.outOfStock')}</span>
                 )}
               </div>
 
@@ -317,7 +319,7 @@ export default function ProductDetailPage() {
               {offer && (
                 <div className="flex items-center gap-1.5 text-sm text-gray-400 mb-5">
                   <Store size={14} />
-                  <span>يباع بواسطة <span className="font-semibold text-gray-600">{offer.supplier_name}</span></span>
+                  <span>{t('detail.soldBy')} <span className="font-semibold text-gray-600">{offer.supplier_name}</span></span>
                 </div>
               )}
 
@@ -338,9 +340,9 @@ export default function ProductDetailPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-lg font-extrabold flex items-center gap-2">
-                    <Zap size={19} /> اطلب الآن
+                    <Zap size={19} /> {t('detail.orderNow')}
                   </h2>
-                  <p className="text-white/80 text-xs mt-0.5">املأ البيانات وسنتصل بك للتأكيد — الدفع عند الاستلام</p>
+                  <p className="text-white/80 text-xs mt-0.5">{t('detail.orderBarSub')}</p>
                 </div>
                 <ShieldCheck size={32} className="text-white/40" />
               </div>
@@ -350,7 +352,7 @@ export default function ProductDetailPage() {
             <div className="px-6 md:px-7">
               <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
                 <div>
-                  <div className="text-xs text-gray-400 mb-1">السعر</div>
+                  <div className="text-xs text-gray-400 mb-1">{t('detail.price')}</div>
                   <div className="flex items-baseline gap-2">
                     <span className="text-4xl font-extrabold text-primary tracking-tight">
                       {offer ? price.toLocaleString('fr-DZ') : '—'}
@@ -359,7 +361,7 @@ export default function ProductDetailPage() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-gray-400 mb-1 text-center">الكمية</div>
+                  <div className="text-xs text-gray-400 mb-1 text-center">{t('detail.qty')}</div>
                   <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-full p-1 shadow-sm">
                     <button type="button" onClick={() => setQty(qty + 1)}
                       className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-primary hover:text-white transition text-gray-600">
@@ -383,16 +385,16 @@ export default function ProductDetailPage() {
                 <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-3">
                   <div className="flex items-center gap-2.5 mb-1">
                     <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">⚡</span>
-                    <h3 className="font-extrabold text-gray-800 text-sm">العرض</h3>
+                    <h3 className="font-extrabold text-gray-800 text-sm">{t('detail.offerTitle')}</h3>
                     <div className="flex-1 h-px bg-gray-100" />
                   </div>
                   {offer!.quantity_tiers!.map(t => {
                     const selected = qty === t.quantity
                     const oldTotal = Number(offer!.price) * t.quantity
                     const savings = Number(t.savings)
-                    const label = t.quantity === 1 ? 'قطعة واحدة'
-                      : t.quantity === 2 ? 'قطعتان'
-                      : `${t.quantity} قطع`
+                    const label = t.quantity === 1 ? t('detail.onePiece')
+                      : t.quantity === 2 ? t('detail.twoPieces')
+                      : `${t.quantity} ${t('detail.pieces')}`
                     return (
                       <label key={t.quantity}
                         className={`flex items-center gap-3 py-3.5 px-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${selected
@@ -407,11 +409,11 @@ export default function ProductDetailPage() {
                         <span className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
                           <span className="font-extrabold text-sm text-gray-900">{label}</span>
                           {t.is_most_popular && (
-                            <span className="bg-primary text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-sm">الأكثر طلباً</span>
+                            <span className="bg-primary text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-sm">{t('detail.mostPopular')}</span>
                           )}
                           {savings > 0 && (
                             <span className="bg-primary/10 text-primary text-[10px] font-extrabold px-2.5 py-1 rounded-full" dir="ltr">
-                              وفّر {savings.toLocaleString('fr-DZ')} دج
+                              {t('detail.save')} {savings.toLocaleString('fr-DZ')} دج
                             </span>
                           )}
                         </span>
@@ -425,7 +427,7 @@ export default function ProductDetailPage() {
                             {Number(t.price).toLocaleString('fr-DZ')} دج
                           </span>
                           <span className="block text-[10px] text-gray-400 mt-0.5" dir="ltr">
-                            ≈ {perPiecePrice(Number(t.price), t.quantity).toLocaleString('fr-DZ')} دج / القطعة
+                            ≈ {perPiecePrice(Number(t.price), t.quantity).toLocaleString('fr-DZ')} دج {t('detail.perPiece')}
                           </span>
                         </span>
                       </label>
@@ -438,7 +440,7 @@ export default function ProductDetailPage() {
               <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-5">
                 <div className="flex items-center gap-2.5 mb-1">
                   <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">1</span>
-                  <h3 className="font-extrabold text-gray-800 text-sm">بيانات التواصل</h3>
+                  <h3 className="font-extrabold text-gray-800 text-sm">{t('detail.contactInfo')}</h3>
                   <div className="flex-1 h-px bg-gray-100" />
                 </div>
 
@@ -446,12 +448,12 @@ export default function ProductDetailPage() {
                   <div className="relative">
                     <User size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                     <input required value={orderForm.first_name} onChange={e => setOrderForm({ ...orderForm, first_name: e.target.value })}
-                      className={inputCls} placeholder="الاسم الأول" />
+                      className={inputCls} placeholder={t('detail.firstName')} />
                   </div>
                   <div className="relative">
                     <User size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                     <input required value={orderForm.last_name} onChange={e => setOrderForm({ ...orderForm, last_name: e.target.value })}
-                      className={inputCls} placeholder="اللقب" />
+                      className={inputCls} placeholder={t('detail.lastName')} />
                   </div>
                 </div>
 
@@ -468,7 +470,7 @@ export default function ProductDetailPage() {
                       <span className="w-1 h-1 rounded-full bg-red-500" /> {phoneError}
                     </p>
                   ) : (
-                    <p className="text-[11px] text-gray-400 mt-1.5">10 أرقام تبدأ بـ 05 / 06 / 07 — سنتصل بك على هذا الرقم</p>
+                    <p className="text-[11px] text-gray-400 mt-1.5">{t('detail.phoneHint')}</p>
                   )}
                 </div>
               </div>
@@ -477,7 +479,7 @@ export default function ProductDetailPage() {
               <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-5">
                 <div className="flex items-center gap-2.5 mb-1">
                   <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">2</span>
-                  <h3 className="font-extrabold text-gray-800 text-sm">عنوان التسليم</h3>
+                  <h3 className="font-extrabold text-gray-800 text-sm">{t('detail.deliveryAddress')}</h3>
                   <div className="flex-1 h-px bg-gray-100" />
                 </div>
 
@@ -487,13 +489,13 @@ export default function ProductDetailPage() {
                     value={orderForm.wilaya}
                     onChange={w => setOrderForm({ ...orderForm, wilaya: w, city: '' })}
                     options={Object.keys(ALGERIA_CITIES)}
-                    placeholder="الولاية"
+                    placeholder={t('detail.wilaya')}
                   />
                   <SearchSelect
                     value={orderForm.city}
                     onChange={c => setOrderForm({ ...orderForm, city: c })}
                     options={orderForm.wilaya ? ALGERIA_CITIES[orderForm.wilaya] ?? [] : []}
-                    placeholder="البلدية"
+                    placeholder={t('detail.city')}
                     disabled={!orderForm.wilaya}
                   />
                 </div>
@@ -513,8 +515,8 @@ export default function ProductDetailPage() {
                       </span>
                     )}
                     <Truck size={22} className={orderForm.delivery_type === 'home' ? 'text-primary' : 'text-gray-400'} />
-                    <span className={`text-sm font-extrabold ${orderForm.delivery_type === 'home' ? 'text-primary' : 'text-gray-600'}`}>توصيل للمنزل</span>
-                    <span className="text-[11px] text-gray-400">حتى باب المنزل</span>
+                    <span className={`text-sm font-extrabold ${orderForm.delivery_type === 'home' ? 'text-primary' : 'text-gray-600'}`}>{t('detail.toHome')}</span>
+                    <span className="text-[11px] text-gray-400">{t('detail.toHomeSub')}</span>
                   </label>
                   <label className={`relative flex flex-col items-center gap-1.5 py-4 px-3 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${orderForm.delivery_type === 'desk'
                     ? 'border-primary bg-primary/[0.06] shadow-md shadow-primary/10'
@@ -526,8 +528,8 @@ export default function ProductDetailPage() {
                       </span>
                     )}
                     <Store size={22} className={orderForm.delivery_type === 'desk' ? 'text-primary' : 'text-gray-400'} />
-                    <span className={`text-sm font-extrabold ${orderForm.delivery_type === 'desk' ? 'text-primary' : 'text-gray-600'}`}>مكتب التوصيل</span>
-                    <span className="text-[11px] text-gray-400">استلام من المكتب</span>
+                    <span className={`text-sm font-extrabold ${orderForm.delivery_type === 'desk' ? 'text-primary' : 'text-gray-600'}`}>{t('detail.toDesk')}</span>
+                    <span className="text-[11px] text-gray-400">{t('detail.toDeskSub')}</span>
                   </label>
                 </div>
 
@@ -544,13 +546,13 @@ export default function ProductDetailPage() {
               <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 space-y-4">
                 <div className="flex items-center gap-2.5 mb-1">
                   <span className="w-6 h-6 rounded-full bg-gray-200 text-gray-500 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
-                  <h3 className="font-extrabold text-gray-800 text-sm">ملاحظات <span className="text-gray-500 font-normal text-xs">(اختياري)</span></h3>
+                  <h3 className="font-extrabold text-gray-800 text-sm">{t('detail.notes')} <span className="text-gray-500 font-normal text-xs">{t('detail.optional')}</span></h3>
                   <div className="flex-1 h-px bg-gray-100" />
                 </div>
                 <div className="relative">
                   <StickyNote size={16} className="absolute right-4 top-4 text-gray-400 pointer-events-none" />
                   <textarea rows={2} value={orderForm.notes} onChange={e => setOrderForm({ ...orderForm, notes: e.target.value })}
-                    className={`${inputCls} resize-none`} placeholder="أي ملاحظات خاصة بطلبك (لون، مقاس، وقت الاتصال...)" />
+                    className={`${inputCls} resize-none`} placeholder={t('detail.notesPh')} />
                 </div>
               </div>
 
@@ -560,28 +562,28 @@ export default function ProductDetailPage() {
                   <span className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center">
                     <FileText size={12} className="text-gray-400" />
                   </span>
-                  ملخص الطلب
+                  {t('detail.summary')}
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600 line-clamp-1 ml-2">{product.name} × {qty}</span>
                   <span className="font-bold text-gray-900 shrink-0">{productTotal.toLocaleString('fr-DZ')} دج</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">التوصيل — {orderForm.delivery_type === 'desk' ? 'مكتب' : 'منزل'}</span>
+                  <span className="text-gray-600">{t('detail.delivery')} — {orderForm.delivery_type === 'desk' ? t('detail.desk') : t('detail.homeDelivery')}</span>
                   {quoting ? (
                     <span className="text-gray-400 text-xs flex items-center gap-1.5">
-                      <span className="w-3 h-3 border-2 border-gray-300 border-t-primary rounded-full animate-spin" /> جارٍ الحساب
+                      <span className="w-3 h-3 border-2 border-gray-300 border-t-primary rounded-full animate-spin" /> {t('detail.calculating')}
                     </span>
                   ) : !orderForm.wilaya ? (
-                    <span className="text-gray-400 text-xs">اختر الولاية أولاً</span>
+                    <span className="text-gray-400 text-xs">{t('detail.chooseWilayaFirst')}</span>
                   ) : deliveryFee !== null && deliveryFee > 0 ? (
                     <span className="font-bold text-gray-900">{deliveryFee.toLocaleString('fr-DZ')} دج</span>
                   ) : (
-                    <span className="text-emerald-600 font-extrabold">مجاني</span>
+                    <span className="text-emerald-600 font-extrabold">{t('detail.free')}</span>
                   )}
                 </div>
                 <div className="border-t-2 border-dashed border-gray-200 pt-4 flex justify-between items-center">
-                  <span className="font-extrabold text-gray-900">الإجمالي عند الاستلام</span>
+                  <span className="font-extrabold text-gray-900">{t('detail.grandTotal')}</span>
                   <span className="font-extrabold text-2xl text-gray-900 tracking-tight">
                     {grandTotal.toLocaleString('fr-DZ')} <span className="text-sm">دج</span>
                   </span>
@@ -592,15 +594,15 @@ export default function ProductDetailPage() {
               <button type="submit" disabled={placing || !offer}
                 className="w-full bg-gradient-to-l from-primary to-primary/85 hover:to-primary disabled:opacity-60 disabled:cursor-not-allowed text-white py-4 rounded-2xl text-lg font-extrabold shadow-xl shadow-primary/30 transition-all hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/40 active:translate-y-0 flex items-center justify-center gap-2.5 focus:ring-2 focus:ring-primary/30 focus:outline-none">
                 {placing ? (
-                  <><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> جاري إرسال الطلب...</>
+                  <><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> {t('detail.submitting')}</>
                 ) : (
-                  <><CheckCircle size={22} /> تأكيد الطلب — الدفع عند الاستلام</>
+                  <><CheckCircle size={22} /> {t('detail.submit')}</>
                 )}
               </button>
 
               <button type="button" onClick={handleAddToCart} disabled={!offer}
                 className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl text-gray-500 font-bold hover:bg-gray-50 transition disabled:opacity-50 text-sm border border-transparent hover:border-gray-200 focus:ring-2 focus:ring-gray-300 focus:outline-none">
-                {addedToCart ? <><Check size={18} className="text-emerald-500" /> تمت الإضافة للسلة!</> : <><ShoppingCart size={18} /> أو أضف إلى السلة واشتري لاحقاً</>}
+                {addedToCart ? <><Check size={18} className="text-emerald-500" /> {t('detail.addedToCart')}</> : <><ShoppingCart size={18} /> {t('detail.addToCart')}</>}
               </button>
             </form>
           </div>
@@ -612,7 +614,7 @@ export default function ProductDetailPage() {
             <span className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
               <FileText size={18} className="text-primary" />
             </span>
-            وصف المنتج
+            {t('detail.descTitle')}
           </h2>
           {product.description_format === 'html' && product.description ? (
             <div
@@ -622,7 +624,7 @@ export default function ProductDetailPage() {
             />
           ) : (
             <p className="text-gray-600 leading-loose whitespace-pre-line">
-              {product.description || product.short_description || 'لا يوجد وصف لهذا المنتج بعد.'}
+              {product.description || product.short_description || t('detail.noDesc')}
             </p>
           )}
         </div>
@@ -632,12 +634,12 @@ export default function ProductDetailPage() {
       <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] px-4 py-3">
         <div className="flex items-center gap-3">
           <div className="shrink-0">
-            <div className="text-[11px] text-gray-400">الإجمالي</div>
+            <div className="text-[11px] text-gray-400">{t('detail.total')}</div>
             <div className="font-extrabold text-gray-900 text-lg leading-tight">{grandTotal.toLocaleString('fr-DZ')} دج</div>
           </div>
           <button onClick={scrollToForm} disabled={!offer}
             className="flex-1 bg-gradient-to-l from-primary to-primary/85 text-white py-3.5 rounded-xl font-extrabold shadow-lg shadow-primary/30 flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.98] transition">
-            <Zap size={18} /> اطلب الآن
+            <Zap size={18} /> {t('detail.orderNow')}
           </button>
         </div>
       </div>
