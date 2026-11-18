@@ -357,7 +357,7 @@ export default function ProductDetailPage() {
                     <span className="text-4xl font-extrabold text-primary tracking-tight">
                       {offer ? price.toLocaleString('fr-DZ') : '—'}
                     </span>
-                    <span className="text-lg font-bold text-primary/70">دج</span>
+                    <span className="text-lg font-bold text-primary/70">{t('common.dz')}</span>
                   </div>
                 </div>
                 <div>
@@ -388,46 +388,46 @@ export default function ProductDetailPage() {
                     <h3 className="font-extrabold text-gray-800 text-sm">{t('detail.offerTitle')}</h3>
                     <div className="flex-1 h-px bg-gray-100" />
                   </div>
-                  {offer!.quantity_tiers!.map(t => {
-                    const selected = qty === t.quantity
-                    const oldTotal = Number(offer!.price) * t.quantity
-                    const savings = Number(t.savings)
-                    const label = t.quantity === 1 ? t('detail.onePiece')
-                      : t.quantity === 2 ? t('detail.twoPieces')
-                      : `${t.quantity} ${t('detail.pieces')}`
+                  {offer!.quantity_tiers!.map(tier => {
+                    const selected = qty === tier.quantity
+                    const oldTotal = Number(offer!.price) * tier.quantity
+                    const savings = Number(tier.savings)
+                    const label = tier.quantity === 1 ? t('detail.onePiece')
+                      : tier.quantity === 2 ? t('detail.twoPieces')
+                      : `${tier.quantity} ${t('detail.pieces')}`
                     return (
-                      <label key={t.quantity}
+                      <label key={tier.quantity}
                         className={`flex items-center gap-3 py-3.5 px-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${selected
                           ? 'border-primary bg-primary/[0.05] shadow-md shadow-primary/10'
                           : 'border-gray-200 bg-white hover:border-gray-300'}`}>
                         <input type="radio" name="qty_tier" className="hidden"
-                          checked={selected} onChange={() => setQty(t.quantity)} />
+                          checked={selected} onChange={() => setQty(tier.quantity)} />
                         {/* دائرة الراديو — يمين كما في المرجع */}
                         <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${selected ? 'border-primary bg-primary' : 'border-gray-300 bg-white'}`}>
                           {selected && <span className="w-2 h-2 bg-white rounded-full" />}
                         </span>
                         <span className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
                           <span className="font-extrabold text-sm text-gray-900">{label}</span>
-                          {t.is_most_popular && (
+                          {tier.is_most_popular && (
                             <span className="bg-primary text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-sm">{t('detail.mostPopular')}</span>
                           )}
                           {savings > 0 && (
                             <span className="bg-primary/10 text-primary text-[10px] font-extrabold px-2.5 py-1 rounded-full" dir="ltr">
-                              {t('detail.save')} {savings.toLocaleString('fr-DZ')} دج
+                              {t('detail.save')} {savings.toLocaleString('fr-DZ')} {t('common.dz')}
                             </span>
                           )}
                         </span>
                         <span className="text-left shrink-0">
                           {savings > 0 && (
                             <span className="block text-xs text-gray-400 line-through leading-none mb-1" dir="ltr">
-                              {oldTotal.toLocaleString('fr-DZ')} دج
+                              {oldTotal.toLocaleString('fr-DZ')} {t('common.dz')}
                             </span>
                           )}
                           <span className="font-extrabold text-base text-gray-900" dir="ltr">
-                            {Number(t.price).toLocaleString('fr-DZ')} دج
+                            {Number(tier.price).toLocaleString('fr-DZ')} {t('common.dz')}
                           </span>
                           <span className="block text-[10px] text-gray-400 mt-0.5" dir="ltr">
-                            ≈ {perPiecePrice(Number(t.price), t.quantity).toLocaleString('fr-DZ')} دج {t('detail.perPiece')}
+                            ≈ {perPiecePrice(Number(tier.price), tier.quantity).toLocaleString('fr-DZ')} {t('common.dz')} {t('detail.perPiece')}
                           </span>
                         </span>
                       </label>
@@ -566,7 +566,7 @@ export default function ProductDetailPage() {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600 line-clamp-1 ml-2">{product.name} × {qty}</span>
-                  <span className="font-bold text-gray-900 shrink-0">{productTotal.toLocaleString('fr-DZ')} دج</span>
+                  <span className="font-bold text-gray-900 shrink-0">{productTotal.toLocaleString('fr-DZ')} {t('common.dz')}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">{t('detail.delivery')} — {orderForm.delivery_type === 'desk' ? t('detail.desk') : t('detail.homeDelivery')}</span>
@@ -577,7 +577,7 @@ export default function ProductDetailPage() {
                   ) : !orderForm.wilaya ? (
                     <span className="text-gray-400 text-xs">{t('detail.chooseWilayaFirst')}</span>
                   ) : deliveryFee !== null && deliveryFee > 0 ? (
-                    <span className="font-bold text-gray-900">{deliveryFee.toLocaleString('fr-DZ')} دج</span>
+                    <span className="font-bold text-gray-900">{deliveryFee.toLocaleString('fr-DZ')} {t('common.dz')}</span>
                   ) : (
                     <span className="text-emerald-600 font-extrabold">{t('detail.free')}</span>
                   )}
@@ -585,7 +585,7 @@ export default function ProductDetailPage() {
                 <div className="border-t-2 border-dashed border-gray-200 pt-4 flex justify-between items-center">
                   <span className="font-extrabold text-gray-900">{t('detail.grandTotal')}</span>
                   <span className="font-extrabold text-2xl text-gray-900 tracking-tight">
-                    {grandTotal.toLocaleString('fr-DZ')} <span className="text-sm">دج</span>
+                    {grandTotal.toLocaleString('fr-DZ')} <span className="text-sm">{t('common.dz')}</span>
                   </span>
                 </div>
               </div>
@@ -635,7 +635,7 @@ export default function ProductDetailPage() {
         <div className="flex items-center gap-3">
           <div className="shrink-0">
             <div className="text-[11px] text-gray-400">{t('detail.total')}</div>
-            <div className="font-extrabold text-gray-900 text-lg leading-tight">{grandTotal.toLocaleString('fr-DZ')} دج</div>
+            <div className="font-extrabold text-gray-900 text-lg leading-tight">{grandTotal.toLocaleString('fr-DZ')} {t('common.dz')}</div>
           </div>
           <button onClick={scrollToForm} disabled={!offer}
             className="flex-1 bg-gradient-to-l from-primary to-primary/85 text-white py-3.5 rounded-xl font-extrabold shadow-lg shadow-primary/30 flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.98] transition">
