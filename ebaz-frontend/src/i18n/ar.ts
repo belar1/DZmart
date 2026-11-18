@@ -167,6 +167,7 @@ const ar = {
     editAddress: 'تعديل العنوان',
   },
   layout: { closeMenu: 'إغلاق القائمة', openMenu: 'فتح القائمة الجانبية' },
+  vendorNav: {
     day: 'يوم',
     hour: 'ساعة',
     minute: 'دقيقة',
@@ -180,8 +181,6 @@ const ar = {
     linkPh: 'example.com — اتركه فارغاً لإزالة الرابط',
     apply: 'تطبيق',
     backToStore: '← المتجر',
-  },
-  vendorNav: {
     dashboard: 'لوحة التحكم',
     products: 'منتجاتي',
     inventory: 'المخزون',

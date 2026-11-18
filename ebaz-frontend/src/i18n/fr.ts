@@ -166,6 +166,7 @@ const fr = {
     editAddress: 'Modifier l’adresse',
   },
   layout: { closeMenu: 'Fermer le menu', openMenu: 'Ouvrir le menu latéral' },
+  vendorNav: {
     day: 'j',
     hour: 'h',
     minute: 'min',
@@ -179,8 +180,6 @@ const fr = {
     linkPh: 'example.com — laissez vide pour retirer le lien',
     apply: 'Appliquer',
     backToStore: 'Boutique →',
-  },
-  vendorNav: {
     dashboard: 'Tableau de bord',
     products: 'Mes produits',
     inventory: 'Stock',
