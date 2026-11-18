@@ -684,6 +684,8 @@ const fr = {
     pixelOff: 'Le Pixel n’est pas activé',
     stopTracking: 'Arrêter le suivi',
     startTracking: 'Activer le suivi',
+    pixelPathPre: 'Depuis ',
+    pixelPathPost: ' → Events Manager → choisissez le Pixel → Paramètres → « Pixel ID » (15-16 chiffres)',
     whereFrom: 'Où trouver l’ID ?',
     fbBusiness: 'Business Manager de Facebook',
     pixelInvalid: 'ID du Pixel invalide — il doit comporter 15 à 16 chiffres',

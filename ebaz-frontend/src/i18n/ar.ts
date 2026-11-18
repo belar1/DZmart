@@ -684,6 +684,8 @@ const ar = {
     pixelOff: 'البكسل غير مفعّل',
     stopTracking: 'إيقاف التتبع',
     startTracking: 'تفعيل التتبع',
+    pixelPathPre: 'من ',
+    pixelPathPost: ' ← Events Manager ← اختر البكسل ← الإعدادات ← «Pixel ID» (15-16 رقماً)',
     whereFrom: 'من أين أجلب المعرف؟',
     fbBusiness: 'مدير أعمال فيسبوك',
     pixelInvalid: 'معرف البكسل غير صالح — يجب أن يكون 15 إلى 16 رقماً',

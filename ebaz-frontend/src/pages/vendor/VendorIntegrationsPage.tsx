@@ -390,8 +390,7 @@ export default function VendorIntegrationsPage() {
                 <div className="p-4 bg-slate-50 rounded-xl text-sm text-slate-600 space-y-1">
                   <p className="font-bold text-slate-800 flex items-center gap-1.5"><Info size={14} /> {t('vendorInt.whereFrom')}</p>
                   <p>
-                    من <a href="https://business.facebook.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{t('vendorInt.fbBusiness')}</a> ←
-                    Events Manager ← اختر البكسل ← الإعدادات ← «Pixel ID» (15-16 رقماً)
+                    {t('vendorInt.pixelPathPre')}<a href="https://business.facebook.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{t('vendorInt.fbBusiness')}</a>{t('vendorInt.pixelPathPost')}
                   </p>
                 </div>
               </CardContent>
