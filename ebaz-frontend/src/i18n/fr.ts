@@ -219,6 +219,7 @@ const fr = {
   products: {
     title: 'Tous les produits',
     all: 'Tout',
+    results: 'Voir les résultats ({{n}})',
     filterBtn: 'Filtrer',
     categories: 'Catégories',
     priceRange: 'Fourchette de prix',

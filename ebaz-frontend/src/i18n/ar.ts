@@ -220,6 +220,7 @@ const ar = {
   products: {
     title: 'جميع المنتجات',
     all: 'الكل',
+    results: 'عرض النتائج ({{n}})',
     filterBtn: 'التصفية',
     categories: 'الأقسام',
     priceRange: 'نطاق السعر',

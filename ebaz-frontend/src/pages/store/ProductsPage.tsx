@@ -271,7 +271,7 @@ export default function ProductsPage() {
               <h3 className="font-bold text-gray-900 flex items-center gap-2">
                 <SlidersHorizontal size={18} /> {t('products.filterBtn')}
               </h3>
-              <button onClick={() => setFiltersOpen(false)} aria-label="إغلاق"
+              <button onClick={() => setFiltersOpen(false)} aria-label={t('components.close')}
                 className="p-2 hover:bg-gray-100 rounded-xl transition">
                 <X size={20} />
               </button>
@@ -280,7 +280,7 @@ export default function ProductsPage() {
             <div className="sticky bottom-0 bg-white p-4 border-t border-gray-100">
               <button onClick={() => setFiltersOpen(false)}
                 className="w-full bg-primary text-white py-3 rounded-xl font-bold text-sm transition active:scale-[0.98]">
-                عرض النتائج ({filtered.length})
+                {t('products.results', { n: filtered.length })}
               </button>
             </div>
           </div>
