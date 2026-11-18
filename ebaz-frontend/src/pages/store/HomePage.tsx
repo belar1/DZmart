@@ -193,12 +193,12 @@ export default function HomePage() {
                   className="snap-start shrink-0 w-[30%] sm:w-[22%] md:w-[calc((100%-5rem)/6)] group flex flex-col items-center justify-center p-3 md:p-5 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-1 hover:border-primary/30 transition-all duration-300 cursor-pointer gap-2 md:gap-3">
                   <div className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-primary/10 group-hover:bg-primary/15 flex items-center justify-center overflow-hidden shrink-0 transition-all duration-300 group-hover:scale-110">
                     {cat.image_url ? (
-                      <img src={cat.image_url} alt={cat.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" loading="lazy" decoding="async" />
+                      <img src={cat.image_url} alt={categoryLabel(cat.name, t)} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" loading="lazy" decoding="async" />
                     ) : (
-                      <span className="text-primary font-extrabold text-lg group-hover:scale-110 transition-transform duration-300">{cat.name.charAt(0)}</span>
+                      <span className="text-primary font-extrabold text-lg group-hover:scale-110 transition-transform duration-300">{categoryLabel(cat.name, t).charAt(0)}</span>
                     )}
                   </div>
-                  <span className="font-bold text-xs md:text-sm text-gray-800 text-center leading-tight group-hover:text-primary transition-colors">{cat.name}</span>
+                  <span className="font-bold text-xs md:text-sm text-gray-800 text-center leading-tight group-hover:text-primary transition-colors">{categoryLabel(cat.name, t)}</span>
                 </Link>
               ))}
             </MobileAutoSlider>
