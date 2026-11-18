@@ -76,7 +76,7 @@ export default function Navbar() {
                 <User size={18} />
                 <span className="hidden md:block">{user?.first_name || user?.username}</span>
               </button>
-              <div className="absolute left-0 mt-1 w-52 bg-[#1B2436] rounded-xl shadow-2xl shadow-black/60 ring-1 ring-white/15 overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+              <div className="absolute end-0 mt-1 w-52 bg-[#1B2436] rounded-xl shadow-2xl shadow-black/60 ring-1 ring-white/15 overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                 {user?.role === 'admin' && (
                   <a href="http://localhost:8000/admin" className="flex items-center gap-2 px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-[#FFB25A] transition">
                     <LayoutDashboard size={16} /> {t('nav.adminPanel')}
@@ -128,7 +128,7 @@ export default function Navbar() {
               {userMenuOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
-                  <div className="absolute left-0 top-full mt-2 z-50 w-36 bg-[#1B2436] rounded-xl shadow-2xl shadow-black/60 ring-1 ring-white/15 py-1">
+                  <div className="absolute end-0 top-full mt-2 z-50 w-36 bg-[#1B2436] rounded-xl shadow-2xl shadow-black/60 ring-1 ring-white/15 py-1">
                     <Link to="/login" onClick={() => setUserMenuOpen(false)} className="block px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10 transition">{t('nav.loginPage')}</Link>
                     <Link to="/register" onClick={() => setUserMenuOpen(false)} className="block px-4 py-2.5 text-sm text-[#FFB25A] font-bold hover:bg-white/10 transition">{t('nav.registerPage')}</Link>
                   </div>
