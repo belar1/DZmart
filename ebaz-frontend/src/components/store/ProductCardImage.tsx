@@ -16,6 +16,7 @@ export default function ProductCardImage({
   alt: string
   className?: string
 }) {
+  const { t } = useTranslation()
   const imgs = (urls.filter(Boolean) as string[])
   const [i, setI] = useState(0)
   const multi = imgs.length > 1
@@ -59,5 +60,4 @@ export default function ProductCardImage({
       )}
     </div>
   )
-  const { t } = useTranslation()
 }
