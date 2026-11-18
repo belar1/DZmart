@@ -36,8 +36,6 @@ export default function SearchSelect({
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
-  const filtered = options.filter(o => o.toLowerCase().includes(query.toLowerCase()))
-
   return (
     <div ref={ref} className="relative">
       <button
