@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { Package, Plus, Search, Trash2, RefreshCcw, Camera, Image as ImageIcon, CheckCircle, Layers, ChevronDown, Pencil } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { Card, CardContent } from '../../components/ui/card'
@@ -44,6 +45,7 @@ interface SuppliedProduct {
 const MAX_IMAGES = 6
 
 export default function VendorProductsPage() {
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [suppliedProducts, setSuppliedProducts] = useState<SuppliedProduct[]>([])
   const [loading, setLoading] = useState(true)
@@ -204,7 +206,7 @@ export default function VendorProductsPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.category) {
-      alert('يرجى اختيار التصنيف أولاً')
+      alert(t('vendorProd.categoryFirstError'))
       return
     }
     // فشل رفع الصور لا يُلغي حفظ المنتج — ننبّه فقط في النهاية
@@ -214,7 +216,7 @@ export default function VendorProductsPage() {
       try {
         await uploadImages(productId)
       } catch {
-        imageWarning = 'تم حفظ المنتج لكن فشل رفع الصور — عدّل المنتج لاحقاً وأعد المحاولة'
+        imageWarning = t('vendorProd.imageUploadFailed')
       }
     }
     try {
@@ -314,17 +316,17 @@ export default function VendorProductsPage() {
           .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join('، ') : v}`)
           .join(' | ')
       }
-      alert('تعذر حفظ المنتج' + (msg ? ':\n' + msg : ' — يرجى التأكد من صحة البيانات وأن رمز SKU غير مكرر'))
+      alert(msg ? t('vendorProd.saveError') + ':\n' + msg : t('vendorProd.saveErrorHint'))
     }
   }
 
   const deleteProduct = async (spId: number) => {
-    if (confirm('هل أنت متأكد من حذف هذا المنتج من متجرك؟')) {
+    if (confirm(t('vendorProd.deleteConfirm'))) {
       try {
         await api.delete(`/supplied-products/${spId}/`)
         fetchProducts()
       } catch (err) {
-        alert('حدث خطأ أثناء الحذف')
+        alert(t('vendorProd.deleteError'))
       }
     }
   }
@@ -338,15 +340,15 @@ export default function VendorProductsPage() {
     <VendorLayout>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-gray-900">منتجاتي</h1>
-          <p className="text-gray-500 text-sm mt-1">{suppliedProducts.length} منتج متوفر للبيع</p>
+          <h1 className="text-2xl font-extrabold text-gray-900">{t('vendorProd.title')}</h1>
+          <p className="text-gray-500 text-sm mt-1">{t('vendorProd.countSub', { n: suppliedProducts.length })}</p>
         </div>
         <div className="flex gap-2">
           <Button size="icon" variant="outline" onClick={fetchProducts}>
             <RefreshCcw size={20} className={loading ? 'animate-spin' : ''} />
           </Button>
           <Button onClick={handleOpenModal} className="gap-2">
-            <Plus size={20} /> إضافة منتج جديد
+            <Plus size={20} /> {t('vendorProd.addNew')}
           </Button>
         </div>
       </div>
@@ -359,7 +361,7 @@ export default function VendorProductsPage() {
               type="text"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="ابحث باسم المنتج أو الـ SKU..."
+              placeholder={t('vendorProd.searchPh')}
               className="pr-10 bg-gray-50 border-transparent focus-visible:bg-white"
             />
           </div>
@@ -372,12 +374,12 @@ export default function VendorProductsPage() {
             <table className="w-full text-sm text-right">
               <thead className="bg-gray-50 border-b border-gray-100">
                 <tr>
-                  <th className="px-5 py-3.5 text-gray-500 font-semibold">المنتج</th>
-                  <th className="px-5 py-3.5 text-gray-500 font-semibold">الخصائص (للمتغيرات)</th>
+                  <th className="px-5 py-3.5 text-gray-500 font-semibold">{t('vendorProd.colProduct')}</th>
+                  <th className="px-5 py-3.5 text-gray-500 font-semibold">{t('vendorProd.colAttributes')}</th>
                   <th className="px-5 py-3.5 text-gray-500 font-semibold">SKU</th>
-                  <th className="px-5 py-3.5 text-gray-500 font-semibold">المخزون</th>
-                  <th className="px-5 py-3.5 text-gray-500 font-semibold">السعر</th>
-                  <th className="px-5 py-3.5 text-gray-500 font-semibold">إجراءات</th>
+                  <th className="px-5 py-3.5 text-gray-500 font-semibold">{t('vendorProd.colStock')}</th>
+                  <th className="px-5 py-3.5 text-gray-500 font-semibold">{t('vendorProd.colPrice')}</th>
+                  <th className="px-5 py-3.5 text-gray-500 font-semibold">{t('vendorProd.colActions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
@@ -388,9 +390,9 @@ export default function VendorProductsPage() {
                     <td colSpan={6} className="p-0">
                       <EmptyState
                         icon={Package}
-                        title="لا توجد منتجات مضافة حتى الآن"
-                        description="ابدأ بإضافة منتجاتك الأولى لتظهر في المتجر"
-                        action={{ label: 'إضافة منتج', onClick: handleOpenModal }}
+                        title={t('vendorProd.emptyTitle')}
+                        description={t('vendorProd.emptySub')}
+                        action={{ label: t('vendorProd.addProduct'), onClick: handleOpenModal }}
                       />
                     </td>
                   </tr>
@@ -406,7 +408,7 @@ export default function VendorProductsPage() {
                             <div className="font-semibold text-gray-800">{sp.product.name}</div>
                             {sp.product.mode === 3 && (
                               <Badge variant="secondary" className="text-[10px] gap-1 mt-1">
-                                <Layers size={10} /> نسخة من منتج
+                                <Layers size={10} /> {t('vendorProd.variationOf')}
                               </Badge>
                             )}
                           </div>
@@ -424,17 +426,17 @@ export default function VendorProductsPage() {
                       <td className="px-5 py-4 text-gray-500 font-mono text-xs">{sp.sku}</td>
                       <td className="px-5 py-4">
                         <Badge variant={sp.physical_count > 0 ? 'success' : 'destructive'}>
-                          {sp.physical_count} متوفر
+                          {sp.physical_count} {t('vendorProd.available')}
                         </Badge>
                       </td>
-                      <td className="px-5 py-4 font-bold text-primary">{Number(sp.selling_price).toLocaleString('fr-DZ')} دج</td>
+                      <td className="px-5 py-4 font-bold text-primary">{Number(sp.selling_price).toLocaleString('fr-DZ')} {t('common.dz')}</td>
                       <td className="px-5 py-4">
                         <div className="flex items-center justify-end gap-1">
                           <Button
                             size="icon"
                             variant="ghost"
                             onClick={() => handleEdit(sp)}
-                            title="تعديل المنتج"
+                            title={t('vendorProd.editProduct')}
                             className="h-8 w-8 text-gray-600 hover:bg-gray-100"
                           >
                             <Pencil size={18} />
@@ -443,7 +445,7 @@ export default function VendorProductsPage() {
                             size="icon"
                             variant="ghost"
                             onClick={() => deleteProduct(sp.id)}
-                            title="حذف من متجري"
+                            title={t('vendorProd.deleteFromStore')}
                             className="h-8 w-8 text-red-600 hover:bg-red-50 hover:text-red-700"
                           >
                             <Trash2 size={18} />
@@ -465,7 +467,7 @@ export default function VendorProductsPage() {
           <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-6 border-b border-gray-100 sticky top-0 bg-white z-10 rounded-t-2xl">
               <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <Package size={24} className="text-primary" /> {editingSp ? 'تعديل المنتج' : 'إضافة منتج جديد'}
+                <Package size={24} className="text-primary" /> {editingSp ? t('vendorProd.editTitle') : t('vendorProd.addTitle')}
               </h2>
               <Button size="icon" variant="ghost" onClick={closeModal} className="h-9 w-9">✕</Button>
             </div>
@@ -479,9 +481,9 @@ export default function VendorProductsPage() {
                     <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 w-full max-w-md">
                       {existingImage && (
                         <div className="relative aspect-square rounded-xl overflow-hidden border border-gray-200">
-                          <img src={existingImage} className="w-full h-full object-cover" alt="الصورة الحالية" />
+                          <img src={existingImage} className="w-full h-full object-cover" alt={t('vendorProd.currentImage')} />
                           {!newImages.length && (
-                            <span className="absolute bottom-1 right-1 bg-primary text-white text-[9px] px-1.5 py-0.5 rounded font-bold">رئيسية</span>
+                            <span className="absolute bottom-1 right-1 bg-primary text-white text-[9px] px-1.5 py-0.5 rounded font-bold">{t('vendorProd.primaryBadge')}</span>
                           )}
                         </div>
                       )}
@@ -489,7 +491,7 @@ export default function VendorProductsPage() {
                         <div key={i} className="relative aspect-square rounded-xl overflow-hidden border border-gray-200">
                           <img src={im.preview} className="w-full h-full object-cover" alt="" />
                           {i === 0 && (
-                            <span className="absolute bottom-1 right-1 bg-primary text-white text-[9px] px-1.5 py-0.5 rounded font-bold">رئيسية</span>
+                            <span className="absolute bottom-1 right-1 bg-primary text-white text-[9px] px-1.5 py-0.5 rounded font-bold">{t('vendorProd.primaryBadge')}</span>
                           )}
                           <button type="button" onClick={() => removeNewImage(i)}
                             className="absolute top-1 left-1 bg-black/60 hover:bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] transition">✕</button>
@@ -498,7 +500,7 @@ export default function VendorProductsPage() {
                       {newImages.length + (existingImage ? 1 : 0) < MAX_IMAGES && (
                         <button type="button" onClick={() => fileInputRef.current?.click()}
                           className="aspect-square rounded-xl border-2 border-dashed border-gray-300 text-gray-400 hover:border-primary hover:text-primary flex flex-col items-center justify-center gap-0.5 transition"
-                          title={`يمكنك إضافة ${MAX_IMAGES - newImages.length - (existingImage ? 1 : 0)} صور أخرى`}>
+                          title={t('vendorProd.addMoreTitle', { n: MAX_IMAGES - newImages.length - (existingImage ? 1 : 0) })}>
                           <Camera size={18} />
                           <span className="text-[10px] font-medium">+{MAX_IMAGES - newImages.length - (existingImage ? 1 : 0)}</span>
                         </button>
@@ -515,15 +517,15 @@ export default function VendorProductsPage() {
                     </div>
                   )}
                   <div className="text-center">
-                    <div className="text-sm font-bold text-gray-800">صور المنتج</div>
-                    <div className="text-xs text-gray-400 mt-0.5">حتى {MAX_IMAGES} صور — الأولى هي الرئيسية التي تظهر في المتجر</div>
+                    <div className="text-sm font-bold text-gray-800">{t('vendorProd.imagesLabel')}</div>
+                    <div className="text-xs text-gray-400 mt-0.5">{t('vendorProd.imagesHint', { n: MAX_IMAGES })}</div>
                   </div>
                 </div>
 
                 {/* Product Mode Selector — في وضع الإضافة فقط */}
                 {!editingSp && (
                 <div>
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">نوع المنتج</label>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">{t('vendorProd.modeLabel')}</label>
                   <div className="flex gap-3">
                     <Button
                       type="button"
@@ -531,7 +533,7 @@ export default function VendorProductsPage() {
                       variant={!isVariable ? 'default' : 'outline'}
                       className="flex-1 gap-2"
                     >
-                      <CheckCircle size={18} className={!isVariable ? 'block' : 'hidden'} /> منتج بسيط
+                      <CheckCircle size={18} className={!isVariable ? 'block' : 'hidden'} /> {t('vendorProd.modeSimple')}
                     </Button>
                     <Button
                       type="button"
@@ -539,43 +541,43 @@ export default function VendorProductsPage() {
                       variant={isVariable ? 'default' : 'outline'}
                       className="flex-1 gap-2"
                     >
-                      <Layers size={18} className={isVariable ? 'block' : 'hidden'} /> منتج متعدد المتغيرات
+                      <Layers size={18} className={isVariable ? 'block' : 'hidden'} /> {t('vendorProd.modeVariable')}
                     </Button>
                   </div>
-                  <p className="text-xs text-gray-400 mt-2">المنتج البسيط له سعر ومخزون واحد. متعدد المتغيرات يسمح لك بوضع أسعار ومخزون مختلف حسب اللون أو المقاس.</p>
+                  <p className="text-xs text-gray-400 mt-2">{t('vendorProd.modeHint')}</p>
                 </div>
                 )}
 
                 {/* General Info */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="col-span-2">
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">اسم المنتج *</label>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">{t('vendorProd.nameLabel')}</label>
                     <Input required value={form.name} onChange={e => {
                       const name = e.target.value
                       setForm(f => ({ ...f, name, slug: slugTouched ? f.slug : suggestSlug(name) }))
                     }}
-                      placeholder="مثال: حذاء رياضي نايك" />
+                      placeholder={t('vendorProd.namePh')} />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">رمز SKU العام *</label>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">{t('vendorProd.skuLabel')}</label>
                     <Input required value={form.sku} onChange={e => setForm({...form, sku: e.target.value})}
                       className="font-mono" placeholder="NIKE-001" />
                   </div>
                   {!editingSp && (
                   <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">الرابط المختصر (Slug) *</label>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">{t('vendorProd.slugLabel')}</label>
                     <Input required value={form.slug}
                       onChange={e => { setForm({...form, slug: e.target.value.toLowerCase().replace(/\s+/g, '-')}); setSlugTouched(true) }}
                       className="font-mono" dir="ltr" placeholder="saaa-aniqa" />
-                    <p className="text-xs text-gray-400 mt-1">يظهر في رابط المنتج — حروف لاتينية وأرقام وشرطات فقط. يقترح تلقائياً من الاسم.</p>
+                    <p className="text-xs text-gray-400 mt-1">{t('vendorProd.slugHint')}</p>
                   </div>
                   )}
                   <div className="relative">
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">التصنيف *</label>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">{t('vendorProd.categoryLabel')}</label>
                     <button type="button" onClick={() => setCatOpen(!catOpen)}
                       className="w-full flex items-center justify-between border border-gray-200 rounded-xl px-4 py-2.5 outline-none focus:border-primary text-sm bg-gray-50 focus:bg-white transition text-right">
                       <span className={form.category ? 'text-gray-800 font-medium' : 'text-gray-400'}>
-                        {categories.find(c => c.id === Number(form.category))?.name || 'اختر التصنيف'}
+                        {categories.find(c => c.id === Number(form.category))?.name || t('vendorProd.chooseCategory')}
                       </span>
                       <ChevronDown size={16} className={`text-gray-400 transition-transform ${catOpen ? 'rotate-180' : ''}`} />
                     </button>
@@ -585,7 +587,7 @@ export default function VendorProductsPage() {
                         <div className="fixed inset-0 z-10" onClick={() => setCatOpen(false)} />
                         <div className="absolute z-20 mt-1 w-full max-h-48 overflow-y-auto bg-[#1B2436] ring-1 ring-white/15 rounded-xl shadow-2xl shadow-black/60">
                           {categories.length === 0 && (
-                            <div className="px-4 py-3 text-sm text-gray-400">لا توجد تصنيفات — أضفها من لوحة الإدارة</div>
+                            <div className="px-4 py-3 text-sm text-gray-400">{t('vendorProd.noCategories')}</div>
                           )}
                           {categories.map(c => (
                             <div key={c.id}
@@ -603,19 +605,19 @@ export default function VendorProductsPage() {
                 {/* وصف المنتج الغني — محرر Tiptap (يُحمَّل عند فتح النموذج فقط) */}
                 {!isVariable && (
                   <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">وصف المنتج</label>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">{t('vendorProd.descLabel')}</label>
                     <Suspense fallback={
                       <div className="rounded-xl border border-gray-200 bg-gray-50 min-h-[220px] flex items-center justify-center text-sm text-gray-400">
-                        جارٍ تحميل المحرر...
+                        {t('vendorProd.editorLoading')}
                       </div>
                     }>
                       <RichTextEditor
                         value={form.description}
                         onChange={(html) => setForm(f => ({ ...f, description: html }))}
-                        placeholder="اكتب وصفاً جذاباً لمنتجك: المميزات، طريقة الاستعمال، المقاسات..."
+                        placeholder={t('vendorProd.descPh')}
                       />
                     </Suspense>
-                    <p className="text-xs text-gray-400 mt-1">التنسيق (عريض، قوائم، عناوين) يظهر للزبائن في صفحة المنتج. المحتوى يُفحص أمنياً على الخادم قبل النشر.</p>
+                    <p className="text-xs text-gray-400 mt-1">{t('vendorProd.descHint')}</p>
                   </div>
                 )}
 
@@ -624,20 +626,20 @@ export default function VendorProductsPage() {
                 <>
                   <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 grid grid-cols-2 gap-4">
                     <div>
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">السعر (دج) *</label>
+                      <label className="text-sm font-medium text-gray-700 mb-1 block">{t('vendorProd.priceLabel')}</label>
                       <Input required type="number" value={form.price} onChange={e => setForm({...form, price: e.target.value})}
                         placeholder="5000" />
                     </div>
                     <div>
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">الكمية المتوفرة *</label>
+                      <label className="text-sm font-medium text-gray-700 mb-1 block">{t('vendorProd.stockLabel')}</label>
                       <Input required type="number" value={form.stock} onChange={e => setForm({...form, stock: e.target.value})}
                         placeholder="10" />
                     </div>
                     <div className="col-span-2">
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">ثمن الشراء (دج)</label>
+                      <label className="text-sm font-medium text-gray-700 mb-1 block">{t('vendorProd.costLabel')}</label>
                       <Input type="number" value={form.cost} onChange={e => setForm({...form, cost: e.target.value})}
-                        placeholder="تكلفة شرائك القطعة من المورد — مثال: 1800" />
-                      <p className="text-xs text-gray-400 mt-1">اختياري — به يحسب لك <strong>الربح الصافي</strong> في صفحة التقارير وفي شيتك</p>
+                        placeholder={t('vendorProd.costPh')} />
+                      <p className="text-xs text-gray-400 mt-1">{t('vendorProd.costHint', { strong: t('vendorProd.netProfitWord') })}</p>
                     </div>
                   </div>
 
@@ -646,10 +648,10 @@ export default function VendorProductsPage() {
                       <label className="flex items-center justify-between cursor-pointer">
                         <div>
                           <span className="text-sm font-bold text-gray-800 flex items-center gap-2">
-                            <Package size={16} className="text-primary" /> عروض الكمية (باك العروض)
+                            <Package size={16} className="text-primary" /> {t('vendorProd.tiersTitle')}
                           </span>
                           <span className="text-xs text-gray-400 block mt-0.5">
-                            مثال: قطعة بـ 100، قطعتان بـ 150 — الزبون يختار الباك ويرتفع متوسط طلبك
+                            {t('vendorProd.tiersHint')}
                           </span>
                         </div>
                         <input type="checkbox" className="w-5 h-5 accent-primary cursor-pointer"
@@ -662,7 +664,7 @@ export default function VendorProductsPage() {
                       {tiersEnabled && (
                         <div className="space-y-2.5 pt-2 border-t border-gray-100">
                           <div className="grid grid-cols-[70px_1fr_1fr_40px_36px] gap-2 text-[11px] font-bold text-gray-400 px-1">
-                            <span>الكمية</span><span>سعر الباك (إجمالي)</span><span>الوفر</span><span className="text-center">شارة</span><span />
+                            <span>{t('vendorProd.colTierQty')}</span><span>{t('vendorProd.colTierPrice')}</span><span>{t('vendorProd.colTierSaving')}</span><span className="text-center">{t('vendorProd.colTierBadge')}</span><span />
                           </div>
                           {tiers.map((t, i) => {
                             const qty = parseInt(t.quantity) || 0
@@ -678,7 +680,7 @@ export default function VendorProductsPage() {
                                   onChange={e => updateTier(i, { price: e.target.value })} placeholder="150" className="h-10 text-sm" />
                                 <div className="text-xs font-bold text-center">
                                   {savings > 0
-                                    ? <span className="text-emerald-600">يوفر {savings.toLocaleString('fr-DZ')} دج ({pct}%)</span>
+                                    ? <span className="text-emerald-600">{t('vendorProd.saves', { amount: `${savings.toLocaleString('fr-DZ')} ${t('common.dz')}`, pct })}</span>
                                     : <span className="text-gray-300">—</span>}
                                 </div>
                                 <div className="flex justify-center">
@@ -686,7 +688,7 @@ export default function VendorProductsPage() {
                                     checked={t.is_most_popular} onChange={() => {
                                       // شارة واحدة فقط — النقر يعيد توزيعها
                                       setTiers(tiers.map((x, j) => ({ ...x, is_most_popular: j === i })))
-                                    }} title="الأكثر طلباً" />
+                                    }} title={t('vendorProd.mostPopularTitle')} />
                                 </div>
                                 <Button type="button" size="icon" variant="ghost" onClick={() => removeTier(i)}
                                   className="h-9 w-9 text-red-400 hover:text-red-600 hover:bg-red-50">✕</Button>
@@ -694,11 +696,10 @@ export default function VendorProductsPage() {
                             )
                           })}
                           <Button type="button" variant="outline" size="sm" onClick={addTier} className="gap-1 w-full border-dashed">
-                            <Plus size={14} /> إضافة درجة
+                            <Plus size={14} /> {t('vendorProd.addTier')}
                           </Button>
                           <p className="text-[11px] text-gray-400">
-                            السعر هو إجمالي الباك لا سعر القطعة — لا يجوز أن يكون الباك أغلى من شراء القطع منفردة.
-                            الشارة = «الأكثر طلباً» عند الزبون.
+                            {t('vendorProd.tiersNote')}
                           </p>
                         </div>
                       )}
@@ -710,38 +711,38 @@ export default function VendorProductsPage() {
                 {isVariable && (
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <label className="text-sm font-bold text-gray-800">المتغيرات (النسخ المتاحة)</label>
+                      <label className="text-sm font-bold text-gray-800">{t('vendorProd.variationsLabel')}</label>
                       <Button type="button" variant="link" onClick={addVariationRow} className="gap-1 h-auto p-0">
-                        <Plus size={14} /> إضافة لون/مقاس جديد
+                        <Plus size={14} /> {t('vendorProd.addVariation')}
                       </Button>
                     </div>
 
                     {variations.length === 0 ? (
                       <div className="bg-orange-50 text-orange-700 p-4 rounded-xl text-sm border border-orange-100 text-center">
-                        يرجى إضافة متغير واحد على الأقل (مثلاً: اللون أحمر، المقاس L).
+                        {t('vendorProd.needVariation')}
                       </div>
                     ) : (
                       <div className="space-y-3">
                         {variations.map((v, i) => (
                           <div key={i} className="bg-gray-50 p-3 rounded-xl border border-gray-200 flex flex-wrap gap-2 items-end">
                             <div className="flex-1 min-w-[100px]">
-                              <label className="text-[10px] text-gray-500 block mb-1">اللون</label>
-                              <Input required placeholder="أحمر" value={v.color} onChange={e=>updateVariation(i, 'color', e.target.value)} className="h-8 text-xs" />
+                              <label className="text-[10px] text-gray-500 block mb-1">{t('vendorProd.labelColor')}</label>
+                              <Input required placeholder={t('vendorProd.colorPh')} value={v.color} onChange={e=>updateVariation(i, 'color', e.target.value)} className="h-8 text-xs" />
                             </div>
                             <div className="flex-1 min-w-[80px]">
-                              <label className="text-[10px] text-gray-500 block mb-1">المقاس</label>
+                              <label className="text-[10px] text-gray-500 block mb-1">{t('vendorProd.labelSize')}</label>
                               <Input required placeholder="XL" value={v.size} onChange={e=>updateVariation(i, 'size', e.target.value)} className="h-8 text-xs" />
                             </div>
                             <div className="flex-1 min-w-[100px]">
-                              <label className="text-[10px] text-gray-500 block mb-1">SKU</label>
+                              <label className="text-[10px] text-gray-500 block mb-1">{t('vendorProd.labelSku')}</label>
                               <Input required placeholder="SKU-RED-XL" value={v.sku} onChange={e=>updateVariation(i, 'sku', e.target.value)} className="h-8 text-xs font-mono" />
                             </div>
                             <div className="flex-1 min-w-[100px]">
-                              <label className="text-[10px] text-gray-500 block mb-1">السعر</label>
+                              <label className="text-[10px] text-gray-500 block mb-1">{t('vendorProd.labelPrice')}</label>
                               <Input required type="number" placeholder="5000" value={v.price} onChange={e=>updateVariation(i, 'price', e.target.value)} className="h-8 text-xs" />
                             </div>
                             <div className="flex-1 min-w-[80px]">
-                              <label className="text-[10px] text-gray-500 block mb-1">الكمية</label>
+                              <label className="text-[10px] text-gray-500 block mb-1">{t('vendorProd.labelQty')}</label>
                               <Input required type="number" placeholder="10" value={v.stock} onChange={e=>updateVariation(i, 'stock', e.target.value)} className="h-8 text-xs" />
                             </div>
                             <Button type="button" size="icon" variant="ghost" onClick={()=>removeVariationRow(i)} className="h-8 w-8 text-red-500 bg-red-50 hover:bg-red-100 hover:text-red-700">
@@ -756,9 +757,9 @@ export default function VendorProductsPage() {
               </CardContent>
 
               <div className="flex gap-3 p-6 border-t border-gray-100 sticky bottom-0 bg-white rounded-b-2xl">
-                <Button type="button" variant="outline" onClick={closeModal} className="flex-1">إلغاء</Button>
+                <Button type="button" variant="outline" onClick={closeModal} className="flex-1">{t('vendorProd.cancel')}</Button>
                 <Button type="submit" disabled={isVariable && variations.length === 0} className="flex-1">
-                  {editingSp ? 'حفظ التعديلات' : 'حفظ المنتج'}
+                  {editingSp ? t('vendorProd.saveEdits') : t('vendorProd.saveProduct')}
                 </Button>
               </div>
             </form>
