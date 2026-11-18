@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
 
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../store/authStore'
 import { cn } from '../../lib/utils'
 
@@ -15,7 +16,8 @@ interface LogoutButtonProps {
  * - يحل تكرار handleLogout في 3 ملفات
  * - نص "تسجيل الخروج" قابل للتخصيص عبر children
  */
-export function LogoutButton({ className, onAfterLogout, children }: LogoutButtonProps & { children?: React.ReactNode }) {
+export function LogoutButton({
+  const { t } = useTranslation() className, onAfterLogout, children }: LogoutButtonProps & { children?: React.ReactNode }) {
   const { logout } = useAuth()
   const navigate = useNavigate()
 
@@ -34,7 +36,7 @@ export function LogoutButton({ className, onAfterLogout, children }: LogoutButto
       )}
     >
       <LogOut size={18} />
-      {children || 'تسجيل الخروج'}
+      {children || t('components.logout')}
     </button>
   )
 }

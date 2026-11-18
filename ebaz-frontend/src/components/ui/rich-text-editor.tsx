@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import TextAlign from '@tiptap/extension-text-align'
@@ -26,7 +27,8 @@ const HEADING_LEVELS = [2, 3] as const
  * يُخرج HTML يُطهَّر على الخادم (nh3) قبل الحفظ، فلا يُعتمد على
  * تطهير المتصفح وحده. الخادم هو جدار الأمان الحقيقي.
  */
-export default function RichTextEditor({ value, onChange, placeholder, disabled }: RichTextEditorProps) {
+export default function RichTextEditor({
+  const { t } = useTranslation() value, onChange, placeholder, disabled }: RichTextEditorProps) {
   const [linkOpen, setLinkOpen] = useState(false)
   const [linkUrl, setLinkUrl] = useState('')
 
@@ -101,11 +103,11 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
   }
 
   const addImage = () => {
-    const url = window.prompt('رابط الصورة (https):')
+    const url = window.prompt(t('components.imageUrlPrompt'))
     if (!url) return
     const src = url.trim()
     if (!/^https:\/\//i.test(src)) {
-      alert('رابط الصورة يجب أن يبدأ بـ https://')
+      alert(t('components.imageUrlError'))
       return
     }
     editor.chain().focus().setImage({ src }).run()
@@ -115,60 +117,60 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition">
       {/* شريط الأدوات */}
       <div className="flex items-center gap-0.5 flex-wrap px-2 py-1.5 border-b border-gray-100 bg-gray-50/70">
-        <button type="button" title="عريض" onClick={() => editor.chain().focus().toggleBold().run()} className={btn(editor.isActive('bold'))}>
+        <button type="button" title={t('components.bold')} onClick={() => editor.chain().focus().toggleBold().run()} className={btn(editor.isActive('bold'))}>
           <Bold size={17} />
         </button>
-        <button type="button" title="مائل" onClick={() => editor.chain().focus().toggleItalic().run()} className={btn(editor.isActive('italic'))}>
+        <button type="button" title={t('components.italic')} onClick={() => editor.chain().focus().toggleItalic().run()} className={btn(editor.isActive('italic'))}>
           <Italic size={17} />
         </button>
-        <button type="button" title="تحته خط" onClick={() => editor.chain().focus().toggleUnderline().run()} className={btn(editor.isActive('underline'))}>
+        <button type="button" title={t('components.underline')} onClick={() => editor.chain().focus().toggleUnderline().run()} className={btn(editor.isActive('underline'))}>
           <UnderlineIcon size={17} />
         </button>
-        <button type="button" title="يتوسطه خط" onClick={() => editor.chain().focus().toggleStrike().run()} className={btn(editor.isActive('strike'))}>
+        <button type="button" title={t('components.strike')} onClick={() => editor.chain().focus().toggleStrike().run()} className={btn(editor.isActive('strike'))}>
           <Strikethrough size={17} />
         </button>
         <span className="w-px h-5 bg-gray-200 mx-1" />
-        <button type="button" title="عنوان كبير" onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={btn(editor.isActive('heading', { level: 2 }))}>
+        <button type="button" title={t('components.h2')} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={btn(editor.isActive('heading', { level: 2 }))}>
           <Heading2 size={17} />
         </button>
-        <button type="button" title="عنوان صغير" onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} className={btn(editor.isActive('heading', { level: 3 }))}>
+        <button type="button" title={t('components.h3')} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} className={btn(editor.isActive('heading', { level: 3 }))}>
           <Heading3 size={17} />
         </button>
         <span className="w-px h-5 bg-gray-200 mx-1" />
-        <button type="button" title="قائمة نقطية" onClick={() => editor.chain().focus().toggleBulletList().run()} className={btn(editor.isActive('bulletList'))}>
+        <button type="button" title={t('components.bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()} className={btn(editor.isActive('bulletList'))}>
           <List size={17} />
         </button>
-        <button type="button" title="قائمة مرقمة" onClick={() => editor.chain().focus().toggleOrderedList().run()} className={btn(editor.isActive('orderedList'))}>
+        <button type="button" title={t('components.orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()} className={btn(editor.isActive('orderedList'))}>
           <ListOrdered size={17} />
         </button>
-        <button type="button" title="اقتباس" onClick={() => editor.chain().focus().toggleBlockquote().run()} className={btn(editor.isActive('blockquote'))}>
+        <button type="button" title={t('components.blockquote')} onClick={() => editor.chain().focus().toggleBlockquote().run()} className={btn(editor.isActive('blockquote'))}>
           <Quote size={17} />
         </button>
-        <button type="button" title="فاصل" onClick={() => editor.chain().focus().setHorizontalRule().run()} className={btn(false)}>
+        <button type="button" title={t('components.hr')} onClick={() => editor.chain().focus().setHorizontalRule().run()} className={btn(false)}>
           <Minus size={17} />
         </button>
         <span className="w-px h-5 bg-gray-200 mx-1" />
-        <button type="button" title="محاذاة لليمين" onClick={() => editor.chain().focus().setTextAlign('right').run()} className={btn(editor.isActive({ textAlign: 'right' }))}>
+        <button type="button" title={t('components.alignRight')} onClick={() => editor.chain().focus().setTextAlign('right').run()} className={btn(editor.isActive({ textAlign: 'right' }))}>
           <AlignRight size={17} />
         </button>
-        <button type="button" title="توسيط" onClick={() => editor.chain().focus().setTextAlign('center').run()} className={btn(editor.isActive({ textAlign: 'center' }))}>
+        <button type="button" title={t('components.alignCenter')} onClick={() => editor.chain().focus().setTextAlign('center').run()} className={btn(editor.isActive({ textAlign: 'center' }))}>
           <AlignCenter size={17} />
         </button>
-        <button type="button" title="محاذاة لليسار" onClick={() => editor.chain().focus().setTextAlign('left').run()} className={btn(editor.isActive({ textAlign: 'left' }))}>
+        <button type="button" title={t('components.alignLeft')} onClick={() => editor.chain().focus().setTextAlign('left').run()} className={btn(editor.isActive({ textAlign: 'left' }))}>
           <AlignLeft size={17} />
         </button>
         <span className="w-px h-5 bg-gray-200 mx-1" />
-        <button type="button" title="رابط" onClick={() => { setLinkUrl(editor.getAttributes('link').href || ''); setLinkOpen((v) => !v) }} className={btn(editor.isActive('link'))}>
+        <button type="button" title={t('components.link')} onClick={() => { setLinkUrl(editor.getAttributes('link').href || ''); setLinkOpen((v) => !v) }} className={btn(editor.isActive('link'))}>
           <LinkIcon size={17} />
         </button>
-        <button type="button" title="صورة برابط https" onClick={addImage} className={btn(false)}>
+        <button type="button" title={t('components.image')} onClick={addImage} className={btn(false)}>
           <ImagePlus size={17} />
         </button>
         <span className="w-px h-5 bg-gray-200 mx-1" />
-        <button type="button" title="تراجع" onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} className={btn(false)}>
+        <button type="button" title={t('components.undo')} onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} className={btn(false)}>
           <Undo2 size={17} />
         </button>
-        <button type="button" title="إعادة" onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} className={btn(false)}>
+        <button type="button" title={t('components.redo')} onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} className={btn(false)}>
           <Redo2 size={17} />
         </button>
       </div>

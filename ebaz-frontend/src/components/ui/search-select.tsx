@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { MapPin, ChevronDown, Search, Check } from 'lucide-react'
 
 /**
  * قائمة منسدلة مخصصة — تفتح للأسفل دائماً، نص أسود واضح، مع بحث.
  * مشتركة بين صفحة المنتج وصفحة السلة — بنمط بطاقة الحقل الرمادية.
  */
-export default function SearchSelect({ value, onChange, options, placeholder, disabled }: {
+export default function SearchSelect({
+  const { t } = useTranslation() value, onChange, options, placeholder, disabled }: {
   value: string
   onChange: (v: string) => void
   options: string[]
@@ -55,7 +57,7 @@ export default function SearchSelect({ value, onChange, options, placeholder, di
                 autoFocus
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                placeholder="ابحث..."
+                placeholder={t('components.searchPh')}
                 className="w-full pr-9 pl-3 py-2 text-sm text-gray-900 bg-white border border-gray-200 rounded-lg outline-none focus:border-primary placeholder:text-gray-400"
               />
             </div>
@@ -63,7 +65,7 @@ export default function SearchSelect({ value, onChange, options, placeholder, di
           {/* الخيارات — تنسدل للأسفل بنص أسود */}
           <div className="max-h-56 overflow-y-auto">
             {filtered.length === 0 ? (
-              <div className="px-4 py-4 text-sm text-gray-400 text-center">لا توجد نتائج</div>
+              <div className="px-4 py-4 text-sm text-gray-400 text-center">{t('components.noResults')}</div>
             ) : (
               filtered.map(o => (
                 <button
