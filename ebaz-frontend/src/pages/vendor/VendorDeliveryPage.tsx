@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Truck, Settings, CheckCircle, XCircle, Eye, EyeOff, Save, Trash2, Loader2, Zap, Globe } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { Card, CardContent } from '../../components/ui/card'
@@ -37,6 +38,7 @@ function toProxyUrl(url: string | null): string | null {
 }
 
 export default function VendorDeliveryPage() {
+  const { t } = useTranslation()
   const [providers, setProviders] = useState<DeliveryProvider[]>([])
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<'direct' | 'ecotrack'>('direct')
@@ -53,7 +55,7 @@ export default function VendorDeliveryPage() {
       const { data } = await api.get('/vendor/delivery/')
       setProviders(data)
     } catch {
-      setMessage({ type: 'error', text: 'تعذّر تحميل شركات التوصيل' })
+      setMessage({ type: 'error', text: t('vendorDlv.loadError') })
     } finally {
       setLoading(false)
     }
@@ -88,7 +90,7 @@ export default function VendorDeliveryPage() {
       const e = err as { response?: { data?: { message?: string; error?: string } } }
       setTestResult({
         ok: false,
-        message: e.response?.data?.message || e.response?.data?.error || 'تعذّر تنفيذ الاختبار',
+        message: e.response?.data?.message || e.response?.data?.error || t('vendorDlv.testFail'),
       })
     } finally {
       setTesting(false)
@@ -103,23 +105,23 @@ export default function VendorDeliveryPage() {
         ...formValues,
         is_enabled: true,
       })
-      setMessage({ type: 'success', text: 'تم حفظ الإعدادات بنجاح ✅' })
+      setMessage({ type: 'success', text: t('vendorDlv.saved') })
       fetchProviders()
       setTimeout(() => setActiveModal(null), 1200)
     } catch {
-      setMessage({ type: 'error', text: 'حدث خطأ أثناء الحفظ' })
+      setMessage({ type: 'error', text: t('vendorDlv.saveError') })
     } finally {
       setSaving(false)
     }
   }
 
   const handleDelete = async (providerId: string) => {
-    if (!confirm('هل تريد إلغاء تفعيل هذه الشركة؟')) return
+    if (!confirm(t('vendorDlv.deleteConfirm'))) return
     try {
       await api.delete(`/vendor/delivery/${providerId}/delete/`)
       fetchProviders()
     } catch {
-      setMessage({ type: 'error', text: 'حدث خطأ أثناء الإلغاء' })
+      setMessage({ type: 'error', text: t('vendorDlv.deleteError') })
     }
   }
 
@@ -131,9 +133,9 @@ export default function VendorDeliveryPage() {
         <div>
           <h1 className="text-2xl font-extrabold text-gray-900 flex items-center gap-2">
             <Truck className="text-primary" size={28} />
-            إدارة شركات التوصيل
+            {t('vendorDlv.title')}
           </h1>
-          <p className="text-gray-500 mt-1 text-sm">فعّل شركة التوصيل المناسبة وأدخل مفاتيحك لترسيل الطلبات تلقائياً</p>
+          <p className="text-gray-500 mt-1 text-sm">{t('vendorDlv.sub')}</p>
         </div>
 
         {/* Tabs */}
@@ -147,7 +149,7 @@ export default function VendorDeliveryPage() {
             }`}
           >
             <Zap size={15} />
-            API مباشر
+            {t('vendorDlv.tabDirect')}
             <Badge variant={activeTab === 'direct' ? 'default' : 'secondary'} className="text-xs">
               {directProviders.length}
             </Badge>
@@ -161,7 +163,7 @@ export default function VendorDeliveryPage() {
             }`}
           >
             <Globe size={15} />
-            منصة Ecotrack
+            {t('vendorDlv.tabEcotrack')}
             <Badge variant={activeTab === 'ecotrack' ? 'default' : 'secondary'} className="text-xs">
               {ecotrackProviders.length}
             </Badge>
@@ -172,12 +174,12 @@ export default function VendorDeliveryPage() {
         {activeTab === 'direct' ? (
           <div className="bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 text-sm text-blue-700 flex items-start gap-2">
             <Zap size={16} className="mt-0.5 shrink-0" />
-            <span>شركات التوصيل ذات الـ API الخاص — تحتاج مفاتيح حسابك الخاص مع الشركة مباشرة.</span>
+            <span>{t('vendorDlv.directDesc')}</span>
           </div>
         ) : (
           <div className="bg-purple-50 border border-purple-100 rounded-xl px-4 py-3 text-sm text-purple-700 flex items-start gap-2">
             <Globe size={16} className="mt-0.5 shrink-0" />
-            <span>شركات تعمل عبر منصة <strong>Ecotrack</strong> — تحتاج رابط منصتك وتوكن API الخاص بك في Ecotrack.</span>
+            <span>{t('vendorDlv.ecotrackDesc')}</span>
           </div>
         )}
 
@@ -190,8 +192,8 @@ export default function VendorDeliveryPage() {
             <CardContent className="p-12 text-center">
               <EmptyState
                 icon={Truck}
-                title="لا توجد شركات توصيل متاحة حالياً"
-                description="يقوم المسؤول بتفعيل الشركات المتاحة"
+                title={t('vendorDlv.emptyTitle')}
+                description={t('vendorDlv.emptySub')}
               />
             </CardContent>
           </Card>
@@ -228,7 +230,7 @@ export default function VendorDeliveryPage() {
                     {/* Active badge */}
                     {provider.is_enabled && (
                       <Badge variant="success" className="absolute top-1.5 right-1.5 text-[8px] px-1.5 py-0.5 gap-0.5">
-                        <CheckCircle size={8} /> مفعّل
+                        <CheckCircle size={8} /> {t('vendorDlv.enabled')}
                       </Badge>
                     )}
                   </div>
@@ -247,13 +249,13 @@ export default function VendorDeliveryPage() {
                           onClick={() => openModal(provider)}
                           className="flex-1 h-7 text-[10px] font-semibold text-gray-600 px-1"
                         >
-                          <Settings size={10} /> إعداد
+                          <Settings size={10} /> {t('vendorDlv.configure')}
                         </Button>
                         <Button
                           size="icon"
                           variant="ghost"
                           onClick={() => handleDelete(provider.provider_id)}
-                          title="إلغاء التفعيل"
+                          title={t('vendorDlv.disableTitle')}
                           className="h-7 w-7 text-red-400 hover:bg-red-50 hover:text-red-500"
                         >
                           <Trash2 size={10} />
@@ -265,7 +267,7 @@ export default function VendorDeliveryPage() {
                         onClick={() => openModal(provider)}
                         className="h-7 text-[11px] font-bold gap-0.5"
                       >
-                        <Truck size={11} /> ربط الآن
+                        <Truck size={11} /> {t('vendorDlv.connectNow')}
                       </Button>
                     )}
                   </CardContent>
@@ -293,7 +295,7 @@ export default function VendorDeliveryPage() {
               )}
               <div>
                 <h2 className="font-bold text-gray-900">{activeModal.name}</h2>
-                <p className="text-xs text-gray-500">أدخل مفاتيح الـ API الخاصة بحسابك</p>
+                <p className="text-xs text-gray-500">{t('vendorDlv.apiKeysSub')}</p>
               </div>
             </div>
 
@@ -343,7 +345,7 @@ export default function VendorDeliveryPage() {
               )}
 
               <div className="bg-amber-50 border border-amber-100 rounded-xl p-3 text-xs text-amber-700 leading-relaxed">
-                🔒 مفاتيحك محفوظة بشكل آمن ولا يمكن لأحد الاطلاع عليها إلا أنت.
+                {t('vendorDlv.keysSafe')}
               </div>
             </CardContent>
 
@@ -354,7 +356,7 @@ export default function VendorDeliveryPage() {
                 onClick={() => setActiveModal(null)}
                 className="flex-1"
               >
-                إلغاء
+                {t('vendorDlv.cancel')}
               </Button>
               <Button
                 variant="secondary"
@@ -363,7 +365,7 @@ export default function VendorDeliveryPage() {
                 className="flex-1 gap-2"
               >
                 {testing ? <Loader2 size={16} className="animate-spin" /> : <Zap size={16} />}
-                {testing ? 'جاري الاختبار...' : 'اختبار الاتصال'}
+                {testing ? t('vendorDlv.testing') : t('vendorDlv.testConnection')}
               </Button>
               <Button
                 onClick={handleSave}
@@ -371,7 +373,7 @@ export default function VendorDeliveryPage() {
                 className="flex-1 gap-2"
               >
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-                حفظ الإعدادات
+                {t('vendorDlv.saveSettings')}
               </Button>
             </div>
           </Card>
