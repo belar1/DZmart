@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { TrendingUp, Loader2, AlertCircle, Coins, BadgePercent, Truck, PiggyBank } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card'
@@ -24,36 +25,37 @@ interface WilayaRow { wilaya: string; orders: number; confirmed: number; deliver
 interface TimelineDay { date: string; orders: number; sales: number }
 
 const PERIODS = [
-  { key: 'month', label: 'هذا الشهر' },
-  { key: '30d', label: 'آخر 30 يوماً' },
-  { key: 'year', label: 'هذا العام' },
-  { key: 'all', label: 'الكل' },
+  { key: 'month', labelKey: 'vendorRep.periodMonth' },
+  { key: '30d', labelKey: 'vendorRep.period30d' },
+  { key: 'year', labelKey: 'vendorRep.periodYear' },
+  { key: 'all', labelKey: 'vendorRep.periodAll' },
 ]
 
 const fmt = (n: number) => Number(n).toLocaleString('fr-DZ')
 
 /** مخطط أعمدة SVG خالص — بلا مكتبات، بتلميح لكل يوم */
 function SalesChart({ timeline }: { timeline: TimelineDay[] }) {
+  const { t } = useTranslation()
   const W = 900, H = 210
   const max = Math.max(...timeline.map(t => t.sales), 1)
   const bw = W / timeline.length
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-52" preserveAspectRatio="none">
       <line x1="0" y1={H - 20} x2={W} y2={H - 20} stroke="currentColor" className="text-gray-200" strokeWidth="1" />
-      {timeline.map((t, i) => {
-        const h = (t.sales / max) * (H - 44)
+      {timeline.map((d, i) => {
+        const h = (d.sales / max) * (H - 44)
         const x = i * bw + 3
         return (
-          <g key={t.date}>
+          <g key={d.date}>
             <rect
               x={x} y={H - 20 - Math.max(h, 3)} width={Math.max(bw - 5, 2)} height={Math.max(h, 3)} rx={3}
-              className={t.sales > 0 ? 'fill-primary/75 hover:fill-primary transition-colors' : 'fill-gray-200'}
+              className={d.sales > 0 ? 'fill-primary/75 hover:fill-primary transition-colors' : 'fill-gray-200'}
             >
-              <title>{`${t.date} — ${fmt(t.sales)} دج (${t.orders} طلب)`}</title>
+              <title>{t('vendorRep.tooltip', { date: d.date, sales: `${fmt(d.sales)} ${t('common.dz')}`, orders: `${d.orders} ${t('vendorRep.ordersWord')}` })}</title>
             </rect>
             {i % 6 === 0 && (
               <text x={x + bw / 2} y={H - 6} textAnchor="middle" className="fill-gray-400" style={{ fontSize: 11 }}>
-                {t.date.slice(5)}
+                {d.date.slice(5)}
               </text>
             )}
           </g>
@@ -64,6 +66,7 @@ function SalesChart({ timeline }: { timeline: TimelineDay[] }) {
 }
 
 export default function VendorReportsPage() {
+  const { t } = useTranslation()
   const [period, setPeriod] = useState('month')
   const [kpi, setKpi] = useState<KPI | null>(null)
   const [topProducts, setTopProducts] = useState<TopProduct[]>([])
@@ -89,10 +92,10 @@ export default function VendorReportsPage() {
       <div className="max-w-5xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
-            <TrendingUp className="text-primary" /> التقارير
+            <TrendingUp className="text-primary" /> {t('vendorRep.title')}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            مبيعاتك وتأكيدك وتسليمك وأرباحك — محسوبة من طلباتك الفعلية بأسعارها المثبتة
+            {t('vendorRep.sub')}
           </p>
         </div>
 
@@ -103,7 +106,7 @@ export default function VendorReportsPage() {
               key={p.key} onClick={() => setPeriod(p.key)}
               variant={period === p.key ? 'default' : 'outline'} size="sm"
             >
-              {p.label}
+              {t(p.labelKey)}
             </Button>
           ))}
         </div>
@@ -114,8 +117,8 @@ export default function VendorReportsPage() {
           <Card>
             <CardContent className="p-10 text-center">
               <TrendingUp size={48} className="mx-auto mb-3 text-gray-300" />
-              <p className="text-lg font-bold text-gray-600 mb-1">لا توجد طلبات في هذه الفترة</p>
-              <p className="text-sm text-gray-400">غيّر الفترة أو استقبل طلبات جديدة وستُبنى تقاريرك تلقائياً</p>
+              <p className="text-lg font-bold text-gray-600 mb-1">{t('vendorRep.emptyTitle')}</p>
+              <p className="text-sm text-gray-400">{t('vendorRep.emptySub')}</p>
             </CardContent>
           </Card>
         ) : (
@@ -124,38 +127,38 @@ export default function VendorReportsPage() {
             {!kpi.profit_data_complete && (
               <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm bg-amber-50 border border-amber-200 text-amber-700">
                 <AlertCircle size={17} />
-                بعض منتجاتك بلا <strong>ثمن شراء</strong> — أدخله من نافذة التسعير في «منتجاتي» ليكتمل حساب الربح الصافي
+                {t('vendorRep.costPriceWarn', { strong: t('vendorRep.costPriceWord') })}
               </div>
             )}
 
             {/* بطاقات المؤشرات */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <StatCard icon={Coins} label="مبيعات المنتجات" value={`${fmt(kpi.sales)} دج`} color="orange" />
+              <StatCard icon={Coins} label={t('vendorRep.sales')} value={`${fmt(kpi.sales)} ${t('common.dz')}`} color="orange" />
               <StatCard
-                icon={PiggyBank} label="صافي الربح المحقق" color="green"
-                value={`${fmt(kpi.net_profit)} دج`}
+                icon={PiggyBank} label={t('vendorRep.netProfit')} color="green"
+                value={`${fmt(kpi.net_profit)} ${t('common.dz')}`}
               />
-              <StatCard icon={BadgePercent} label="معدل التأكيد" value={`${kpi.confirmed_rate}%`} color="blue" />
-              <StatCard icon={Truck} label="معدل التسليم" value={`${kpi.delivery_rate}%`} color="purple" />
+              <StatCard icon={BadgePercent} label={t('vendorRep.confirmRate')} value={`${kpi.confirmed_rate}%`} color="blue" />
+              <StatCard icon={Truck} label={t('vendorRep.deliveryRate')} value={`${kpi.delivery_rate}%`} color="purple" />
             </div>
 
             {/* تفاصيل الربح والتسليم */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Card>
                 <CardContent className="p-4 text-sm space-y-1.5">
-                  <div className="flex justify-between"><span className="text-slate-500">ربح متوقع (مؤكد + مشحون)</span><span className="font-bold text-slate-900">{fmt(kpi.expected_profit)} دج</span></div>
-                  <div className="flex justify-between"><span className="text-slate-500">ربح محقق (سلّمت فعلاً)</span><span className="font-bold text-emerald-600">{fmt(kpi.net_profit)} دج</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">{t('vendorRep.expectedProfit')}</span><span className="font-bold text-slate-900">{fmt(kpi.expected_profit)} {t('common.dz')}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">{t('vendorRep.realizedProfit')}</span><span className="font-bold text-emerald-600">{fmt(kpi.net_profit)} {t('common.dz')}</span></div>
                   {kpi.return_losses > 0 && (
-                    <div className="flex justify-between"><span className="text-slate-500">خسائر المرتجعات (الخصم الوحيد)</span><span className="font-bold text-red-500">− {fmt(kpi.return_losses)} دج</span></div>
+                    <div className="flex justify-between"><span className="text-slate-500">{t('vendorRep.returnLosses')}</span><span className="font-bold text-red-500">− {fmt(kpi.return_losses)} {t('common.dz')}</span></div>
                   )}
-                  <div className="flex justify-between border-t border-gray-100 pt-1.5"><span className="font-bold text-slate-800">الصافي بعد الخسائر</span><span className="font-extrabold text-slate-900">{fmt(kpi.net_after_losses)} دج</span></div>
+                  <div className="flex justify-between border-t border-gray-100 pt-1.5"><span className="font-bold text-slate-800">{t('vendorRep.netAfterLosses')}</span><span className="font-extrabold text-slate-900">{fmt(kpi.net_after_losses)} {t('common.dz')}</span></div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-sm space-y-1.5">
-                  <div className="flex justify-between"><span className="text-slate-500">سلّمت</span><span className="font-bold text-emerald-600">{kpi.delivered} طلب</span></div>
-                  <div className="flex justify-between"><span className="text-slate-500">مرتجع</span><span className="font-bold text-red-500">{kpi.returned} طلب</span></div>
-                  <div className="flex justify-between"><span className="text-slate-500">إجمالي الطلبات</span><span className="font-bold text-slate-900">{kpi.orders_count}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">{t('vendorRep.deliveredOrders')}</span><span className="font-bold text-emerald-600">{kpi.delivered} {t('vendorRep.ordersWord')}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">{t('vendorRep.returnedOrders')}</span><span className="font-bold text-red-500">{kpi.returned} {t('vendorRep.ordersWord')}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">{t('vendorRep.totalOrders')}</span><span className="font-bold text-slate-900">{kpi.orders_count}</span></div>
                 </CardContent>
               </Card>
             </div>
@@ -163,22 +166,22 @@ export default function VendorReportsPage() {
             {/* المخطط الزمني */}
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-base font-bold">مبيعات آخر 30 يوماً</CardTitle>
+                <CardTitle className="text-base font-bold">{t('vendorRep.chartTitle')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <SalesChart timeline={timeline} />
-                <p className="text-xs text-gray-400 mt-2 text-center">مرّر الفأرة فوق الأعمدة لتفاصيل كل يوم</p>
+                <p className="text-xs text-gray-400 mt-2 text-center">{t('vendorRep.chartHint')}</p>
               </CardContent>
             </Card>
 
             {/* جدولا التحليل */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <Card>
-                <CardHeader className="pb-2"><CardTitle className="text-base font-bold">أفضل المنتجات</CardTitle></CardHeader>
+                <CardHeader className="pb-2"><CardTitle className="text-base font-bold">{t('vendorRep.topProducts')}</CardTitle></CardHeader>
                 <CardContent className="p-0">
                   <table className="w-full text-sm">
                     <thead className="bg-slate-50 text-gray-500">
-                      <tr><th className="text-right px-4 py-2.5 font-semibold">المنتج</th><th className="px-3 py-2.5 font-semibold">كمية</th><th className="px-3 py-2.5 font-semibold">مبيعات</th><th className="px-3 py-2.5 font-semibold">ربح</th></tr>
+                      <tr><th className="text-right px-4 py-2.5 font-semibold">{t('vendorRep.colProduct')}</th><th className="px-3 py-2.5 font-semibold">{t('vendorRep.colQty')}</th><th className="px-3 py-2.5 font-semibold">{t('vendorRep.colSales')}</th><th className="px-3 py-2.5 font-semibold">{t('vendorRep.colProfit')}</th></tr>
                     </thead>
                     <tbody>
                       {topProducts.map(p => (
@@ -197,11 +200,11 @@ export default function VendorReportsPage() {
               </Card>
 
               <Card>
-                <CardHeader className="pb-2"><CardTitle className="text-base font-bold">أداء الولايات</CardTitle></CardHeader>
+                <CardHeader className="pb-2"><CardTitle className="text-base font-bold">{t('vendorRep.wilayaPerf')}</CardTitle></CardHeader>
                 <CardContent className="p-0">
                   <table className="w-full text-sm">
                     <thead className="bg-slate-50 text-gray-500">
-                      <tr><th className="text-right px-4 py-2.5 font-semibold">الولاية</th><th className="px-2 py-2.5 font-semibold">طلبات</th><th className="px-2 py-2.5 font-semibold">تأكيد</th><th className="px-2 py-2.5 font-semibold">سلّمت</th><th className="px-2 py-2.5 font-semibold">مرتجع</th></tr>
+                      <tr><th className="text-right px-4 py-2.5 font-semibold">{t('vendorRep.colWilaya')}</th><th className="px-2 py-2.5 font-semibold">{t('vendorRep.colOrders')}</th><th className="px-2 py-2.5 font-semibold">{t('vendorRep.colConfirmed')}</th><th className="px-2 py-2.5 font-semibold">{t('vendorRep.colDelivered')}</th><th className="px-2 py-2.5 font-semibold">{t('vendorRep.colReturned')}</th></tr>
                     </thead>
                     <tbody>
                       {wilayas.map(w => (

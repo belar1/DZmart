@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Truck, Settings, CheckCircle, XCircle, Eye, EyeOff, Save, Trash2, Loader2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 
@@ -21,6 +22,7 @@ interface DeliveryProvider {
 }
 
 export default function VendorEcotrackPage() {
+  const { t } = useTranslation()
   const [providers, setProviders] = useState<DeliveryProvider[]>([])
   const [loading, setLoading] = useState(true)
   const [activeModal, setActiveModal] = useState<DeliveryProvider | null>(null)
@@ -34,7 +36,7 @@ export default function VendorEcotrackPage() {
       const { data } = await api.get('/vendor/delivery/')
       setProviders(data.filter((p: DeliveryProvider) => p.provider_id.startsWith('ecotrack_')))
     } catch {
-      setMessage({ type: 'error', text: 'تعذّر تحميل شركات التوصيل' })
+      setMessage({ type: 'error', text: t('vendorEco.loadError') })
     } finally {
       setLoading(false)
     }
@@ -57,23 +59,23 @@ export default function VendorEcotrackPage() {
         ...formValues,
         is_enabled: true,
       })
-      setMessage({ type: 'success', text: 'تم حفظ الإعدادات بنجاح ✅' })
+      setMessage({ type: 'success', text: t('vendorEco.saved') })
       fetchProviders()
       setTimeout(() => setActiveModal(null), 1200)
     } catch {
-      setMessage({ type: 'error', text: 'حدث خطأ أثناء الحفظ' })
+      setMessage({ type: 'error', text: t('vendorEco.saveError') })
     } finally {
       setSaving(false)
     }
   }
 
   const handleDelete = async (providerId: string) => {
-    if (!confirm('هل تريد إلغاء تفعيل هذه الشركة؟')) return
+    if (!confirm(t('vendorEco.deleteConfirm'))) return
     try {
       await api.delete(`/vendor/delivery/${providerId}/delete/`)
       fetchProviders()
     } catch {
-      setMessage({ type: 'error', text: 'حدث خطأ أثناء الإلغاء' })
+      setMessage({ type: 'error', text: t('vendorEco.deleteError') })
     }
   }
 
@@ -85,9 +87,9 @@ export default function VendorEcotrackPage() {
           <div>
             <h1 className="text-2xl font-extrabold text-gray-900 flex items-center gap-2">
               <Truck className="text-primary" size={28} />
-              شركات Ecotrack
+              {t('vendorEco.title')}
             </h1>
-            <p className="text-gray-500 mt-1 text-sm">فعّل شركة التوصيل التي تعتمد على منصة Ecotrack وأدخل مفاتيحك الخاصة</p>
+            <p className="text-gray-500 mt-1 text-sm">{t('vendorEco.sub')}</p>
           </div>
         </div>
 
@@ -98,8 +100,8 @@ export default function VendorEcotrackPage() {
         ) : providers.length === 0 ? (
           <div className="bg-white rounded-2xl p-12 text-center shadow-sm border border-gray-100">
             <Truck size={48} className="text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500 font-medium">لا توجد شركات توصيل متاحة حالياً</p>
-            <p className="text-gray-400 text-sm mt-1">يقوم المسؤول بتفعيل الشركات المتاحة</p>
+            <p className="text-gray-500 font-medium">{t('vendorEco.emptyTitle')}</p>
+            <p className="text-gray-400 text-sm mt-1">{t('vendorEco.emptySub')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
@@ -128,7 +130,7 @@ export default function VendorEcotrackPage() {
                   </div>
                   {provider.is_enabled && (
                     <div className="absolute top-2 left-2 bg-green-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 shadow">
-                      <CheckCircle size={10} /> مفعّل
+                      <CheckCircle size={10} /> {t('vendorEco.enabled')}
                     </div>
                   )}
                 </div>
@@ -143,12 +145,12 @@ export default function VendorEcotrackPage() {
                         onClick={() => openModal(provider)}
                         className="flex-1 flex items-center justify-center gap-1 py-1.5 text-xs font-semibold text-gray-600 bg-gray-50 border border-gray-200 rounded-lg hover:border-primary hover:text-primary transition"
                       >
-                        <Settings size={12} /> إعدادات
+                        <Settings size={12} /> {t('vendorEco.settings')}
                       </button>
                       <button
                         onClick={() => handleDelete(provider.provider_id)}
                         className="p-1.5 text-red-400 hover:bg-red-50 rounded-lg border border-gray-100 transition"
-                        title="إلغاء التفعيل"
+                        title={t('vendorEco.disableTitle')}
                       >
                         <Trash2 size={14} />
                       </button>
@@ -158,7 +160,7 @@ export default function VendorEcotrackPage() {
                       onClick={() => openModal(provider)}
                       className="mt-auto w-full flex items-center justify-center gap-1.5 py-2 text-xs font-bold text-white bg-primary hover:bg-primary/90 rounded-xl transition shadow-sm"
                     >
-                      <Truck size={13} /> ربط الآن
+                      <Truck size={13} /> {t('vendorEco.connectNow')}
                     </button>
                   )}
                 </div>
@@ -179,7 +181,7 @@ export default function VendorEcotrackPage() {
               </div>
               <div>
                 <h2 className="font-bold text-gray-900">{activeModal.name}</h2>
-                <p className="text-xs text-gray-500">أدخل مفاتيح الـ API الخاصة بحسابك</p>
+                <p className="text-xs text-gray-500">{t('vendorEco.apiKeysSub')}</p>
               </div>
             </div>
 
@@ -219,7 +221,7 @@ export default function VendorEcotrackPage() {
               ))}
 
               <div className="bg-amber-50 border border-amber-100 rounded-xl p-3 text-xs text-amber-700 leading-relaxed">
-                🔒 مفاتيحك محفوظة بشكل آمن ولا يمكن لأحد الاطلاع عليها إلا أنت.
+                {t('vendorEco.keysSafe')}
               </div>
             </div>
 
@@ -229,7 +231,7 @@ export default function VendorEcotrackPage() {
                 onClick={() => setActiveModal(null)}
                 className="flex-1 py-2.5 border border-gray-200 text-gray-600 rounded-xl font-medium hover:border-gray-300 transition text-sm"
               >
-                إلغاء
+                {t('vendorEco.cancel')}
               </button>
               <button
                 onClick={handleSave}
@@ -237,7 +239,7 @@ export default function VendorEcotrackPage() {
                 className="flex-1 py-2.5 bg-primary text-white rounded-xl font-bold hover:bg-primary/90 transition text-sm flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-                حفظ الإعدادات
+                {t('vendorEco.saveSettings')}
               </button>
             </div>
           </div>
