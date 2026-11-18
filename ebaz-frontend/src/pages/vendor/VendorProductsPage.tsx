@@ -577,7 +577,7 @@ export default function VendorProductsPage() {
                     <button type="button" onClick={() => setCatOpen(!catOpen)}
                       className="w-full flex items-center justify-between border border-gray-200 rounded-xl px-4 py-2.5 outline-none focus:border-primary text-sm bg-gray-50 focus:bg-white transition text-right">
                       <span className={form.category ? 'text-gray-800 font-medium' : 'text-gray-400'}>
-                        {categories.find(c => c.id === Number(form.category))?.name || t('vendorProd.chooseCategory')}
+                        {categories.find(c => c.id === Number(form.category))?.name ? categoryLabel(categories.find(c => c.id === Number(form.category))?.name, t) : t('vendorProd.chooseCategory')}
                       </span>
                       <ChevronDown size={16} className={`text-gray-400 transition-transform ${catOpen ? 'rotate-180' : ''}`} />
                     </button>
@@ -593,7 +593,7 @@ export default function VendorProductsPage() {
                             <div key={c.id}
                               onClick={() => { setForm({ ...form, category: String(c.id) }); setCatOpen(false) }}
                               className={`px-4 py-2.5 text-sm cursor-pointer transition hover:bg-primary/5 ${Number(form.category) === c.id ? 'bg-primary/10 text-primary font-bold' : 'text-gray-700'}`}>
-                              {c.name}
+                              {categoryLabel(c.name, t)}
                             </div>
                           ))}
                         </div>

@@ -258,7 +258,7 @@ export default function ShopDetailPage() {
                           onClick={() => navigate(`/products/${product.slug}#order-form`)}
                           className="px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition shadow-sm whitespace-nowrap disabled:opacity-40"
                           disabled={!offer}>
-                          {t('common.orderNow')}
+                          {t('card.order')}
                         </button>
                         <button
                           onClick={() => {

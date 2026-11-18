@@ -98,7 +98,7 @@ export default function ProductsPage() {
           {categories.map(cat => (
             <button key={cat} onClick={() => setSelectedCategory(cat)}
               className={`w-full text-right px-3 py-2 rounded-lg text-sm transition ${selectedCategory === cat ? 'bg-primary text-white font-semibold' : 'text-gray-600 hover:bg-gray-50'}`}>
-              {cat === ALL ? t('products.all') : cat}
+              {cat === ALL ? t('products.all') : categoryLabel(cat, t)}
             </button>
           ))}
         </div>

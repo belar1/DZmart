@@ -1,5 +1,16 @@
 // الموارد العربية — المصدر الحقيقي للنصوص (الفرنسية نظيرها في fr.ts)
 const ar = {
+  cats: {
+    fashion: 'أزياء',
+    kidsToys: 'ألعاب أطفال',
+    electronics: 'إلكترونيات',
+    sports: 'رياضة',
+    healthBeauty: 'صحة وجمال',
+    homeDecor: 'منزل وديكور',
+  },
+  card: {
+    order: 'اطلب',
+  },
   common: {
     searchPlaceholder: 'ابحث عن منتج...',
     searchShort: 'ابحث...',

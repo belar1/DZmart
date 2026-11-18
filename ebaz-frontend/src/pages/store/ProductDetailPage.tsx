@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link, useLocation } from 'react-router-dom'
 import { ShoppingCart, Store, Truck, Package, ChevronRight, Check, Minus, Plus, MapPin, FileText, CheckCircle, User, Phone, StickyNote, BadgeCheck, ShieldCheck, Zap, RotateCcw } from 'lucide-react'
+import { categoryLabel } from '../../lib/categories'
 import { useCart } from '../../store/cartStore'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
 import { useAbandonTracking } from '../../lib/abandonment'
@@ -301,7 +302,7 @@ export default function ProductDetailPage() {
             <div className="p-6 md:p-7 pb-6">
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 {product.category && (
-                  <span className="text-[11px] text-primary font-bold bg-primary/10 px-3 py-1 rounded-full">{product.category.name}</span>
+                  <span className="text-[11px] text-primary font-bold bg-primary/10 px-3 py-1 rounded-full">{categoryLabel(product.category.name, t)}</span>
                 )}
                 {offer && (
                   <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full ${offer.stock_status === 'low' ? 'bg-orange-50 text-orange-600' : 'bg-emerald-50 text-emerald-600'}`}>

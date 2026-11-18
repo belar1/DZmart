@@ -1,5 +1,16 @@
 // Ressources françaises — miroir de ar.ts
 const fr = {
+  cats: {
+    fashion: 'Mode',
+    kidsToys: 'Jouets enfants',
+    electronics: 'Électronique',
+    sports: 'Sport',
+    healthBeauty: 'Santé & Beauté',
+    homeDecor: 'Maison & Déco',
+  },
+  card: {
+    order: 'Commander',
+  },
   common: {
     searchPlaceholder: 'Rechercher un produit...',
     searchShort: 'Rechercher...',
