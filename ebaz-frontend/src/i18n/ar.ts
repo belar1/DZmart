@@ -77,6 +77,7 @@ const ar = {
       submitting: 'جارٍ تسجيل الدخول...',
       noAccount: 'ليس لديك حساب؟',
       registerLink: 'أنشئ حساباً جديداً',
+      vendorLink: 'تسجيل دخول البائعين ←',
     },
     register: {
       title: 'إنشاء حساب جديد',
@@ -126,6 +127,11 @@ const ar = {
   home: {
     followedTitle: 'بائعون تتابعهم',
     newFromFollowedTitle: 'جديد بائعيك المفضلين',
+    shopByCategory: 'تسوق حسب القسم',
+    shopByCategorySub: 'اختر القسم الذي يناسبك',
+    defaultVendor: 'بائع إيباز',
+    orderAria: 'اطلب {{name}} الآن',
+    addCartAria: 'أضف {{name}} إلى السلة',
     followers: 'متابع',
     newBadge: 'جديد',
     latestTitle: 'أحدث المنتجات',
@@ -214,6 +220,7 @@ const ar = {
   products: {
     title: 'جميع المنتجات',
     all: 'الكل',
+    filterBtn: 'التصفية',
     categories: 'الأقسام',
     priceRange: 'نطاق السعر',
     filter: 'تصفية',

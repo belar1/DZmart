@@ -77,6 +77,7 @@ const fr = {
       submitting: 'Connexion...',
       noAccount: 'Pas encore de compte ?',
       registerLink: 'Créer un compte',
+      vendorLink: 'Connexion vendeurs →',
     },
     register: {
       title: 'Créer un nouveau compte',
@@ -125,6 +126,11 @@ const fr = {
   home: {
     followedTitle: 'Vendeurs suivis',
     newFromFollowedTitle: 'Nouveautés de vos vendeurs',
+    shopByCategory: 'Achetez par catégorie',
+    shopByCategorySub: 'Choisissez la catégorie qui vous convient',
+    defaultVendor: 'Vendeur DZORAI',
+    orderAria: 'Commander {{name}} maintenant',
+    addCartAria: 'Ajouter {{name}} au panier',
     followers: 'abonnés',
     newBadge: 'Nouveau',
     latestTitle: 'Derniers produits',
@@ -213,6 +219,7 @@ const fr = {
   products: {
     title: 'Tous les produits',
     all: 'Tout',
+    filterBtn: 'Filtrer',
     categories: 'Catégories',
     priceRange: 'Fourchette de prix',
     filter: 'Filtrer',

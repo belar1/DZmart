@@ -151,16 +151,16 @@ export default function HomePage() {
                     <div className="flex items-center justify-center gap-1.5">
                       <button
                         onClick={() => navigate(`/products/${product.slug}#order-form`)}
-                        aria-label={`اطلب ${product.name} الآن`}
+                        aria-label={t('home.orderAria', { name: product.name })}
                         className="flex-1 px-2 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition hover:shadow-md active:scale-95 cursor-pointer"
                       >
-                        اطلب الآن
+                        {t('card.order')}
                       </button>
                       <button
                         onClick={() => addItem({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image || '', vendor_name: product.shop_name, supplier_id: product.supplier_id })}
-                        aria-label={`أضف ${product.name} إلى السلة`}
+                        aria-label={t('home.addCartAria', { name: product.name })}
                         className="p-2.5 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition hover:shadow-md active:scale-90 cursor-pointer w-10 h-10 flex items-center justify-center shrink-0"
-                        title="أضف للسلة">
+                        title={t('common.addToCart')}>
                         <ShoppingCart size={18} />
                       </button>
                     </div>
@@ -180,8 +180,8 @@ export default function HomePage() {
               <div>
                 <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 flex items-center gap-2.5">
                   <span className="w-1.5 h-6 rounded-full bg-gradient-to-b from-blue-600 to-blue-400" />
-                  تسوق حسب القسم</h2>
-                <p className="text-gray-500 mt-1 text-xs md:text-sm">اختر القسم الذي يناسبك</p>
+                  {t('home.shopByCategory')}</h2>
+                <p className="text-gray-500 mt-1 text-xs md:text-sm">{t('home.shopByCategorySub')}</p>
               </div>
               <Link to="/products" className="text-primary font-medium flex items-center gap-1 text-sm hover:text-[#FFB25A] transition-colors">
                 {t('common.viewAll')} <ChevronLeft size={16} />
@@ -247,7 +247,7 @@ export default function HomePage() {
                 </Link>
                 <div className="p-4 flex flex-col flex-1">
                   <Link to={`/shops/${product.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-primary transition">
-                    <Store size={11} /> {product.vendor || 'بائع إيباز'}
+                    <Store size={11} /> {product.vendor || t('home.defaultVendor')}
                   </Link>
                   <Link to={`/products/${product.slug}`}>
                     <h3 className="font-bold text-gray-800 line-clamp-2 text-sm leading-tight mb-2 hover:text-primary transition">{product.name}</h3>
@@ -257,16 +257,16 @@ export default function HomePage() {
                     <div className="flex items-center justify-center gap-1.5">
                       <button
                         onClick={() => navigate(`/products/${product.slug}#order-form`)}
-                        aria-label={`اطلب ${product.name} الآن`}
+                        aria-label={t('home.orderAria', { name: product.name })}
                         className="flex-1 px-2 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition hover:shadow-md hover:shadow-primary/25 active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
                       >
-                        اطلب الآن
+                        {t('card.order')}
                       </button>
                       <button
-                        onClick={() => addItem({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image || '', vendor_name: product.vendor || 'بائع إيباز', supplier_id: product.supplier_id ?? 0 })}
-                        aria-label={`أضف ${product.name} إلى السلة`}
+                        onClick={() => addItem({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image || '', vendor_name: product.vendor || t('home.defaultVendor'), supplier_id: product.supplier_id ?? 0 })}
+                        aria-label={t('home.addCartAria', { name: product.name })}
                         className="p-2.5 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition hover:shadow-md hover:shadow-primary/25 active:scale-90 cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none w-10 h-10 flex items-center justify-center shrink-0"
-                        title="أضف للسلة">
+                        title={t('common.addToCart')}>
                         <ShoppingCart size={18} />
                       </button>
                     </div>

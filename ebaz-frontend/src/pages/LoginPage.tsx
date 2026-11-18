@@ -85,17 +85,17 @@ export default function LoginPage() {
 
             <button type="submit" disabled={loading}
               className="w-full bg-[#FF5E00] hover:bg-[#E83A00] text-white py-4 rounded-xl font-bold text-lg transition-all shadow-xl shadow-[#FF5E00]/30 disabled:opacity-60 flex items-center justify-center gap-2">
-              {loading ? 'جاري الدخول...' : 'دخول'}
+              {loading ? t('auth.login.submitting') : t('common.login')}
             </button>
           </form>
 
           <div className="mt-8 pt-6 border-t border-white/10 text-center text-sm text-slate-500">
-            ليس لديك حساب؟{' '}
-            <Link to="/register" className="text-primary font-bold hover:underline">أنشئ حساباً جديداً</Link>
+            {t('auth.login.noAccount')}{' '}
+            <Link to="/register" className="text-primary font-bold hover:underline">{t('auth.login.registerLink')}</Link>
           </div>
           
           <div className="mt-4 text-center">
-            <Link to="/vendor/login" className="text-slate-400 hover:text-[#FFB25A] transition text-xs">تسجيل دخول البائعين ←</Link>
+            <Link to="/vendor/login" className="text-slate-400 hover:text-[#FFB25A] transition text-xs">{t('auth.login.vendorLink')}</Link>
           </div>
         </div>
       </div>

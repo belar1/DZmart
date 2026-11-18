@@ -222,7 +222,7 @@ export default function ProductsPage() {
                       </div>
                     )}
                     {offer?.stock_status === 'low' && (
-                      <div className="absolute top-2 right-2 bg-orange-500 text-white text-[10px] px-2 py-1 rounded-md font-bold">مخزون محدود</div>
+                      <div className="absolute top-2 right-2 bg-orange-500 text-white text-[10px] px-2 py-1 rounded-md font-bold">{t('detail.lowStock')}</div>
                     )}
                   </Link>
                   <div className="p-4 flex flex-col flex-1">
@@ -242,7 +242,7 @@ export default function ProductsPage() {
                           onClick={() => navigate(`/products/${product.slug}#order-form`)}
                           className="px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition shadow-sm whitespace-nowrap disabled:opacity-40"
                           disabled={!offer}>
-                          اطلب الآن
+                          {t('card.order')}
                         </button>
                         <button
                           onClick={() => offer && addItem({ id: product.id, name: product.name, price, quantity: 1, image: product.primary_image?.image_url, vendor_name: offer.supplier_name, supplier_id: offer.supplier_id })}
@@ -269,7 +269,7 @@ export default function ProductsPage() {
             onClick={e => e.stopPropagation()}>
             <div className="sticky top-0 bg-white px-5 pt-4 pb-3 border-b border-gray-100 flex items-center justify-between rounded-t-3xl">
               <h3 className="font-bold text-gray-900 flex items-center gap-2">
-                <SlidersHorizontal size={18} /> التصفية
+                <SlidersHorizontal size={18} /> {t('products.filterBtn')}
               </h3>
               <button onClick={() => setFiltersOpen(false)} aria-label="إغلاق"
                 className="p-2 hover:bg-gray-100 rounded-xl transition">
