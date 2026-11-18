@@ -537,7 +537,7 @@ export default function ProductDetailPage() {
                   <div className="relative animate-in slide-in-from-top-2 duration-200">
                     <MapPin size={16} className="absolute right-4 top-4 text-gray-400 pointer-events-none" />
                     <textarea required rows={2} value={orderForm.address} onChange={e => setOrderForm({ ...orderForm, address: e.target.value })}
-                      className={`${inputCls} resize-none`} placeholder="العنوان التفصيلي: رقم الشارع، الحي، المبنى..." />
+                      className={`${inputCls} resize-none`} placeholder={t('checkout.addressPh')} />
                   </div>
                 )}
               </div>
