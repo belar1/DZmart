@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Menu } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
@@ -7,6 +8,7 @@ interface SidebarMobileToggleProps {
 }
 
 export function SidebarMobileToggle({ onClick, className }: SidebarMobileToggleProps) {
+  const { t } = useTranslation()
   return (
     <button
       onClick={onClick}
@@ -16,7 +18,7 @@ export function SidebarMobileToggle({ onClick, className }: SidebarMobileToggleP
       )}
     >
       <Menu className="h-6 w-6" />
-      <span className="sr-only">فتح القائمة</span>
+      <span className="sr-only">{t('layout.openMenu')}</span>
     </button>
   )
 }

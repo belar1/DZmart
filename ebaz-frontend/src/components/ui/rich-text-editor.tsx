@@ -184,7 +184,7 @@ export default function RichTextEditor({
             value={linkUrl}
             onChange={(e) => setLinkUrl(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyLink() } if (e.key === 'Escape') setLinkOpen(false) }}
-            placeholder="example.com — اتركه فارغاً لإزالة الرابط"
+            placeholder={t('vendorNav.linkPh')}
             dir="ltr"
             className="flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-primary bg-white"
           />

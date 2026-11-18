@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { AdSlide, AdCountdownCard, type AdData } from './AdBanners'
@@ -7,6 +8,7 @@ import { AdSlide, AdCountdownCard, type AdData } from './AdBanners'
  * خفيف بلا مكتبات: مؤشر حالة + انتقال انزلاق.
  */
 export default function AdHeroCarousel({ ads }: { ads: AdData[] }) {
+  const { t } = useTranslation()
   const [index, setIndex] = useState(0)
   const paused = useRef(false)
   const count = ads.length
@@ -50,11 +52,11 @@ export default function AdHeroCarousel({ ads }: { ads: AdData[] }) {
       {/* أسهم — تظهر عند التحويم على الحاسوب */}
       {count > 1 && (
         <>
-          <button onClick={() => setIndex(i => (i - 1 + count) % count)} aria-label="السابق"
+          <button onClick={() => setIndex(i => (i - 1 + count) % count)} aria-label={t('vendorNav.prevSlide')}
             className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/30 backdrop-blur-sm text-white flex items-center justify-center opacity-75 hover:opacity-100 hover:bg-black/50 transition-all cursor-pointer">
             <ChevronRight size={17} />
           </button>
-          <button onClick={() => setIndex(i => (i + 1) % count)} aria-label="التالي"
+          <button onClick={() => setIndex(i => (i + 1) % count)} aria-label={t('vendorNav.nextSlide')}
             className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/30 backdrop-blur-sm text-white flex items-center justify-center opacity-75 hover:opacity-100 hover:bg-black/50 transition-all cursor-pointer">
             <ChevronLeft size={17} />
           </button>
@@ -62,7 +64,7 @@ export default function AdHeroCarousel({ ads }: { ads: AdData[] }) {
           {/* نقاط الترقيم */}
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2">
             {ads.map((_, i) => (
-              <button key={i} onClick={() => setIndex(i)} aria-label={`شريحة ${i + 1}`}
+              <button key={i} onClick={() => setIndex(i)} aria-label={t('vendorNav.slideN', { n: i + 1 })}
                 className={`h-2 rounded-full transition-all duration-300 ${i === index ? 'w-6 bg-primary' : 'w-2 bg-gray-300 hover:bg-gray-400'}`} />
             ))}
           </div>

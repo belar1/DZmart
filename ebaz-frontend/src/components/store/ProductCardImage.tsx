@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
@@ -39,14 +40,14 @@ export default function ProductCardImage({
         <>
           <button
             onClick={e => step(e, -1)}
-            aria-label="الصورة السابقة"
+            aria-label={t('vendorNav.prevImage')}
             className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-black/25 backdrop-blur-sm text-white items-center justify-center hidden group-hover:flex opacity-60 group-hover:opacity-100 hover:!opacity-100 hover:bg-black/45 transition-all cursor-pointer"
           >
             <ChevronRight size={15} />
           </button>
           <button
             onClick={e => step(e, 1)}
-            aria-label="الصورة التالية"
+            aria-label={t('vendorNav.nextImage')}
             className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-black/25 backdrop-blur-sm text-white items-center justify-center hidden group-hover:flex opacity-60 group-hover:opacity-100 hover:!opacity-100 hover:bg-black/45 transition-all cursor-pointer"
           >
             <ChevronLeft size={15} />
@@ -58,4 +59,5 @@ export default function ProductCardImage({
       )}
     </div>
   )
+  const { t } = useTranslation()
 }

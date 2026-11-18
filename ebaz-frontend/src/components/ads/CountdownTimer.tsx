@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Clock } from 'lucide-react'
 
 /**
@@ -42,18 +43,19 @@ const Cell = ({ value, label }: { value: number; label: string }) => (
 
 /** خانات العداد — تختفي كاملة إذا انتهى العرض */
 export default function CountdownTimer({ target }: { target: string | Date | null | undefined }) {
+  const { t } = useTranslation()
   const left = useCountdown(target)
   if (!left) return null
   return (
     <div className="flex items-center gap-2.5 md:gap-4 mt-5" dir="ltr">
       <Clock size={16} className="text-gray-400 shrink-0 hidden sm:block" />
-      <Cell value={left.d} label="يوم" />
+      <Cell value={left.d} label={t('vendorNav.day')} />
       <span className="font-extrabold text-gray-300 text-xl -mt-5">:</span>
-      <Cell value={left.h} label="ساعة" />
+      <Cell value={left.h} label={t('vendorNav.hour')} />
       <span className="font-extrabold text-gray-300 text-xl -mt-5">:</span>
-      <Cell value={left.m} label="دقيقة" />
+      <Cell value={left.m} label={t('vendorNav.minute')} />
       <span className="font-extrabold text-gray-300 text-xl -mt-5">:</span>
-      <Cell value={left.s} label="ثانية" />
+      <Cell value={left.s} label={t('vendorNav.second')} />
     </div>
   )
 }
