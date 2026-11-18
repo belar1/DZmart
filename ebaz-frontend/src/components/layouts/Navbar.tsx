@@ -69,16 +69,6 @@ export default function Navbar() {
           {/* Language */}
           <LanguageSwitcher />
 
-          {/* Cart */}
-          <Link to="/cart" className="relative p-2 text-slate-300 hover:text-[#FFB25A] hover:bg-white/10 rounded-full transition">
-            <ShoppingCart size={22} />
-            {count() > 0 && (
-              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold shadow">
-                {count()}
-              </span>
-            )}
-          </Link>
-
           {/* User */}
           {isLoggedIn() ? (
             <div className="relative group">
@@ -118,6 +108,16 @@ export default function Navbar() {
               </Link>
             </>
           )}
+
+          {/* Cart — آخر عنصر في الشريط */}
+          <Link to="/cart" className="relative p-2 text-slate-300 hover:text-[#FFB25A] hover:bg-white/10 rounded-full transition">
+            <ShoppingCart size={22} />
+            {count() > 0 && (
+              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold shadow">
+                {count()}
+              </span>
+            )}
+          </Link>
 
           {/* هاتف: أيقونة المستخدم تسدل الدخول والتسجيل */}
           {!isLoggedIn() && (
