@@ -75,8 +75,8 @@ export default function CartPage() {
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-left">
-                      <span className="block text-xl font-extrabold text-gray-900 leading-tight">{lineTotal(item).toLocaleString('fr-DZ')} دج</span>
-                      <span className="block text-[10px] text-gray-400" dir="ltr">≈ {perPiecePrice(lineTotal(item), item.quantity).toLocaleString('fr-DZ')} دج / القطعة</span>
+                      <span className="block text-xl font-extrabold text-gray-900 leading-tight">{lineTotal(item).toLocaleString('fr-DZ')} {t('common.dz')}</span>
+                      <span className="block text-[10px] text-gray-400" dir="ltr">≈ {perPiecePrice(lineTotal(item), item.quantity).toLocaleString('fr-DZ')} {t('common.dz')} {t('detail.perPiece')}</span>
                     </span>
                     <div className="flex items-center gap-2">
                       <div className="flex items-center gap-1 border border-gray-200 rounded-full p-1 bg-gray-50/50">
@@ -101,7 +101,6 @@ export default function CartPage() {
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {item.quantity_tiers!.map(t2v => {
-                          const t2 = t  // الاسم القديم محجوز
                           const active = item.quantity === t2v.quantity
                           const label = t2v.quantity === 1 ? t('cart.piece') : t2v.quantity === 2 ? t('cart.twoPieces') : `${t2v.quantity} ${t('cart.pieces')}`
                           const savings = Number(t2v.savings)
@@ -110,9 +109,9 @@ export default function CartPage() {
                               className={`px-3 py-1.5 rounded-full text-xs font-extrabold border-2 transition-all ${active
                                 ? 'border-primary bg-primary text-white shadow-sm'
                                 : 'border-gray-200 text-gray-700 bg-white hover:border-primary hover:text-primary'}`}>
-                              {label} · <span dir="ltr">{Number(t.price).toLocaleString('fr-DZ')}</span> دج
+                              {label} · <span dir="ltr">{Number(t2v.price).toLocaleString('fr-DZ')}</span> {t('common.dz')}
                               {savings > 0 && !active && (
-                                <span className="text-emerald-600"> · {t2('cart.save')} {savings.toLocaleString('fr-DZ')}</span>
+                                <span className="text-emerald-600"> · {t('cart.save')} {savings.toLocaleString('fr-DZ')}</span>
                               )}
                             </button>
                           )
@@ -135,7 +134,7 @@ export default function CartPage() {
                 {items.map(item => (
                   <div key={item.id} className="flex justify-between text-sm text-gray-600">
                     <span className="line-clamp-1 flex-1 ml-4">{item.name} ×{item.quantity}</span>
-                    <span className="font-medium shrink-0">{lineTotal(item).toLocaleString('fr-DZ')} دج</span>
+                    <span className="font-medium shrink-0">{lineTotal(item).toLocaleString('fr-DZ')} {t('common.dz')}</span>
                   </div>
                 ))}
               </div>
@@ -147,7 +146,7 @@ export default function CartPage() {
                 </div>
                 <div className="flex justify-between items-center pt-2">
                   <span className="font-bold text-gray-900 text-lg">{t('cart.total')}</span>
-                  <span className="font-extrabold text-2xl text-gray-900 tracking-tight">{total().toLocaleString('fr-DZ')} <span className="text-sm">دج</span></span>
+                  <span className="font-extrabold text-2xl text-gray-900 tracking-tight">{total().toLocaleString('fr-DZ')} <span className="text-sm">{t('common.dz')}</span></span>
                 </div>
               </div>
 

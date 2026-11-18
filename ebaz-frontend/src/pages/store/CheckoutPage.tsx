@@ -197,14 +197,14 @@ export default function CheckoutPage() {
                         {item.vendor_name && <p className="text-xs text-gray-400 mt-0.5">{item.vendor_name}</p>}
                         <p className="text-xs text-gray-500 mt-1">{t('checkout.qty')} {item.quantity}</p>
                       </div>
-                      <span className="text-sm font-bold shrink-0 text-gray-800">{lineTotal(item).toLocaleString('fr-DZ')} دج</span>
+                      <span className="text-sm font-bold shrink-0 text-gray-800">{lineTotal(item).toLocaleString('fr-DZ')} {t('common.dz')}</span>
                     </div>
                   ))}
                 </div>
                 <div className="border-t border-gray-100 pt-4">
                   <div className="flex justify-between items-center mb-2 text-sm">
                     <span className="text-gray-500">{t('checkout.productsTotal')}</span>
-                    <span className="text-gray-800 font-semibold">{total().toLocaleString('fr-DZ')} دج</span>
+                    <span className="text-gray-800 font-semibold">{total().toLocaleString('fr-DZ')} {t('common.dz')}</span>
                   </div>
                   <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
                     <div className="font-bold mb-0.5">{t('checkout.codOnly')}</div>
@@ -370,8 +370,8 @@ export default function CheckoutPage() {
                       {i.name} <span className="font-extrabold text-gray-900" dir="ltr">× {i.quantity}</span>
                     </span>
                     <span className="text-left shrink-0">
-                      <span className="block font-bold text-gray-900">{lineTotal(i).toLocaleString('fr-DZ')} دج</span>
-                      <span className="block text-[10px] text-gray-400" dir="ltr">≈ {perPiecePrice(lineTotal(i), i.quantity).toLocaleString('fr-DZ')} دج {t('detail.perPiece')}</span>
+                      <span className="block font-bold text-gray-900">{lineTotal(i).toLocaleString('fr-DZ')} {t('common.dz')}</span>
+                      <span className="block text-[10px] text-gray-400" dir="ltr">≈ {perPiecePrice(lineTotal(i), i.quantity).toLocaleString('fr-DZ')} {t('common.dz')} {t('detail.perPiece')}</span>
                     </span>
                   </div>
                 ))}
@@ -384,7 +384,7 @@ export default function CheckoutPage() {
                   ) : !form.wilaya ? (
                     <span className="text-gray-400 text-xs">{t('detail.chooseWilayaFirst')}</span>
                   ) : deliveryFee !== null && deliveryFee > 0 ? (
-                    <span className="font-bold text-gray-900">{deliveryFee.toLocaleString('fr-DZ')} دج</span>
+                    <span className="font-bold text-gray-900">{deliveryFee.toLocaleString('fr-DZ')} {t('common.dz')}</span>
                   ) : (
                     <span className="text-emerald-600 font-extrabold">{t('detail.free')}</span>
                   )}
@@ -395,7 +395,7 @@ export default function CheckoutPage() {
               <div className="bg-primary/5 border border-primary/10 rounded-2xl px-5 md:px-6 py-4 flex justify-between items-center">
                 <span className="font-extrabold text-gray-900">{t('checkout.grandTotal')}</span>
                 <span className="font-extrabold text-2xl text-gray-900 tracking-tight">
-                  {(total() + (deliveryFee ?? 0)).toLocaleString('fr-DZ')} <span className="text-sm">دج</span>
+                  {(total() + (deliveryFee ?? 0)).toLocaleString('fr-DZ')} <span className="text-sm">{t('common.dz')}</span>
                 </span>
               </div>
 
