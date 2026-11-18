@@ -7,9 +7,11 @@ import { ALGERIA_CITIES } from '../../lib/algeria_cities'
 import { useAbandonTracking } from '../../lib/abandonment'
 import SearchSelect from '../../components/ui/search-select'
 import api from '../../lib/api'
+import { useTranslation } from 'react-i18next'
 
 export default function CheckoutPage() {
   const { items, total, clear, hydrateTiers } = useCart()
+  const { t } = useTranslation()
   const [step, setStep] = useState<'form' | 'success'>('form')
   const [loading, setLoading] = useState(false)
   const [form, setForm] = useState({
@@ -78,7 +80,7 @@ export default function CheckoutPage() {
     e.preventDefault()
     // صيغة شركات التوصيل (Ecotrack / Procolis): 10 أرقام محلية تبدأ بـ 05/06/07 — بدون +213
     if (!/^0[5-7]\d{8}$/.test(form.phone)) {
-      setPhoneError('رقم غير صحيح — أدخل 10 أرقام تبدأ بـ 05 أو 06 أو 07')
+      setPhoneError(t('checkout.phoneErr'))
       return
     }
     setPhoneError('')
@@ -112,7 +114,7 @@ export default function CheckoutPage() {
           .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join('، ') : v}`)
           .join(' | ')
       }
-      alert('تعذر إرسال الطلب' + (msg ? ':\n' + msg : ' — حاول مرة أخرى'))
+      alert(t('checkout.orderErr') + (msg ? ':\n' + msg : ''))
     } finally {
       setLoading(false)
     }
@@ -125,33 +127,33 @@ export default function CheckoutPage() {
           <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle size={52} className="text-green-500" />
           </div>
-          <h1 className="text-3xl font-extrabold text-gray-900 mb-3">تم إرسال طلبك! 🎉</h1>
+          <h1 className="text-3xl font-extrabold text-gray-900 mb-3">{t('checkout.successTitle')} 🎉</h1>
           {orderNumber && (
             <div className="inline-block bg-primary/10 text-primary font-extrabold text-lg px-5 py-2 rounded-xl mb-3 tracking-wide" dir="ltr">
               {orderNumber}
             </div>
           )}
-          <p className="text-gray-500 text-lg mb-2">شكراً لتسوقك معنا</p>
+          <p className="text-gray-500 text-lg mb-2">{t('checkout.thanks')}</p>
           <p className="text-gray-400 text-sm mb-8">
-            سيتواصل معك البائع قريباً لتأكيد الطلب وتحديد موعد التوصيل.
-            الدفع سيكون عند الاستلام.
+            {t('checkout.thanksSub')}
+            {t('checkout.thanksSub2')}
           </p>
           <div className="bg-gray-50 rounded-2xl p-4 mb-8 text-sm text-gray-600">
             <div className="flex items-center gap-2 mb-2">
               <Phone size={16} className="text-primary" />
-              <span>سنتصل بك على: <strong>{form.phone || '+213 ...'}</strong></span>
+              <span>{t('checkout.callConfirm')} <strong>{form.phone || '+213 ...'}</strong></span>
             </div>
             <div className="flex items-center gap-2">
               <MapPin size={16} className="text-primary" />
-              <span>{form.wilaya || 'ولايتك'} — {form.city || 'مدينتك'}</span>
+              <span>{form.wilaya || t('checkout.yourWilaya')} — {form.city || t('checkout.yourCity')}</span>
             </div>
           </div>
           <div className="flex gap-3">
             <Link to="/" className="flex-1 py-3 border-2 border-gray-200 text-gray-700 rounded-xl font-bold hover:border-primary hover:text-primary transition text-center">
-              الرئيسية
+              {t('checkout.home')}
             </Link>
             <Link to="/products" className="flex-1 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary/90 transition text-center">
-              مواصلة التسوق
+              {t('checkout.continueShopping')}
             </Link>
           </div>
         </div>
@@ -163,15 +165,15 @@ export default function CheckoutPage() {
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="container mx-auto px-4 max-w-5xl">
         <nav className="flex items-center gap-2 text-sm text-gray-500 mb-8">
-          <Link to="/" className="hover:text-primary">الرئيسية</Link>
+          <Link to="/" className="hover:text-primary">{t('checkout.breadcrumbHome')}</Link>
           <ChevronRight size={14} className="rotate-180" />
-          <Link to="/cart" className="hover:text-primary">السلة</Link>
+          <Link to="/cart" className="hover:text-primary">{t('checkout.breadcrumbCart')}</Link>
           <ChevronRight size={14} className="rotate-180" />
-          <span className="text-gray-800 font-medium">إتمام الطلب</span>
+          <span className="text-gray-800 font-medium">{t('checkout.breadcrumbCheckout')}</span>
         </nav>
 
         <h1 className="text-2xl font-extrabold text-gray-900 mb-8 flex items-center gap-2">
-          <ShoppingBag className="text-primary" /> إتمام الطلب
+          <ShoppingBag className="text-primary" /> {t('checkout.title')}
         </h1>
 
         <form onSubmit={handleSubmit}>
@@ -180,7 +182,7 @@ export default function CheckoutPage() {
             <div className="lg:col-span-2">
               <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm shadow-gray-200/50 p-5 md:p-6 sticky top-24">
                 <h2 className="font-bold text-gray-900 mb-4 pb-4 border-b border-gray-100 flex items-center gap-2">
-                  <ShoppingBag className="text-primary" /> منتجات السلة
+                  <ShoppingBag className="text-primary" /> {t('checkout.cartProducts')}
                 </h2>
                 <div className="space-y-5 mb-4 max-h-[28rem] overflow-y-auto">
                   {items.map(item => (
@@ -193,7 +195,7 @@ export default function CheckoutPage() {
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-gray-800 line-clamp-2 leading-snug">{item.name}</p>
                         {item.vendor_name && <p className="text-xs text-gray-400 mt-0.5">{item.vendor_name}</p>}
-                        <p className="text-xs text-gray-500 mt-1">الكمية: {item.quantity}</p>
+                        <p className="text-xs text-gray-500 mt-1">{t('checkout.qty')} {item.quantity}</p>
                       </div>
                       <span className="text-sm font-bold shrink-0 text-gray-800">{lineTotal(item).toLocaleString('fr-DZ')} دج</span>
                     </div>
@@ -201,12 +203,12 @@ export default function CheckoutPage() {
                 </div>
                 <div className="border-t border-gray-100 pt-4">
                   <div className="flex justify-between items-center mb-2 text-sm">
-                    <span className="text-gray-500">مجموع المنتجات</span>
+                    <span className="text-gray-500">{t('checkout.productsTotal')}</span>
                     <span className="text-gray-800 font-semibold">{total().toLocaleString('fr-DZ')} دج</span>
                   </div>
                   <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
-                    <div className="font-bold mb-0.5">💵 الدفع عند الاستلام فقط</div>
-                    <div className="text-amber-600">لن يُطلب منك الدفع حتى تستلم طلبك</div>
+                    <div className="font-bold mb-0.5">{t('checkout.codOnly')}</div>
+                    <div className="text-amber-600">{t('checkout.codOnlySub')}</div>
                   </div>
                 </div>
               </div>
@@ -218,21 +220,21 @@ export default function CheckoutPage() {
                 {/* الشريط العلوي الأزرق */}
                 <div className="bg-gradient-to-l from-primary to-primary/80 text-white px-5 md:px-7 py-4 flex items-center justify-between">
                   <span className="flex items-center gap-2 font-extrabold text-sm">
-                    <ShieldCheck size={18} /> دفع آمن 100%
+                    <ShieldCheck size={18} /> {t('checkout.secure')}
                   </span>
                   <span className="flex items-center gap-2 font-extrabold text-sm">
-                    الدفع عند الاستلام <Truck size={18} />
+                    {t('checkout.codTruck')} <Truck size={18} />
                   </span>
                 </div>
 
                 <div className="p-5 md:p-7 space-y-6">
-                  <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 text-center">أدخل معلوماتك لتأكيد الطلب</h2>
+                  <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 text-center">{t('checkout.formTitle')}</h2>
 
                   {/* 1: بيانات التواصل */}
                   <div className="space-y-4">
                     <div className="flex items-center gap-2.5">
                       <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">1</span>
-                      <h3 className="font-extrabold text-gray-800 text-sm">بيانات التواصل</h3>
+                      <h3 className="font-extrabold text-gray-800 text-sm">{t('detail.contactInfo')}</h3>
                       <div className="flex-1 h-px bg-gray-100" />
                     </div>
 
@@ -240,12 +242,12 @@ export default function CheckoutPage() {
                     <div className="relative">
                       <User size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                       <input required value={form.first_name} onChange={e => setForm({...form, first_name: e.target.value})}
-                        className={inputClsIcon} placeholder="الاسم الأول" />
+                        className={inputClsIcon} placeholder={t('detail.firstName')} />
                     </div>
                     <div className="relative">
                       <User size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                       <input required value={form.last_name} onChange={e => setForm({...form, last_name: e.target.value})}
-                        className={inputClsIcon} placeholder="اللقب" />
+                        className={inputClsIcon} placeholder={t('detail.lastName')} />
                     </div>
                   </div>
 
@@ -262,11 +264,11 @@ export default function CheckoutPage() {
                         <span className="w-1 h-1 rounded-full bg-red-500" /> {phoneError}
                       </p>
                     ) : (
-                      <p className="text-[11px] text-gray-400 mt-1.5">10 أرقام تبدأ بـ 0 — بدون +213 (شركات التوصيل تقبل الأرقام فقط)</p>
+                      <p className="text-[11px] text-gray-400 mt-1.5">{t('checkout.phoneHint')}</p>
                     )}
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">البريد الإلكتروني (اختياري)</label>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">{t('checkout.emailOptional')}</label>
                     <input type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})}
                       className={inputCls} placeholder="example@email.com" />
                   </div>
@@ -276,7 +278,7 @@ export default function CheckoutPage() {
                   <div className="space-y-4">
                     <div className="flex items-center gap-2.5">
                     <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">2</span>
-                    <h3 className="font-extrabold text-gray-800 text-sm">عنوان التسليم</h3>
+                    <h3 className="font-extrabold text-gray-800 text-sm">{t('checkout.deliveryAddress')}</h3>
                     <div className="flex-1 h-px bg-gray-100" />
                   </div>
 
@@ -286,13 +288,13 @@ export default function CheckoutPage() {
                       value={form.wilaya}
                       onChange={w => setForm({...form, wilaya: w, city: ''})}
                       options={Object.keys(ALGERIA_CITIES)}
-                      placeholder="الولاية"
+                      placeholder={t('checkout.wilaya')}
                     />
                     <SearchSelect
                       value={form.city}
                       onChange={c => setForm({...form, city: c})}
                       options={form.wilaya ? ALGERIA_CITIES[form.wilaya] ?? [] : []}
-                      placeholder="البلدية"
+                      placeholder={t('checkout.city')}
                       disabled={!form.wilaya}
                     />
                   </div>
@@ -312,8 +314,8 @@ export default function CheckoutPage() {
                         </span>
                       )}
                       <Truck size={22} className={form.delivery_type === 'home' ? 'text-primary' : 'text-gray-400'} />
-                      <span className={`text-sm font-extrabold ${form.delivery_type === 'home' ? 'text-primary' : 'text-gray-600'}`}>توصيل للمنزل</span>
-                      <span className="text-[11px] text-gray-400">حتى باب المنزل</span>
+                      <span className={`text-sm font-extrabold ${form.delivery_type === 'home' ? 'text-primary' : 'text-gray-600'}`}>{t('checkout.toHome')}</span>
+                      <span className="text-[11px] text-gray-400">{t('checkout.toHomeSub')}</span>
                     </label>
                     <label className={`relative flex flex-col items-center gap-1.5 py-4 px-3 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${form.delivery_type === 'desk'
                       ? 'border-primary bg-primary/[0.06] shadow-md shadow-primary/10'
@@ -325,8 +327,8 @@ export default function CheckoutPage() {
                         </span>
                       )}
                       <Store size={22} className={form.delivery_type === 'desk' ? 'text-primary' : 'text-gray-400'} />
-                      <span className={`text-sm font-extrabold ${form.delivery_type === 'desk' ? 'text-primary' : 'text-gray-600'}`}>مكتب التوصيل</span>
-                      <span className="text-[11px] text-gray-400">استلام من المكتب</span>
+                      <span className={`text-sm font-extrabold ${form.delivery_type === 'desk' ? 'text-primary' : 'text-gray-600'}`}>{t('checkout.toDesk')}</span>
+                      <span className="text-[11px] text-gray-400">{t('checkout.toDeskSub')}</span>
                     </label>
                   </div>
 
@@ -334,7 +336,7 @@ export default function CheckoutPage() {
                     <div className="relative animate-in slide-in-from-top-2 duration-200">
                       <MapPin size={16} className="absolute right-4 top-4 text-gray-400 pointer-events-none" />
                       <textarea required rows={2} value={form.address} onChange={e => setForm({...form, address: e.target.value})}
-                        className={`${inputClsIcon} resize-none`} placeholder="العنوان التفصيلي: رقم الشارع، الحي، المبنى..." />
+                        className={`${inputClsIcon} resize-none`} placeholder={t('checkout.addressPh')} />
                     </div>
                   )}
                 </div>
@@ -343,13 +345,13 @@ export default function CheckoutPage() {
                   <div className="space-y-3">
                     <div className="flex items-center gap-2.5">
                   <span className="w-6 h-6 rounded-full bg-gray-200 text-gray-500 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
-                  <h3 className="font-extrabold text-gray-800 text-sm">ملاحظات <span className="text-gray-500 font-normal text-xs">(اختياري)</span></h3>
+                  <h3 className="font-extrabold text-gray-800 text-sm">{t('detail.notes')} <span className="text-gray-500 font-normal text-xs">{t('detail.optional')}</span></h3>
                   <div className="flex-1 h-px bg-gray-100" />
                 </div>
                 <div className="relative">
                   <StickyNote size={16} className="absolute right-4 top-4 text-gray-400 pointer-events-none" />
                   <textarea rows={2} value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
-                    className={`${inputClsIcon} resize-none`} placeholder="أي ملاحظات خاصة بطلبك (لون، مقاس، وقت الاتصال...)" />
+                    className={`${inputClsIcon} resize-none`} placeholder={t('detail.notesPh')} />
                 </div>
               </div>
 
@@ -359,7 +361,7 @@ export default function CheckoutPage() {
                   <span className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center">
                     <FileText size={12} className="text-gray-400" />
                   </span>
-                  ملخص الطلب
+                  {t('detail.summary')}
                 </div>
                 {/* كل منتج في سطر مع كميته: حذاء × 2 */}
                 {items.map(i => (
@@ -369,29 +371,29 @@ export default function CheckoutPage() {
                     </span>
                     <span className="text-left shrink-0">
                       <span className="block font-bold text-gray-900">{lineTotal(i).toLocaleString('fr-DZ')} دج</span>
-                      <span className="block text-[10px] text-gray-400" dir="ltr">≈ {perPiecePrice(lineTotal(i), i.quantity).toLocaleString('fr-DZ')} دج / القطعة</span>
+                      <span className="block text-[10px] text-gray-400" dir="ltr">≈ {perPiecePrice(lineTotal(i), i.quantity).toLocaleString('fr-DZ')} دج {t('detail.perPiece')}</span>
                     </span>
                   </div>
                 ))}
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">التوصيل — {form.delivery_type === 'desk' ? 'مكتب' : 'منزل'}</span>
+                  <span className="text-gray-600">{t('detail.delivery')} — {form.delivery_type === 'desk' ? t('detail.desk') : t('detail.homeDelivery')}</span>
                   {quoting ? (
                     <span className="text-gray-400 text-xs flex items-center gap-1.5">
-                      <span className="w-3 h-3 border-2 border-gray-300 border-t-primary rounded-full animate-spin" /> جارٍ الحساب
+                      <span className="w-3 h-3 border-2 border-gray-300 border-t-primary rounded-full animate-spin" /> {t('detail.calculating')}
                     </span>
                   ) : !form.wilaya ? (
-                    <span className="text-gray-400 text-xs">اختر الولاية أولاً</span>
+                    <span className="text-gray-400 text-xs">{t('detail.chooseWilayaFirst')}</span>
                   ) : deliveryFee !== null && deliveryFee > 0 ? (
                     <span className="font-bold text-gray-900">{deliveryFee.toLocaleString('fr-DZ')} دج</span>
                   ) : (
-                    <span className="text-emerald-600 font-extrabold">مجاني</span>
+                    <span className="text-emerald-600 font-extrabold">{t('detail.free')}</span>
                   )}
                 </div>
               </div>
 
               {/* السعر الإجمالي — قبل زر التأكيد */}
               <div className="bg-primary/5 border border-primary/10 rounded-2xl px-5 md:px-6 py-4 flex justify-between items-center">
-                <span className="font-extrabold text-gray-900">السعر الإجمالي</span>
+                <span className="font-extrabold text-gray-900">{t('checkout.grandTotal')}</span>
                 <span className="font-extrabold text-2xl text-gray-900 tracking-tight">
                   {(total() + (deliveryFee ?? 0)).toLocaleString('fr-DZ')} <span className="text-sm">دج</span>
                 </span>
@@ -400,9 +402,9 @@ export default function CheckoutPage() {
                 <button type="submit" disabled={loading || items.length === 0}
                   className="w-full bg-gradient-to-l from-primary to-primary/85 hover:to-primary disabled:opacity-60 disabled:cursor-not-allowed text-white py-4 rounded-2xl text-lg font-extrabold shadow-xl shadow-primary/30 transition-all hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/40 active:translate-y-0 flex items-center justify-center gap-2.5 focus:ring-2 focus:ring-primary/30 focus:outline-none">
                   {loading ? (
-                    <div className="flex items-center gap-2"><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> جاري الإرسال...</div>
+                    <div className="flex items-center gap-2"><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> {t('checkout.submitting')}</div>
                   ) : (
-                    <><CheckCircle size={22} /> تأكيد الطلب — الدفع عند الاستلام</>
+                    <><CheckCircle size={22} /> {t('checkout.submit')}</>
                   )}
                 </button>
                 </div>
