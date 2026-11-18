@@ -763,11 +763,11 @@ export default function VendorOrdersPage() {
             <div className="fixed z-[70] min-w-[150px] bg-[#1B2436] rounded-xl shadow-2xl shadow-black/60 ring-1 ring-white/15 py-1 overflow-hidden"
               style={{ top: statusMenu.top, left: statusMenu.left }}>
               <div className="px-3 pt-1.5 pb-1 text-[10px] text-gray-400">{t('vendorOrd.changeTo')}</div>
-              {transitions.map(t => {
-                const ts = STATUS_MAP[t as keyof typeof STATUS_MAP]
+              {transitions.map(st => {
+                const ts = STATUS_MAP[st as keyof typeof STATUS_MAP]
                 return (
-                  <button key={t}
-                    onClick={() => { changeStatus(ord.id, t); setStatusMenu(null) }}
+                  <button key={st}
+                    onClick={() => { changeStatus(ord.id, st); setStatusMenu(null) }}
                     className="block w-full text-right px-3 py-2.5 text-xs font-bold text-slate-200 hover:bg-white/10 active:bg-white/15 transition">
                     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 ${ts.pill}`}>{t(`statuses.${ts.key}`)}</span>
                   </button>
@@ -907,12 +907,12 @@ export default function VendorOrdersPage() {
               {TRANSITIONS[detailOrder.status]?.length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
                   <span className="text-xs text-gray-500 w-full">{t('vendorOrd.changeTo')}</span>
-                  {TRANSITIONS[detailOrder.status].map(t => {
-                    const ts = STATUS_MAP[t as keyof typeof STATUS_MAP]
+                  {TRANSITIONS[detailOrder.status].map(st => {
+                    const ts = STATUS_MAP[st as keyof typeof STATUS_MAP]
                     return (
                       <Button
-                        key={t}
-                        onClick={() => changeStatus(detailOrder.id, t)}
+                        key={st}
+                        onClick={() => changeStatus(detailOrder.id, st)}
                         variant="outline"
                         size="sm"
                       >
