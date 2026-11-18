@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CheckCircle, Clock, Package, XCircle, Eye, ChevronDown, Printer, Truck, Loader2, RotateCcw, RefreshCcw, Pencil, Inbox, Users, FileDown } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../store/authStore'
+import { useTranslation } from 'react-i18next'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { Card, CardContent } from '../../components/ui/card'
@@ -53,13 +54,13 @@ interface DeliveryProviderInfo {
 
 type StatusVariant = 'default' | 'secondary' | 'destructive' | 'success' | 'outline'
 
-const STATUS_MAP: Record<string, { label: string; variant: StatusVariant; icon: typeof Clock; pill: string }> = {
-  pending:   { label: 'في الانتظار', variant: 'outline',     icon: Clock,      pill: 'bg-slate-500/25 text-slate-100 border-slate-300/30' },
-  confirmed: { label: 'مؤكد',        variant: 'secondary',    icon: CheckCircle, pill: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' },
-  shipped:   { label: 'تم الشحن',    variant: 'default',      icon: Package,    pill: 'bg-amber-500/15 text-amber-300 border-amber-400/30' },
-  delivered: { label: 'تم التسليم',  variant: 'success',      icon: CheckCircle, pill: 'bg-emerald-500/35 text-emerald-200 border-emerald-300/60 font-bold' },
-  returned:  { label: 'مرتجع',       variant: 'outline',      icon: RotateCcw,  pill: 'bg-orange-500/15 text-orange-300 border-orange-400/30' },
-  cancelled: { label: 'ملغي',        variant: 'destructive',  icon: XCircle,    pill: 'bg-red-500/15 text-red-300 border-red-400/30' },
+const STATUS_MAP: Record<string, { key: string; variant: StatusVariant; icon: typeof Clock; pill: string }> = {
+  pending:   { key: 'pending',   variant: 'outline',     icon: Clock,      pill: 'bg-slate-500/25 text-slate-100 border-slate-300/30' },
+  confirmed: { key: 'confirmed', variant: 'secondary',    icon: CheckCircle, pill: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' },
+  shipped:   { key: 'shipped',   variant: 'default',      icon: Package,    pill: 'bg-amber-500/15 text-amber-300 border-amber-400/30' },
+  delivered: { key: 'delivered', variant: 'success',      icon: CheckCircle, pill: 'bg-emerald-500/35 text-emerald-200 border-emerald-300/60 font-bold' },
+  returned:  { key: 'returned',  variant: 'outline',      icon: RotateCcw,  pill: 'bg-orange-500/15 text-orange-300 border-orange-400/30' },
+  cancelled: { key: 'cancelled', variant: 'destructive',  icon: XCircle,    pill: 'bg-red-500/15 text-red-300 border-red-400/30' },
 }
 
 const TRANSITIONS: Record<string, string[]> = {
@@ -79,6 +80,7 @@ function formatDate(iso: string) {
 }
 
 export default function VendorOrdersPage() {
+  const { t } = useTranslation()
   const [orders, setOrders] = useState<VendorOrder[]>([])
   const [providers, setProviders] = useState<DeliveryProviderInfo[]>([])
   const [loading, setLoading] = useState(true)
@@ -108,13 +110,13 @@ export default function VendorOrdersPage() {
       const url = URL.createObjectURL(res.data as Blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `طلبات-DZORAI-${new Date().toISOString().slice(0, 10)}.xlsx`
+      a.download = `DZORAI-orders-${new Date().toISOString().slice(0, 10)}.xlsx`
       document.body.appendChild(a)
       a.click()
       a.remove()
       URL.revokeObjectURL(url)
     } catch {
-      alert('تعذر تصدير الطلبات — حاول مجدداً')
+      alert(t('vendorOrd.exportError'))
     } finally {
       setExporting(false)
     }
@@ -163,15 +165,15 @@ export default function VendorOrdersPage() {
           address: shipForm.shipping_address,
           commune: shipForm.shipping_city,
         })
-        carrierNote = ' — ودُفعت التعديلات للشركة ✓'
+        carrierNote = t('vendorOrd.carrierPushed')
       } catch (carrierErr: unknown) {
         const ce = carrierErr as { response?: { data?: { error?: string; details?: string } } }
-        carrierNote = ' (لم تُدفع للشركة: ' + (ce.response?.data?.details || ce.response?.data?.error || 'الطرد مقفل لديها') + ')'
+        carrierNote = t('vendorOrd.carrierNotPushed') + (ce.response?.data?.details || ce.response?.data?.error || t('vendorOrd.carrierLocked')) + ')'
       }
-      setMessage({ type: 'success', text: `تم تحديث بيانات الطلب #${updated.id}${carrierNote}` })
+      setMessage({ type: 'success', text: t('vendorOrd.updatedOrder', { id: updated.id, note: carrierNote }) })
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string } } }
-      setMessage({ type: 'error', text: e.response?.data?.error || 'تعذّر حفظ التعديلات' })
+      setMessage({ type: 'error', text: e.response?.data?.error || t('vendorOrd.saveFailed') })
     } finally {
       setBusy(false)
     }
@@ -185,11 +187,11 @@ export default function VendorOrdersPage() {
       setOrders(orders.map(o => o.id === id ? { ...o, status: data.order_status } : o))
       if (detailOrder?.id === id) setDetailOrder({ ...detailOrder, status: data.order_status })
       setMessage(data.changed
-        ? { type: 'success', text: `تحديث الطلب #${id}: ${STATUS_MAP[data.order_status as keyof typeof STATUS_MAP]?.label || data.order_status}` }
-        : { type: 'success', text: `الطلب #${id} ما زال في الطريق لدى الشركة` })
+        ? { type: 'success', text: t('vendorOrd.updatedStatus', { id, status: STATUS_MAP[data.order_status as keyof typeof STATUS_MAP] ? t(`statuses.${data.order_status}`) : data.order_status }) }
+        : { type: 'success', text: t('vendorOrd.stillOnWay', { id }) })
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string } } }
-      setMessage({ type: 'error', text: e.response?.data?.error || 'تعذّرت المزامنة' })
+      setMessage({ type: 'error', text: e.response?.data?.error || t('vendorOrd.syncFail') })
     } finally {
       setSyncingId(0)
     }
@@ -202,12 +204,12 @@ export default function VendorOrdersPage() {
       const { data } = await api.post('/vendor/orders/sync-all/')
       setMessage({
         type: 'success',
-        text: `تمت مزامنة ${data.checked} شحنة — تم التسليم: ${data.delivered || 0}، مرتجع: ${data.returned || 0}${data.failed ? `، فشل: ${data.failed}` : ''}`,
+        text: t('vendorOrd.syncAllMsg', { checked: data.checked, delivered: data.delivered || 0, returned: data.returned || 0, failed: data.failed ? t('vendorOrd.syncAllFailed', { n: data.failed }) : '' }),
       })
       loadOrders()
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string } } }
-      setMessage({ type: 'error', text: e.response?.data?.error || 'تعذّرت مزامنة الشحنات' })
+      setMessage({ type: 'error', text: e.response?.data?.error || t('vendorOrd.syncAllFail') })
     } finally {
       setBusy(false)
     }
@@ -221,7 +223,7 @@ export default function VendorOrdersPage() {
         if (err.response?.data?.pending_approval) {
           setPendingApproval(true)
         } else {
-          setMessage({ type: 'error', text: 'تعذّر جلب الطلبات' })
+          setMessage({ type: 'error', text: t('vendorOrd.fetchFail') })
         }
       })
       .finally(() => setLoading(false))
@@ -264,9 +266,9 @@ export default function VendorOrdersPage() {
       const { data } = await api.post(`/orders/${detailOrder.id}/set-deduction/`, { deduction: deductionInput })
       setDetailOrder({ ...detailOrder, carrier_deduction: data.carrier_deduction })
       setOrders((prev: VendorOrder[]) => prev.map(o => o.id === detailOrder.id ? { ...o, carrier_deduction: data.carrier_deduction } : o))
-      setMessage({ type: 'success', text: 'حُفظ الخصم — الربح الصافي تحدّث في التقارير وفي شيتك' })
+      setMessage({ type: 'success', text: t('vendorOrd.dedSaved') })
     } catch (err: any) {
-      setMessage({ type: 'error', text: err.response?.data?.error || 'تعذر حفظ الخصم' })
+      setMessage({ type: 'error', text: err.response?.data?.error || t('vendorOrd.dedSaveFail') })
     } finally {
       setSavingDeduction(false)
     }
@@ -282,7 +284,7 @@ export default function VendorOrdersPage() {
       const e = err as { response?: { data?: { error?: string; detail?: string } } }
       setMessage({
         type: 'error',
-        text: e.response?.data?.error || e.response?.data?.detail || 'تعذّر تغيير حالة الطلب',
+        text: e.response?.data?.error || e.response?.data?.detail || t('vendorOrd.statusFail'),
       })
     }
   }
@@ -297,7 +299,7 @@ export default function VendorOrdersPage() {
       })
       setMessage({
         type: 'success',
-        text: `تم إنشاء الشحنة — رقم التتبع: ${data.tracking_id}` + (data.warning ? ` ⚠️ ${data.warning}` : ''),
+        text: t('vendorOrd.shippedOk', { tracking: data.tracking_id }) + (data.warning ? ` ⚠️ ${data.warning}` : ''),
       })
       setShipTarget(null)
       loadOrders()
@@ -305,7 +307,7 @@ export default function VendorOrdersPage() {
       const e = err as { response?: { data?: { error?: string } } }
       setMessage({
         type: 'error',
-        text: e.response?.data?.error || 'فشل إنشاء الشحنة',
+        text: e.response?.data?.error || t('vendorOrd.shipFail'),
       })
     } finally {
       setBusy(false)
@@ -329,7 +331,7 @@ export default function VendorOrdersPage() {
       const e = err as { response?: { data?: { error?: string } } }
       setMessage({
         type: 'error',
-        text: e.response?.data?.error || 'تعذّر جلب ملصق الشحن',
+        text: e.response?.data?.error || t('vendorOrd.labelFail'),
       })
     } finally {
       setBusy(false)
@@ -341,7 +343,7 @@ export default function VendorOrdersPage() {
     const ids = [...selectedIds].filter(id =>
       orders.some(o => o.id === id && o.shipment?.has_label && o.shipment?.tracking_id))
     if (ids.length === 0) {
-      setMessage({ type: 'error', text: 'المحدد لا يحتوي طلبات مشحونة ذات ملصق — اشحن أولاً' })
+      setMessage({ type: 'error', text: t('vendorOrd.bulkNoShipments') })
       return
     }
     setBusy(true)
@@ -355,15 +357,15 @@ export default function VendorOrdersPage() {
       window.open(url, '_blank')
       setTimeout(() => URL.revokeObjectURL(url), 60_000)
       const failedNote = data.failed?.length
-        ? ` — فشل ${data.failed.length} (${data.failed.map((f: { order_id: number }) => '#' + f.order_id).join('، ')})`
+        ? t('vendorOrd.bulkFailedNote', { n: data.failed.length, ids: data.failed.map((f: { order_id: number }) => '#' + f.order_id).join(', ') })
         : ''
-      setMessage({ type: 'success', text: `دمج ${data.merged} ملصق في ملف واحد${failedNote}` })
+      setMessage({ type: 'success', text: t('vendorOrd.bulkMerged', { n: data.merged, note: failedNote }) })
       setSelectedIds(new Set())
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string } } }
       setMessage({
         type: 'error',
-        text: e.response?.data?.error || 'تعذّر جلب الملصقات الجماعية',
+        text: e.response?.data?.error || t('vendorOrd.bulkFail'),
       })
     } finally {
       setBusy(false)
@@ -400,12 +402,12 @@ export default function VendorOrdersPage() {
         order_ids: [...selectedIds],
         staff_user_id: staffUserId ? Number(staffUserId) : null,
       })
-      setMessage({ type: 'success', text: `تم تحديث ${data.assigned} طلب` })
+      setMessage({ type: 'success', text: t('vendorOrd.assignedMsg', { n: data.assigned }) })
       setSelectedIds(new Set())
       loadOrders()
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string } } }
-      setMessage({ type: 'error', text: e.response?.data?.error || 'تعذر التعيين' })
+      setMessage({ type: 'error', text: e.response?.data?.error || t('vendorOrd.assignFail') })
     } finally {
       setBusy(false)
     }
@@ -415,11 +417,11 @@ export default function VendorOrdersPage() {
     setBusy(true)
     try {
       const { data } = await api.post('/vendor/team/assign/', { auto: true })
-      setMessage({ type: 'success', text: `قُسمت ${data.assigned} طلباً على ${data.staff_count} مساعد بالتساوي` })
+      setMessage({ type: 'success', text: t('vendorOrd.splitMsg', { n: data.assigned, staff: data.staff_count }) })
       loadOrders()
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string } } }
-      setMessage({ type: 'error', text: e.response?.data?.error || 'تعذر التقسيم' })
+      setMessage({ type: 'error', text: e.response?.data?.error || t('vendorOrd.splitFail') })
     } finally {
       setBusy(false)
     }
@@ -429,16 +431,16 @@ export default function VendorOrdersPage() {
 
   const handleCancelShipment = async () => {
     if (!detailOrder) return
-    if (!confirm('إلغاء الشحنة لدى الشركة وإرجاع الطلب إلى "مؤكد"؟')) return
+    if (!confirm(t('vendorOrd.cancelShipConfirm'))) return
     setCancelingShipment(true)
     try {
       const { data } = await api.post(`/vendor/orders/${detailOrder.id}/cancel-shipment/`)
-      setMessage({ type: 'success', text: data.message || 'أُلغيت الشحنة' })
+      setMessage({ type: 'success', text: data.message || t('vendorOrd.shipCancelled') })
       setDetailOrder(null)
       loadOrders()
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string; details?: string } } }
-      const text = e.response?.data?.error || 'فشل الإلغاء'
+      const text = e.response?.data?.error || t('vendorOrd.cancelShipFail')
       setMessage({ type: 'error', text: text + (e.response?.data?.details ? ` — ${e.response.data.details}` : '') })
     } finally {
       setCancelingShipment(false)
@@ -450,8 +452,8 @@ export default function VendorOrdersPage() {
   return (
     <VendorLayout>
       <div className="mb-6">
-        <h1 className="text-2xl font-extrabold text-gray-900">الطلبات</h1>
-        <p className="text-gray-500 text-sm mt-1">{orders.length} طلب إجمالي</p>
+        <h1 className="text-2xl font-extrabold text-gray-900">{t('vendorOrd.title')}</h1>
+        <p className="text-gray-500 text-sm mt-1">{t('vendorOrd.totalSub', { n: orders.length })}</p>
       </div>
 
       {message && (
@@ -470,13 +472,13 @@ export default function VendorOrdersPage() {
             <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <Clock size={32} className="text-orange-500" />
             </div>
-            <h2 className="text-xl font-bold text-gray-900 mb-2">حسابك في انتظار موافقة الإدارة</h2>
-            <p className="text-gray-500 text-sm max-w-md mx-auto leading-relaxed">ستُفتح صفحة الطلبات وتصلك طلبات العملاء تلقائياً بعد موافقة الإدارة على حسابك. يمكنك تحضير منتجاتك من صفحة «منتجاتي» في هذه الأثناء.</p>
+            <h2 className="text-xl font-bold text-gray-900 mb-2">{t('vendorOrd.pendingApprovalTitle')}</h2>
+            <p className="text-gray-500 text-sm max-w-md mx-auto leading-relaxed">{t('vendorOrd.pendingApprovalSub')}</p>
             <Link
               to="/vendor/products"
               className="inline-block mt-5 px-6 py-2.5 bg-primary text-white rounded-xl font-bold text-sm hover:bg-primary/90 transition"
             >
-              الذهاب إلى منتجاتي
+              {t('vendorOrd.goToProducts')}
             </Link>
           </CardContent>
         </Card>
@@ -485,13 +487,13 @@ export default function VendorOrdersPage() {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-2 mb-5">
         {[
-          { key: 'all', label: 'الكل' },
-          { key: 'pending', label: 'في الانتظار' },
-          { key: 'confirmed', label: 'مؤكد' },
-          { key: 'shipped', label: 'تم الشحن' },
-          { key: 'delivered', label: 'تم التسليم' },
-          { key: 'returned', label: 'مرتجع' },
-          { key: 'cancelled', label: 'ملغي' },
+          { key: 'all', labelKey: 'vendorOrd.filterAll' },
+          { key: 'pending', labelKey: 'statuses.pending' },
+          { key: 'confirmed', labelKey: 'statuses.confirmed' },
+          { key: 'shipped', labelKey: 'statuses.shipped' },
+          { key: 'delivered', labelKey: 'statuses.delivered' },
+          { key: 'returned', labelKey: 'statuses.returned' },
+          { key: 'cancelled', labelKey: 'statuses.cancelled' },
         ].map(f => (
           <Button
             key={f.key}
@@ -499,7 +501,7 @@ export default function VendorOrdersPage() {
             variant={activeFilter === f.key ? 'default' : 'outline'}
             size="sm"
           >
-            {f.label} ({f.key === 'all' ? orders.length : orders.filter(o => o.status === f.key).length})
+            {f.key === 'all' ? t('vendorOrd.filterAll') : t(f.labelKey)} ({f.key === 'all' ? orders.length : orders.filter(o => o.status === f.key).length})
           </Button>
         ))}
         <Button
@@ -508,31 +510,31 @@ export default function VendorOrdersPage() {
           variant="outline"
           size="sm"
           className="mr-auto gap-1.5 border-emerald-500/40 text-emerald-700 hover:bg-emerald-600 hover:text-white"
-          title={selectedIds.size > 0 ? `تصدير الطلبات المحددة (${selectedIds.size})` : 'تنزيل الطلبات المعروضة ملف إكسل'}
+          title={selectedIds.size > 0 ? t('vendorOrd.exportSelectedTitle', { n: selectedIds.size }) : t('vendorOrd.exportAllTitle')}
         >
           <FileDown size={14} className={exporting ? 'animate-pulse' : ''} />
-          {exporting ? 'جارٍ التجهيز…' : selectedIds.size > 0 ? `تصدير المحدد (${selectedIds.size})` : 'تصدير إكسل'}
+          {exporting ? t('vendorOrd.preparing') : selectedIds.size > 0 ? t('vendorOrd.exportSelected', { n: selectedIds.size }) : t('vendorOrd.exportExcel')}
         </Button>
         <Button
           onClick={syncAll}
           disabled={busy || !orders.some(o => o.status === 'shipped' && o.shipment)}
           title={orders.some(o => o.status === 'shipped' && o.shipment)
-            ? 'جلب آخر الحالات من شركة التوصيل (تسليم / إرجاع)'
-            : 'لا توجد شحنات جارية — اضغط «شحن» على طلب مؤكد أولاً'}
+            ? t('vendorOrd.syncAllTitle')
+            : t('vendorOrd.syncAllNone')}
           variant="outline"
           size="sm"
           className="gap-1.5 border-primary/40 text-primary hover:bg-primary hover:text-white"
         >
-          <RefreshCcw size={14} className={busy ? 'animate-spin' : ''} /> مزامنة الشحنات
+          <RefreshCcw size={14} className={busy ? 'animate-spin' : ''} /> {t('vendorOrd.syncAll')}
         </Button>
       </div>
 
       {/* شريط الطباعة الجماعية — يظهر عند تعليم طلبات لها ملصق (داكن متوافق مع الثيم) */}
       {selectedIds.size > 0 && (
         <div className="flex flex-wrap items-center gap-3 mb-4 bg-purple-500/10 border border-purple-400/30 rounded-xl px-4 py-3">
-          <span className="text-sm font-bold text-purple-300">المحدد: {selectedIds.size} طلب</span>
+          <span className="text-sm font-bold text-purple-300">{t('vendorOrd.selectedCount', { n: selectedIds.size })}</span>
           <Button onClick={printBulkLabels} disabled={busy} size="sm" className="gap-1.5 bg-purple-600 hover:bg-purple-700">
-            <Printer size={14} /> {busy ? 'جارٍ الدمج…' : `طباعة الملصقات (${selectedIds.size})`}
+            <Printer size={14} /> {busy ? t('vendorOrd.merging') : t('vendorOrd.printLabels', { n: selectedIds.size })}
           </Button>
           {team.filter(m => m.is_active).length > 0 && (
             <>
@@ -544,13 +546,13 @@ export default function VendorOrdersPage() {
                   onClick={() => setAssignMenuOpen(!assignMenuOpen)}
                   className="gap-1.5 border-purple-400/40 text-purple-300 hover:bg-purple-500/20"
                 >
-                  <Users size={14} /> عيّن المحدد لمساعد <ChevronDown size={13} />
+                  <Users size={14} /> {t('vendorOrd.assignSelected')} <ChevronDown size={13} />
                 </Button>
                 {assignMenuOpen && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setAssignMenuOpen(false)} />
                     <div className="absolute top-full mt-2 end-0 z-50 w-56 bg-[#1B2436] rounded-xl shadow-2xl shadow-black/60 ring-1 ring-white/15 py-1">
-                      <p className="px-3 pt-1.5 pb-1 text-[10px] text-slate-400">عيّن {selectedIds.size} طلباً إلى:</p>
+                      <p className="px-3 pt-1.5 pb-1 text-[10px] text-slate-400">{t('vendorOrd.assignTo', { n: selectedIds.size })}</p>
                       {team.filter(m => m.is_active).map(m => (
                         <button
                           key={m.user_id}
@@ -559,8 +561,8 @@ export default function VendorOrdersPage() {
                         >
                           <span>{m.name}</span>
                           {m.role === 'full'
-                            ? <span className="text-[9px] text-primary font-bold">تحكم كامل</span>
-                            : <span className="text-[9px] text-slate-400 font-bold">طلبات فقط</span>}
+                            ? <span className="text-[9px] text-primary font-bold">{t('vendorTeam.roleFull')}</span>
+                            : <span className="text-[9px] text-slate-400 font-bold">{t('vendorTeam.roleOrders')}</span>}
                         </button>
                       ))}
                       <div className="border-t border-white/10 my-1" />
@@ -568,20 +570,20 @@ export default function VendorOrdersPage() {
                         onClick={() => { assignSelected('0'); setAssignMenuOpen(false) }}
                         className="w-full flex items-center px-3 py-2.5 text-xs font-bold text-orange-300 hover:bg-white/10 transition"
                       >
-                        إلغاء التعيين (للقائمة العامة)
+                        {t('vendorOrd.unassign')}
                       </button>
                     </div>
                   </>
                 )}
               </div>
               <Button variant="outline" size="sm" disabled={busy} onClick={autoSplit}
-                className="border-purple-400/40 text-purple-300 hover:bg-purple-500/20" title="توزيع طلبات «في الانتظار» غير المسندة بالتساوي">
-                <Users size={14} /> قسّم تلقائياً
+                className="border-purple-400/40 text-purple-300 hover:bg-purple-500/20" title={t('vendorOrd.autoSplitTitle')}>
+                <Users size={14} /> {t('vendorOrd.autoSplit')}
               </Button>
             </>
           )}
           <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())} className="text-gray-400 hover:text-gray-200">
-            مسح التحديد
+            {t('vendorOrd.clearSelection')}
           </Button>
         </div>
       )}
@@ -601,18 +603,18 @@ export default function VendorOrdersPage() {
                         className="w-4 h-4 accent-purple-600 cursor-pointer"
                         checked={allVisibleSelected}
                         onChange={toggleAllSelection}
-                        title="تعليم كل الظاهر — نقرة ثانية تلغي التعليم (⊟ = تحديد جزئي يتجاوز الظاهر)"
+                        title={t('vendorOrd.selectAllTitle')}
                       />
                     </th>
                   )}
                   <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">#</th>
-                  <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">العميل</th>
-                  <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">المنتجات</th>
-                  <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">الإجمالي</th>
-                  <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">الحالة</th>
-                  <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">الشحن</th>
-                  <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">التاريخ</th>
-                  <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">إجراءات</th>
+                  <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">{t('vendorOrd.colCustomer')}</th>
+                  <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">{t('vendorOrd.colProducts')}</th>
+                  <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">{t('vendorOrd.colTotal')}</th>
+                  <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">{t('vendorOrd.colStatus')}</th>
+                  <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">{t('vendorOrd.colShipping')}</th>
+                  <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">{t('vendorOrd.colDate')}</th>
+                  <th className="text-right px-5 py-3.5 text-gray-500 font-semibold">{t('vendorOrd.colActions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
@@ -621,7 +623,7 @@ export default function VendorOrdersPage() {
                 ) : filtered.length === 0 ? (
                   <tr>
                     <td colSpan={isVendorUser ? 9 : 8} className="p-0">
-                      <EmptyState icon={Inbox} title="لا توجد طلبات" description="ستظهر الطلبات هنا فور وصولها" />
+                      <EmptyState icon={Inbox} title={t('vendorOrd.emptyTitle')} description={t('vendorOrd.emptySub')} />
                     </td>
                   </tr>
                 ) : (
@@ -646,7 +648,7 @@ export default function VendorOrdersPage() {
                           <div className="font-semibold text-gray-800 flex items-center gap-1.5">
                             {order.customer_name}
                             {order.assigned_to_name && (
-                              <span className="text-[10px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-200 rounded-full px-2 py-0.5" title="المساعد المكلَّف">
+                              <span className="text-[10px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-200 rounded-full px-2 py-0.5" title={t('vendorOrd.assignedBadge')}>
                                 {order.assigned_to_name}
                               </span>
                             )}
@@ -655,11 +657,11 @@ export default function VendorOrdersPage() {
                         </td>
                         <td className="px-5 py-4 text-gray-600 max-w-[160px]">
                           <div className="line-clamp-1">{productsSummary}</div>
-                          <div className="text-xs text-gray-400">{order.lines.reduce((a, l) => a + l.quantity, 0)} قطعة</div>
+                          <div className="text-xs text-gray-400">{order.lines.reduce((a, l) => a + l.quantity, 0)} {t('vendorOrd.pieces')}</div>
                         </td>
-                        <td className="px-5 py-4 font-bold text-primary">{Number(order.total_price).toLocaleString('fr-DZ')} دج</td>
+                        <td className="px-5 py-4 font-bold text-primary">{Number(order.total_price).toLocaleString('fr-DZ')} {t('common.dz')}</td>
                         <td className="px-5 py-4">
-                          <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${s.pill}`}>{s.label}</span>
+                          <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${s.pill}`}>{t(`statuses.${s.key}`)}</span>
                         </td>
                         <td className="px-5 py-4">
                           {order.shipment ? (
@@ -675,7 +677,7 @@ export default function VendorOrdersPage() {
                                   disabled={syncingId === order.id}
                                   className="h-7 text-xs gap-1"
                                 >
-                                  <RefreshCcw size={12} className={syncingId === order.id ? 'animate-spin' : ''} /> مزامنة
+                                  <RefreshCcw size={12} className={syncingId === order.id ? 'animate-spin' : ''} /> {t('vendorOrd.syncOne')}
                                 </Button>
                               )}
                               {isVendorUser && order.shipment.has_label && (
@@ -686,7 +688,7 @@ export default function VendorOrdersPage() {
                                   disabled={busy}
                                   className="h-7 text-xs gap-1 bg-purple-50 text-purple-700 hover:bg-purple-100"
                                 >
-                                  <Printer size={13} /> طباعة الملصق
+                                  <Printer size={13} /> {t('vendorOrd.printLabel')}
                                 </Button>
                               )}
                             </div>
@@ -697,10 +699,10 @@ export default function VendorOrdersPage() {
                               onClick={() => { setShipTarget(order); setShipProvider(enabledProviders[0]?.provider_id || '') }}
                               hidden={!isVendorUser}
                               disabled={enabledProviders.length === 0}
-                              title={enabledProviders.length === 0 ? 'فعّل شركة توصيل من إعدادات التوصيل أولاً' : ''}
+                              title={enabledProviders.length === 0 ? t('vendorOrd.noProviderTitle') : ''}
                               className="h-7 text-xs gap-1 bg-primary/10 text-primary hover:bg-primary/20"
                             >
-                              <Truck size={13} /> شحن
+                              <Truck size={13} /> {t('vendorOrd.shipTitle')}
                             </Button>
                           ) : (
                             <span className="text-gray-300 text-xs">—</span>
@@ -713,7 +715,7 @@ export default function VendorOrdersPage() {
                               size="icon"
                               variant="ghost"
                               onClick={() => setDetailOrder(order)}
-                              title="تفاصيل"
+                              title={t('vendorOrd.details')}
                               className="h-8 w-8 text-primary hover:bg-primary/10 hover:text-primary"
                             >
                               <Eye size={16} />
@@ -732,7 +734,7 @@ export default function VendorOrdersPage() {
                                 }}
                                 className="h-8 text-xs gap-1"
                               >
-                                تغيير <ChevronDown size={12} />
+                                {t('vendorOrd.change')} <ChevronDown size={12} />
                               </Button>
                             )}
                           </div>
@@ -760,14 +762,14 @@ export default function VendorOrdersPage() {
             <div className="fixed inset-0 z-[60]" onClick={() => setStatusMenu(null)} />
             <div className="fixed z-[70] min-w-[150px] bg-[#1B2436] rounded-xl shadow-2xl shadow-black/60 ring-1 ring-white/15 py-1 overflow-hidden"
               style={{ top: statusMenu.top, left: statusMenu.left }}>
-              <div className="px-3 pt-1.5 pb-1 text-[10px] text-gray-400">تغيير الحالة إلى:</div>
+              <div className="px-3 pt-1.5 pb-1 text-[10px] text-gray-400">{t('vendorOrd.changeTo')}</div>
               {transitions.map(t => {
                 const ts = STATUS_MAP[t as keyof typeof STATUS_MAP]
                 return (
                   <button key={t}
                     onClick={() => { changeStatus(ord.id, t); setStatusMenu(null) }}
                     className="block w-full text-right px-3 py-2.5 text-xs font-bold text-slate-200 hover:bg-white/10 active:bg-white/15 transition">
-                    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 ${ts.pill}`}>{ts.label}</span>
+                    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 ${ts.pill}`}>{t(`statuses.${ts.key}`)}</span>
                   </button>
                 )
               })}
@@ -781,14 +783,14 @@ export default function VendorOrdersPage() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setDetailOrder(null)}>
           <Card className="w-full max-w-md max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between p-6 border-b border-gray-100 sticky top-0 bg-white z-10 rounded-t-2xl">
-              <h2 className="text-xl font-bold text-gray-900">تفاصيل الطلب #{detailOrder.id}</h2>
+              <h2 className="text-xl font-bold text-gray-900">{t('vendorOrd.detailTitle', { id: detailOrder.id })}</h2>
               <div className="flex items-center gap-1">
                 {!editingShipping && (
                   <Button
                     size="icon"
                     variant="ghost"
                     onClick={openEditShipping}
-                    title="تعديل بيانات التوصيل"
+                    title={t('vendorOrd.editShipping')}
                     className="h-9 w-9 text-primary hover:bg-primary/10 hover:text-primary"
                   >
                     <Pencil size={18} />
@@ -800,40 +802,40 @@ export default function VendorOrdersPage() {
             <CardContent className="p-6 space-y-4 text-sm">
               {editingShipping ? (
                 <div className="grid grid-cols-2 gap-3">
-                  <div><label className="text-gray-400 text-xs">الهاتف</label>
+                  <div><label className="text-gray-400 text-xs">{t('vendorOrd.labelPhone')}</label>
                     <Input value={shipForm.shipping_phone} onChange={e => setShipForm({ ...shipForm, shipping_phone: e.target.value })}
                       dir="ltr" /></div>
-                  <div><label className="text-gray-400 text-xs">الولاية</label>
+                  <div><label className="text-gray-400 text-xs">{t('vendorOrd.labelWilaya')}</label>
                     <Input value={shipForm.shipping_wilaya} onChange={e => setShipForm({ ...shipForm, shipping_wilaya: e.target.value })} /></div>
-                  <div><label className="text-gray-400 text-xs">المدينة</label>
+                  <div><label className="text-gray-400 text-xs">{t('vendorOrd.labelCity')}</label>
                     <Input value={shipForm.shipping_city} onChange={e => setShipForm({ ...shipForm, shipping_city: e.target.value })} /></div>
-                  <div><label className="text-gray-400 text-xs">سعر التوصيل (دج)</label>
+                  <div><label className="text-gray-400 text-xs">{t('vendorOrd.labelDeliveryPrice')}</label>
                     <Input type="number" min={0} value={shipForm.delivery_price} onChange={e => setShipForm({ ...shipForm, delivery_price: e.target.value })} /></div>
-                  <div><label className="text-gray-400 text-xs">نوع التوصيل</label>
+                  <div><label className="text-gray-400 text-xs">{t('vendorOrd.labelDeliveryType')}</label>
                     <select value={shipForm.delivery_type} onChange={e => setShipForm({ ...shipForm, delivery_type: e.target.value })}
                       className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary bg-white">
-                      <option value="home">منزلي</option>
-                      <option value="desk">مكتب (Stop Desk)</option>
+                      <option value="home">{t('vendorAband.home')}</option>
+                      <option value="desk">{t('vendorOrd.deskType')}</option>
                     </select></div>
-                  <div className="col-span-2"><label className="text-gray-400 text-xs">العنوان</label>
+                  <div className="col-span-2"><label className="text-gray-400 text-xs">{t('vendorOrd.labelAddress')}</label>
                     <Input value={shipForm.shipping_address} onChange={e => setShipForm({ ...shipForm, shipping_address: e.target.value })} /></div>
-                  <div className="col-span-2"><label className="text-gray-400 text-xs">ملاحظات</label>
+                  <div className="col-span-2"><label className="text-gray-400 text-xs">{t('vendorOrd.labelNotes')}</label>
                     <Textarea rows={2} value={shipForm.customer_notes} onChange={e => setShipForm({ ...shipForm, customer_notes: e.target.value })} /></div>
                   <div className="col-span-2 flex gap-2 pt-1">
                     <Button onClick={saveShipping} disabled={busy} className="flex-1 gap-2">
-                      {busy ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle size={15} />} حفظ التعديلات
+                      {busy ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle size={15} />} {t('vendorOrd.saveEdits')}
                     </Button>
-                    <Button variant="outline" onClick={() => setEditingShipping(false)}>إلغاء</Button>
+                    <Button variant="outline" onClick={() => setEditingShipping(false)}>{t('vendorOrd.cancel')}</Button>
                   </div>
                 </div>
               ) : (
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  ['العميل', detailOrder.customer_name], ['الهاتف', detailOrder.shipping_phone],
-                  ['الولاية', detailOrder.shipping_wilaya], ['المدينة', detailOrder.shipping_city],
-                  ['العنوان', detailOrder.shipping_address],
-                  ['سعر التوصيل', `${Number(detailOrder.delivery_price || 0).toLocaleString('fr-DZ')} دج (${detailOrder.delivery_type === 'desk' ? 'مكتب' : 'منزلي'})`],
-                  ['الإجمالي', `${Number(detailOrder.total_price).toLocaleString('fr-DZ')} دج`], ['التاريخ', formatDate(detailOrder.created_on)],
+                  [t('vendorOrd.labelCustomer'), detailOrder.customer_name], [t('vendorOrd.labelPhone'), detailOrder.shipping_phone],
+                  [t('vendorOrd.labelWilaya'), detailOrder.shipping_wilaya], [t('vendorOrd.labelCity'), detailOrder.shipping_city],
+                  [t('vendorOrd.labelAddress'), detailOrder.shipping_address],
+                  [t('vendorOrd.labelDeliveryPrice'), `${Number(detailOrder.delivery_price || 0).toLocaleString('fr-DZ')} ${t('common.dz')} (${detailOrder.delivery_type === 'desk' ? t('vendorAband.desk') : t('vendorAband.home')})`],
+                  [t('vendorOrd.labelTotal'), `${Number(detailOrder.total_price).toLocaleString('fr-DZ')} ${t('common.dz')}`], [t('vendorOrd.labelDate'), formatDate(detailOrder.created_on)],
                 ].map(([k, v]) => (
                   <div key={k as string}><div className="text-gray-400 text-xs">{k}</div><div className="font-semibold text-gray-800 mt-0.5">{v}</div></div>
                 ))}
@@ -841,34 +843,34 @@ export default function VendorOrdersPage() {
               )}
 
               <div className="border-t border-gray-100 pt-3 space-y-2">
-                <div className="text-gray-400 text-xs">المنتجات:</div>
+                <div className="text-gray-400 text-xs">{t('vendorOrd.productsLabel')}</div>
                 {detailOrder.lines.map((l, i) => (
                   <div key={i} className="flex justify-between text-gray-700">
                     <span>{l.product_name} × {l.quantity}</span>
-                    <span className="font-medium">{(Number(l.unit_price) * l.quantity).toLocaleString('fr-DZ')} دج</span>
+                    <span className="font-medium">{(Number(l.unit_price) * l.quantity).toLocaleString('fr-DZ')} {t('common.dz')}</span>
                   </div>
                 ))}
               </div>
 
               {showDeduction && (
                 <div className="border-t border-gray-100 pt-3 space-y-2 bg-amber-50/60 -mx-1 px-1 pb-2 rounded-lg">
-                  <div className="text-xs font-bold text-amber-700">الخصم الوحيد من الشركة (بعد التسوية)</div>
+                  <div className="text-xs font-bold text-amber-700">{t('vendorOrd.dedTitle')}</div>
                   <div className="flex items-center gap-2">
                     <Input type="number" min={0} dir="ltr" value={deductionInput}
                       onChange={e => setDeductionInput(e.target.value)}
-                      placeholder="رقم واحد — اتركه فارغاً إن كان الروتور مجانياً" />
+                      placeholder={t('vendorOrd.dedPh')} />
                     <Button size="sm" onClick={saveDeduction} disabled={savingDeduction} className="gap-1.5 shrink-0">
-                      {savingDeduction ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle size={14} />} حفظ
+                      {savingDeduction ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle size={14} />} {t('vendorOrd.save')}
                     </Button>
                   </div>
-                  <p className="text-[11px] text-gray-400">يستبدل قيمة التوصيل في معادلة الربح ولا يُجمع عليها — الربح يصحح فوراً في التقارير وفي شيتك.</p>
+                  <p className="text-[11px] text-gray-400">{t('vendorOrd.dedHint')}</p>
                 </div>
               )}
 
               {detailOrder.shipment && (
                 <div className="border-t border-gray-100 pt-3 flex items-center justify-between">
                   <div>
-                    <div className="text-gray-400 text-xs">الشحنة ({detailOrder.shipment.provider_name})</div>
+                    <div className="text-gray-400 text-xs">{t('vendorOrd.shipmentLabel', { provider: detailOrder.shipment.provider_name })}</div>
                     <div className="font-mono font-semibold text-gray-800">{detailOrder.shipment.tracking_id}</div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -879,7 +881,7 @@ export default function VendorOrdersPage() {
                         className="gap-1.5 bg-purple-600 hover:bg-purple-700"
                         size="sm"
                       >
-                        <Printer size={14} /> طباعة الملصق
+                        <Printer size={14} /> {t('vendorOrd.printLabel')}
                       </Button>
                     )}
                     <Button
@@ -890,21 +892,21 @@ export default function VendorOrdersPage() {
                       size="sm"
                     >
                       {cancelingShipment ? <Loader2 size={14} className="animate-spin" /> : <XCircle size={14} />}
-                      إلغاء الشحنة
+                      {t('vendorOrd.cancelShipment')}
                     </Button>
                   </div>
                 </div>
               )}
 
               <div className="flex items-center gap-2 pt-2">
-                <span className="text-gray-400">الحالة:</span>
+                <span className="text-gray-400">{t('vendorOrd.statusLabel')}</span>
                 <span className={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold ${STATUS_MAP[detailOrder.status as keyof typeof STATUS_MAP].pill}`}>
-                  {STATUS_MAP[detailOrder.status as keyof typeof STATUS_MAP].label}
+                  {t(`statuses.${STATUS_MAP[detailOrder.status as keyof typeof STATUS_MAP].key}`)}
                 </span>
               </div>
               {TRANSITIONS[detailOrder.status]?.length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
-                  <span className="text-xs text-gray-500 w-full">تغيير الحالة إلى:</span>
+                  <span className="text-xs text-gray-500 w-full">{t('vendorOrd.changeTo')}</span>
                   {TRANSITIONS[detailOrder.status].map(t => {
                     const ts = STATUS_MAP[t as keyof typeof STATUS_MAP]
                     return (
@@ -914,7 +916,7 @@ export default function VendorOrdersPage() {
                         variant="outline"
                         size="sm"
                       >
-                        {ts.label}
+                        {t(`statuses.${ts.key}`)}
                       </Button>
                     )
                   })}
@@ -930,12 +932,12 @@ export default function VendorOrdersPage() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => !busy && setShipTarget(null)}>
           <Card className="w-full max-w-sm" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between p-5 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-gray-900">شحن الطلب #{shipTarget.id}</h2>
+              <h2 className="text-lg font-bold text-gray-900">{t('vendorOrd.shipOrderTitle', { id: shipTarget.id })}</h2>
               <Button size="icon" variant="ghost" onClick={() => setShipTarget(null)} disabled={busy} className="h-9 w-9">✕</Button>
             </div>
             <CardContent className="p-5 space-y-4 text-sm">
               <div>
-                <label className="text-gray-600 text-xs block mb-1.5">شركة التوصيل</label>
+                <label className="text-gray-600 text-xs block mb-1.5">{t('vendorOrd.labelProvider')}</label>
                 <select value={shipProvider} onChange={e => setShipProvider(e.target.value)}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2.5 outline-none focus:border-primary transition bg-white">
                   {enabledProviders.map(p => (
@@ -943,13 +945,13 @@ export default function VendorOrdersPage() {
                   ))}
                 </select>
                 {enabledProviders.length === 0 && (
-                  <p className="text-red-500 text-xs mt-1.5">لا توجد شركة توصيل مفعّلة — فعّل واحدة من صفحة التوصيل</p>
+                  <p className="text-red-500 text-xs mt-1.5">{t('vendorOrd.noProviderEnabled')}</p>
                 )}
               </div>
               <div>
-                <label className="text-gray-600 text-xs block mb-1.5">نوع التوصيل</label>
+                <label className="text-gray-600 text-xs block mb-1.5">{t('vendorOrd.labelDeliveryType')}</label>
                 <div className="grid grid-cols-2 gap-2">
-                  {([['home', 'منزلي'], ['desk', 'مكتب (Stop Desk)']] as const).map(([val, label]) => (
+                  ([['home', t('vendorAband.home')], ['desk', t('vendorOrd.deskType')]] as const).map(([val, label]) => (
                     <Button
                       key={val}
                       type="button"
@@ -964,10 +966,10 @@ export default function VendorOrdersPage() {
               </div>
               <Button onClick={shipOrder} disabled={busy || !shipProvider} className="w-full gap-2">
                 {busy ? <Loader2 size={16} className="animate-spin" /> : <Truck size={16} />}
-                إرسال الطلب للشحن
+                {t('vendorOrd.shipSend')}
               </Button>
               <p className="text-gray-400 text-[11px] leading-relaxed">
-                سيتم إرسال بيانات العميل لشركة التوصيل وإنشاء رقم تتبع. يمكنك بعدها طباعة ملصق الشحن إذا كانت الشركة تدعمه (شركات Ecotrack).
+                {t('vendorOrd.shipNote')}
               </p>
             </CardContent>
           </Card>
