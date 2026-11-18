@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Package, ShoppingBag, TrendingUp, AlertCircle, Eye, Loader2, Inbox } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { useAuth } from '../../store/authStore'
@@ -15,16 +16,17 @@ interface Stats {
   recent_orders: { id: number; customer: string; wilaya: string; product: string; price: number; status: string; date: string }[]
 }
 
-const STATUS_PILL: Record<string, { label: string; cls: string }> = {
-  pending: { label: 'في الانتظار', cls: 'bg-slate-500/25 text-slate-100 border-slate-300/30' },
-  confirmed: { label: 'مؤكد', cls: 'bg-sky-500/15 text-sky-300 border-sky-400/30' },
-  shipped: { label: 'تم الشحن', cls: 'bg-amber-500/15 text-amber-300 border-amber-400/30' },
-  delivered: { label: 'تم التسليم', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30' },
-  returned: { label: 'مرتجع', cls: 'bg-orange-500/15 text-orange-300 border-orange-400/30' },
-  cancelled: { label: 'ملغي', cls: 'bg-red-500/15 text-red-300 border-red-400/30' },
+const STATUS_PILL: Record<string, { cls: string }> = {
+  pending: { cls: 'bg-slate-500/25 text-slate-100 border-slate-300/30' },
+  confirmed: { cls: 'bg-sky-500/15 text-sky-300 border-sky-400/30' },
+  shipped: { cls: 'bg-amber-500/15 text-amber-300 border-amber-400/30' },
+  delivered: { cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30' },
+  returned: { cls: 'bg-orange-500/15 text-orange-300 border-orange-400/30' },
+  cancelled: { cls: 'bg-red-500/15 text-red-300 border-red-400/30' },
 }
 
 export default function VendorDashboard() {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const [stats, setStats] = useState<Stats | null>(null)
   const [loading, setLoading] = useState(true)
@@ -41,14 +43,14 @@ export default function VendorDashboard() {
       <div className="bg-gradient-to-b from-[#1B2436] via-[#151D2E] to-[#0F1622] -m-4 sm:-m-6 p-4 sm:p-6 min-h-[calc(100vh-73px)]">
       {/* Welcome */}
       <div className="mb-8">
-        <h1 className="text-2xl font-extrabold text-white">مرحباً، {user?.supplier_name || user?.username} <span className="inline-block animate-[pulse_2.5s_ease-in-out_infinite] motion-reduce:animate-none">👋</span></h1>
-        <p className="text-slate-400 mt-1">إليك ملخص نشاطك اليوم</p>
+        <h1 className="text-2xl font-extrabold text-white">{t('vendorDash.welcome', { name: user?.supplier_name || user?.username })} <span className="inline-block animate-[pulse_2.5s_ease-in-out_infinite] motion-reduce:animate-none">👋</span></h1>
+        <p className="text-slate-400 mt-1">{t('vendorDash.welcomeSub')}</p>
         {!user?.is_approved && (
           <div className="mt-4 bg-amber-500/10 border border-amber-400/30 rounded-2xl p-4 flex items-center gap-3 text-amber-300 backdrop-blur-sm">
             <AlertCircle size={20} />
             <div>
-              <div className="font-bold text-sm">حسابك في انتظار الموافقة</div>
-              <div className="text-xs text-orange-600 mt-0.5">ستتمكن من عرض منتجاتك للعملاء بعد مراجعة حسابك من قبل الإدارة</div>
+              <div className="font-bold text-sm">{t('vendorDash.pendingApproval')}</div>
+              <div className="text-xs text-orange-600 mt-0.5">{t('vendorDash.pendingApprovalSub')}</div>
             </div>
           </div>
         )}
@@ -57,10 +59,10 @@ export default function VendorDashboard() {
       {/* Stats — بطاقات زجاجية DZORAI */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
         {[
-          { icon: Package, label: 'إجمالي المنتجات', value: stats?.total_products ?? '—', animate: 'animate-in fade-in slide-in-from-bottom-3 duration-500' },
-          { icon: ShoppingBag, label: 'الطلبات اليوم', value: stats?.today_orders ?? '—', animate: 'animate-in fade-in slide-in-from-bottom-3 duration-500 [animation-delay:80ms]' },
-          { icon: TrendingUp, label: 'الطلبات الشهر', value: stats?.month_orders ?? '—', animate: 'animate-in fade-in slide-in-from-bottom-3 duration-500 [animation-delay:160ms]' },
-          { icon: AlertCircle, label: 'مخزون منخفض', value: stats?.low_stock_count ?? '—', animate: 'animate-in fade-in slide-in-from-bottom-3 duration-500 [animation-delay:240ms]', alert: true },
+          { icon: Package, label: t('vendorDash.totalProducts'), value: stats?.total_products ?? '—', animate: 'animate-in fade-in slide-in-from-bottom-3 duration-500' },
+          { icon: ShoppingBag, label: t('vendorDash.todayOrders'), value: stats?.today_orders ?? '—', animate: 'animate-in fade-in slide-in-from-bottom-3 duration-500 [animation-delay:80ms]' },
+          { icon: TrendingUp, label: t('vendorDash.monthOrders'), value: stats?.month_orders ?? '—', animate: 'animate-in fade-in slide-in-from-bottom-3 duration-500 [animation-delay:160ms]' },
+          { icon: AlertCircle, label: t('vendorDash.lowStock'), value: stats?.low_stock_count ?? '—', animate: 'animate-in fade-in slide-in-from-bottom-3 duration-500 [animation-delay:240ms]', alert: true },
         ].map(({ icon: Icon, label, value, animate, alert }) => (
           <div key={label}
             className={`relative overflow-hidden rounded-2xl bg-white/[0.06] ring-1 ring-white/10 backdrop-blur-md p-5 transition-all duration-200 hover:bg-white/[0.09] hover:ring-[#FF5E00]/40 hover:-translate-y-0.5 cursor-default motion-reduce:animate-none ${animate}`}>
@@ -81,10 +83,10 @@ export default function VendorDashboard() {
         <div className="lg:col-span-2 rounded-2xl bg-white/[0.06] ring-1 ring-white/10 backdrop-blur-md overflow-hidden">
           <div className="flex-row items-center justify-between space-y-0 p-6 border-b border-white/10 flex">
             <h2 className="font-bold text-white flex items-center gap-2">
-              <ShoppingBag size={18} className="text-[#FFB25A]" /> آخر الطلبات
+              <ShoppingBag size={18} className="text-[#FFB25A]" /> {t('vendorDash.recentOrders')}
             </h2>
             <Link to="/vendor/orders" className="text-sm text-[#FFB25A] hover:text-white transition-colors flex items-center gap-1 font-medium cursor-pointer">
-              عرض الكل <Eye size={14} />
+              {t('vendorDash.viewAll')} <Eye size={14} />
             </Link>
           </div>
           <div className="p-0">
@@ -93,10 +95,10 @@ export default function VendorDashboard() {
                 <thead className="bg-white/5">
                   <tr>
                     <th className="text-right px-6 py-4 text-slate-400 font-semibold">#</th>
-                    <th className="text-right px-6 py-4 text-slate-400 font-semibold">العميل</th>
-                    <th className="text-right px-6 py-4 text-slate-400 font-semibold">المنتج</th>
-                    <th className="text-right px-6 py-4 text-slate-400 font-semibold">السعر</th>
-                    <th className="text-right px-6 py-4 text-slate-400 font-semibold">الحالة</th>
+                    <th className="text-right px-6 py-4 text-slate-400 font-semibold">{t('vendorDash.colCustomer')}</th>
+                    <th className="text-right px-6 py-4 text-slate-400 font-semibold">{t('vendorDash.colProduct')}</th>
+                    <th className="text-right px-6 py-4 text-slate-400 font-semibold">{t('vendorDash.colPrice')}</th>
+                    <th className="text-right px-6 py-4 text-slate-400 font-semibold">{t('vendorDash.colStatus')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
@@ -111,8 +113,8 @@ export default function VendorDashboard() {
                       <td colSpan={5} className="p-0">
                         <EmptyState
                           icon={Inbox}
-                          title="لا توجد طلبات بعد"
-                          description="ستظهر الطلبات الجديدة هنا فور وصولها"
+                          title={t('vendorDash.noOrders')}
+                          description={t('vendorDash.noOrdersSub')}
                         />
                       </td>
                     </tr>
@@ -128,10 +130,10 @@ export default function VendorDashboard() {
                           </td>
                           <td className="px-6 py-4 text-slate-400 max-w-[150px] truncate">{order.product}</td>
                           <td className="px-6 py-4 font-bold text-[#FFB25A]">
-                            {Number(order.price).toLocaleString('fr-DZ')} دج
+                            {Number(order.price).toLocaleString('fr-DZ')} {t('common.dz')}
                           </td>
                           <td className="px-6 py-4">
-                            <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${s.cls}`}>{s.label}</span>
+                            <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${s.cls}`}>{t(`statuses.${order.status}`)}</span>
                           </td>
                         </tr>
                       )
@@ -147,21 +149,21 @@ export default function VendorDashboard() {
         <div className="rounded-2xl bg-white/[0.06] ring-1 ring-white/10 backdrop-blur-md overflow-hidden">
           <div className="flex-row items-center justify-between space-y-0 p-6 border-b border-white/10 flex">
             <h2 className="font-bold flex items-center gap-2 text-[#FFB25A]">
-              <AlertCircle size={18} /> مخزون منخفض
+              <AlertCircle size={18} /> {t('vendorDash.lowStock')}
             </h2>
           </div>
           <div className="p-6 space-y-4">
             {!stats?.low_stock.length ? (
               <div className="text-center py-10 text-slate-400 text-sm">
-                كل منتجاتك متوفرة بكميات جيدة ✓
+                {t('vendorDash.allGood')}
               </div>
             ) : (
               stats.low_stock.map(item => (
                 <div key={item.id} className="bg-orange-50 border border-orange-100 rounded-xl p-5">
                   <div className="font-semibold text-slate-800 text-sm mb-3">{item.name}</div>
                   <div className="flex items-center justify-between">
-                    <div className="text-xs text-slate-500">المخزون المتبقي</div>
-                    <div className="font-bold text-orange-600">{item.stock} قطعة</div>
+                    <div className="text-xs text-slate-500">{t('vendorDash.stockLeft')}</div>
+                    <div className="font-bold text-orange-600">{item.stock} {t('vendorDash.piece')}</div>
                   </div>
                   <div className="w-full bg-orange-100 rounded-full h-2.5 mt-3">
                     <div
@@ -176,7 +178,7 @@ export default function VendorDashboard() {
               to="/vendor/inventory"
               className="block text-center text-sm text-primary hover:underline mt-2"
             >
-              إدارة المخزون ←
+              {t('vendorDash.manageInventory')}
             </Link>
           </div>
         </div>

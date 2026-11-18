@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Send, MessageSquare, Loader2, CheckCheck, MessageCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { Card } from '../../components/ui/card'
@@ -22,6 +23,7 @@ function formatTime(iso: string) {
 }
 
 export default function VendorMessagesPage() {
+  const { t } = useTranslation()
   const [messages, setMessages] = useState<Msg[]>([])
   const [draft, setDraft] = useState('')
   const [loading, setLoading] = useState(true)
@@ -66,9 +68,9 @@ export default function VendorMessagesPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-extrabold text-foreground flex items-center gap-2">
-            <MessageSquare className="text-primary" /> المراسلة مع الإدارة
+            <MessageSquare className="text-primary" /> {t('vendorMsg.title')}
           </h1>
-          <p className="text-muted-foreground text-sm mt-1">تواصل مباشر مع فريق إدارة المنصة</p>
+          <p className="text-muted-foreground text-sm mt-1">{t('vendorMsg.sub')}</p>
         </div>
       </div>
 
@@ -79,10 +81,10 @@ export default function VendorMessagesPage() {
             E
           </div>
           <div>
-            <div className="font-bold text-card-foreground">إدارة Ebaz</div>
+            <div className="font-bold text-card-foreground">{t('vendorMsg.adminName')}</div>
             <div className="text-xs text-muted-foreground flex items-center gap-1">
               <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-              متصل الآن • الدعم والتواصل الرسمي
+              {t('vendorMsg.onlineNow')}
             </div>
           </div>
         </div>
@@ -96,8 +98,8 @@ export default function VendorMessagesPage() {
           ) : messages.length === 0 ? (
             <EmptyState
               icon={MessageCircle}
-              title="لا رسائل بعد"
-              description="اكتب رسالتك الأولى للإدارة وسنرد عليك في أقرب وقت"
+              title={t('vendorMsg.emptyTitle')}
+              description={t('vendorMsg.emptySub')}
             />
           ) : (
             messages.map(m => (
@@ -131,7 +133,7 @@ export default function VendorMessagesPage() {
                 send()
               }
             }}
-            placeholder="اكتب رسالتك للإدارة… (Enter للإرسال)"
+            placeholder={t('vendorMsg.inputPh')}
             rows={1}
             className="min-h-[44px] sm:min-h-[48px] max-h-32 resize-none border-border/50 focus-visible:ring-primary/30 bg-muted/30 text-sm"
           />

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Package, Search, AlertCircle, RefreshCcw, Boxes, AlertTriangle, XCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { StatCard } from '../../components/ui/stat-card'
@@ -20,6 +21,7 @@ interface InventoryItem {
 }
 
 export default function VendorInventoryPage() {
+  const { t } = useTranslation()
   const [items, setItems] = useState<InventoryItem[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -53,11 +55,11 @@ export default function VendorInventoryPage() {
     <VendorLayout>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-gray-900">إدارة المخزون</h1>
-          <p className="text-gray-500 text-sm mt-1">تتبع كميات المنتجات المتوفرة في مستودعاتك</p>
+          <h1 className="text-2xl font-extrabold text-gray-900">{t('vendorInv.title')}</h1>
+          <p className="text-gray-500 text-sm mt-1">{t('vendorInv.sub')}</p>
         </div>
         <Button variant="outline" onClick={fetchInventory} className="gap-2">
-          <RefreshCcw size={16} className={loading ? 'animate-spin' : ''} /> تحديث
+          <RefreshCcw size={16} className={loading ? 'animate-spin' : ''} /> {t('vendorInv.refresh')}
         </Button>
       </div>
 
@@ -65,19 +67,19 @@ export default function VendorInventoryPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <StatCard
           icon={Boxes}
-          label="إجمالي القطع"
+          label={t('vendorInv.totalPieces')}
           value={totalPieces.toLocaleString('fr-DZ')}
           color="blue"
         />
         <StatCard
           icon={AlertTriangle}
-          label="منتجات منخفضة المخزون"
+          label={t('vendorInv.lowStockProducts')}
           value={lowStockCount}
           color="orange"
         />
         <StatCard
           icon={XCircle}
-          label="نفذت من المخزون"
+          label={t('vendorInv.outOfStockProducts')}
           value={outOfStockCount}
           color="orange"
         />
@@ -91,7 +93,7 @@ export default function VendorInventoryPage() {
               type="text"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="ابحث عن منتج أو SKU..."
+              placeholder={t('vendorInv.searchPh')}
               className="pr-10 bg-white"
             />
           </div>
@@ -102,11 +104,11 @@ export default function VendorInventoryPage() {
             <table className="w-full text-sm">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="text-right px-6 py-4 text-gray-500 font-semibold uppercase tracking-wider">المنتج</th>
+                  <th className="text-right px-6 py-4 text-gray-500 font-semibold uppercase tracking-wider">{t('vendorInv.colProduct')}</th>
                   <th className="text-right px-6 py-4 text-gray-500 font-semibold uppercase tracking-wider">SKU</th>
-                  <th className="text-right px-6 py-4 text-gray-500 font-semibold uppercase tracking-wider">الكمية الفعلية</th>
-                  <th className="text-right px-6 py-4 text-gray-500 font-semibold uppercase tracking-wider">الكمية المنطقية</th>
-                  <th className="text-right px-6 py-4 text-gray-500 font-semibold uppercase tracking-wider">الحالة</th>
+                  <th className="text-right px-6 py-4 text-gray-500 font-semibold uppercase tracking-wider">{t('vendorInv.colPhysical')}</th>
+                  <th className="text-right px-6 py-4 text-gray-500 font-semibold uppercase tracking-wider">{t('vendorInv.colLogical')}</th>
+                  <th className="text-right px-6 py-4 text-gray-500 font-semibold uppercase tracking-wider">{t('vendorInv.colStatus')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -121,8 +123,8 @@ export default function VendorInventoryPage() {
                     <td colSpan={5} className="p-0">
                       <EmptyState
                         icon={Package}
-                        title="لا توجد بيانات مخزون متوفرة"
-                        description="ستظهر هنا المنتجات المضافة إلى متجرك"
+                        title={t('vendorInv.emptyTitle')}
+                        description={t('vendorInv.emptySub')}
                       />
                     </td>
                   </tr>
@@ -134,17 +136,17 @@ export default function VendorInventoryPage() {
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">
                           <span className="text-lg font-extrabold">{item.physical_count}</span>
-                          <span className="text-gray-400">قطعة</span>
+                          <span className="text-gray-400">{t('vendorInv.piece')}</span>
                         </div>
                       </td>
                       <td className="px-6 py-4 text-gray-500">{item.logical_count}</td>
                       <td className="px-6 py-4">
                         {item.physical_count <= item.alert_limit ? (
                           <Badge variant="outline" className="gap-1.5 border-orange-200 bg-orange-50 text-orange-600">
-                            <AlertCircle size={14} /> مخزون منخفض
+                            <AlertCircle size={14} /> {t('vendorInv.lowStock')}
                           </Badge>
                         ) : (
-                          <Badge variant="success">متوفر</Badge>
+                          <Badge variant="success">{t('vendorInv.available')}</Badge>
                         )}
                       </td>
                     </tr>

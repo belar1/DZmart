@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CreditCard, CalendarDays, CalendarClock, Timer, Loader2, ShieldAlert } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { Card, CardContent } from '../../components/ui/card'
@@ -17,28 +18,29 @@ interface SubscriptionInfo {
   state: SubState
 }
 
-/* صياغة عربية سليمة لعدد الأيام (متبقي أو مضى) — مطابقة لمنطق الخادم */
-const daysPhrase = (n: number) => {
-  const a = Math.abs(n)
-  if (a === 1) return 'يوم واحد'
-  if (a === 2) return 'يومان'
-  if (a >= 3 && a <= 10) return `${a} أيام`
-  return `${a} يوماً`
-}
-
-const shortDate = (v: string | null) =>
-  v ? new Date(v).toLocaleDateString('ar-DZ') : '—'
-
-const STATUS: Record<SubState, { label: string; variant: 'success' | 'default' | 'destructive' | 'secondary' }> = {
-  active: { label: 'اشتراك نشط', variant: 'success' },
-  expiring: { label: 'ينتهي قريباً', variant: 'default' },
-  expired: { label: 'منتهٍ', variant: 'destructive' },
-  unset: { label: 'غير محدد', variant: 'secondary' },
+const STATUS: Record<SubState, { key: string; variant: 'success' | 'default' | 'destructive' | 'secondary' }> = {
+  active: { key: 'statusActive', variant: 'success' },
+  expiring: { key: 'statusExpiring', variant: 'default' },
+  expired: { key: 'statusExpired', variant: 'destructive' },
+  unset: { key: 'statusUnset', variant: 'secondary' },
 }
 
 export default function VendorSubscriptionPage() {
+  const { t, i18n } = useTranslation()
   const [data, setData] = useState<SubscriptionInfo | null>(null)
   const [loading, setLoading] = useState(true)
+
+  /* صياغة سليمة لعدد الأيام (متبقي أو مضى) — مطابقة لمنطق الخادم */
+  const daysPhrase = (n: number) => {
+    const a = Math.abs(n)
+    if (a === 1) return t('vendorSub.dayOne')
+    if (a === 2) return t('vendorSub.dayTwo')
+    if (a >= 3 && a <= 10) return t('vendorSub.daysMany', { n: a })
+    return t('vendorSub.daysRest', { n: a })
+  }
+
+  const shortDate = (v: string | null) =>
+    v ? new Date(v).toLocaleDateString(i18n.language === 'fr' ? 'fr-DZ' : 'ar-DZ') : '—'
 
   useEffect(() => {
     api.get('/vendor/subscription/')
@@ -52,10 +54,10 @@ export default function VendorSubscriptionPage() {
       <div className="max-w-4xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
-            <CreditCard className="text-primary" /> اشتراكي
+            <CreditCard className="text-primary" /> {t('vendorSub.title')}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            مدة اشتراكك تحددها إدارة المنصة — هذه الصفحة تعرض حالته وتنبّهك قبل انتهائه
+            {t('vendorSub.sub')}
           </p>
         </div>
 
@@ -66,17 +68,17 @@ export default function VendorSubscriptionPage() {
             <CardContent className="p-0">
               <EmptyState
                 icon={CreditCard}
-                title="لم يُحدد اشتراكك بعد"
-                description="تُحدد الإدارة تاريخ بداية ونهاية اشتراكك، وستظهر تفاصيله هنا فور ذلك"
+                title={t('vendorSub.emptyTitle')}
+                description={t('vendorSub.emptySub')}
               />
             </CardContent>
           </Card>
         ) : (
           <>
             <div className="flex items-center gap-3 flex-wrap">
-              <Badge variant={STATUS[data.state].variant}>{STATUS[data.state].label}</Badge>
+              <Badge variant={STATUS[data.state].variant}>{t(`vendorSub.${STATUS[data.state].key}`)}</Badge>
               {data.days_left !== null && data.state === 'active' && (
-                <span className="text-sm text-slate-500">المتبقي {daysPhrase(data.days_left)}</span>
+                <span className="text-sm text-slate-500">{t('vendorSub.left')} {daysPhrase(data.days_left)}</span>
               )}
             </div>
 
@@ -87,8 +89,8 @@ export default function VendorSubscriptionPage() {
                   <ShieldAlert className="text-orange-500 shrink-0" size={22} />
                   <span className="text-orange-600 font-semibold">
                     {data.days_left === 0
-                      ? 'ينتهي اشتراكك اليوم — للتجديد راجع إدارة المنصة'
-                      : `تنبيه: يتبقى لاشتراكك ${daysPhrase(data.days_left ?? 0)} فقط — للتجديد راجع إدارة المنصة`}
+                      ? t('vendorSub.expiresToday')
+                      : t('vendorSub.expiringWarn', { d: daysPhrase(data.days_left ?? 0) })}
                   </span>
                 </CardContent>
               </Card>
@@ -98,18 +100,18 @@ export default function VendorSubscriptionPage() {
                 <CardContent className="p-4 flex items-center gap-3 text-sm">
                   <ShieldAlert className="text-red-500 shrink-0" size={22} />
                   <span className="text-red-600 font-semibold">
-                    انتهى اشتراكك منذ {daysPhrase(data.days_left ?? 0)} — للتجديد راجع إدارة المنصة
+                    {t('vendorSub.expiredWarn', { d: daysPhrase(data.days_left ?? 0) })}
                   </span>
                 </CardContent>
               </Card>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <StatCard icon={CalendarDays} label="تاريخ البداية" value={shortDate(data.start)} color="blue" />
-              <StatCard icon={CalendarClock} label="تاريخ النهاية" value={shortDate(data.ends_at)} color="purple" />
+              <StatCard icon={CalendarDays} label={t('vendorSub.startDate')} value={shortDate(data.start)} color="blue" />
+              <StatCard icon={CalendarClock} label={t('vendorSub.endDate')} value={shortDate(data.ends_at)} color="purple" />
               <StatCard
                 icon={Timer}
-                label="الأيام المتبقية"
+                label={t('vendorSub.daysLeft')}
                 value={data.days_left !== null ? Math.max(data.days_left, 0) : '—'}
                 color={data.state === 'active' ? 'green' : 'orange'}
               />
@@ -117,9 +119,7 @@ export default function VendorSubscriptionPage() {
 
             <Card className="bg-slate-50 border-slate-200">
               <CardContent className="p-4 text-sm text-slate-600">
-                <strong className="text-slate-800">كيف يعمل الاشتراك؟</strong> تُحدد الإدارة تاريخ بداية
-                ونهاية اشتراكك وتجدده عند الحاجة. لن يُحجب حسابك تلقائياً عند الانتهاء — يظهر تنبيه هنا
-                فقط وتقرر الإدارة ما يليق. عند انتهاء المدة تواصل مع إدارة المنصة للتجديد.
+                <strong className="text-slate-800">{t('vendorSub.howTitle')}</strong> {t('vendorSub.howBody')}
               </CardContent>
             </Card>
           </>
