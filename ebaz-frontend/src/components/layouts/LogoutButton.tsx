@@ -17,7 +17,8 @@ interface LogoutButtonProps {
  * - نص "تسجيل الخروج" قابل للتخصيص عبر children
  */
 export function LogoutButton({
-  const { t } = useTranslation() className, onAfterLogout, children }: LogoutButtonProps & { children?: React.ReactNode }) {
+  className, onAfterLogout, children }: LogoutButtonProps & { children?: React.ReactNode }) {
+  const { t } = useTranslation()
   const { logout } = useAuth()
   const navigate = useNavigate()
 

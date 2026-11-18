@@ -52,7 +52,8 @@ interface ImageCropDialogProps {
 
 /** نافذة قص الصورة بنمط فيسبوك — اسحب و كبّر لتحديد الجزء الظاهر ثم أكّد */
 export function ImageCropDialog({
-  const { t } = useTranslation() pending, onConfirm, onCancel }: ImageCropDialogProps) {
+  pending, onConfirm, onCancel }: ImageCropDialogProps) {
+  const { t } = useTranslation()
   const [crop, setCrop] = useState({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(1)
   const [area, setArea] = useState<Area | null>(null)

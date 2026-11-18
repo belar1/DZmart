@@ -28,7 +28,8 @@ const HEADING_LEVELS = [2, 3] as const
  * تطهير المتصفح وحده. الخادم هو جدار الأمان الحقيقي.
  */
 export default function RichTextEditor({
-  const { t } = useTranslation() value, onChange, placeholder, disabled }: RichTextEditorProps) {
+  value, onChange, placeholder, disabled }: RichTextEditorProps) {
+  const { t } = useTranslation()
   const [linkOpen, setLinkOpen] = useState(false)
   const [linkUrl, setLinkUrl] = useState('')
 
