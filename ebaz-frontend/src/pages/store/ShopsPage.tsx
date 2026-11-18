@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Store, MapPin, ChevronLeft } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api from '../../lib/api'
 
 interface Shop {
@@ -12,6 +13,7 @@ interface Shop {
 }
 
 export default function ShopsPage() {
+  const { t } = useTranslation()
   const [shops, setShops] = useState<Shop[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -26,8 +28,8 @@ export default function ShopsPage() {
     <div className="bg-gray-50 min-h-screen py-12">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
-          <h1 className="text-3xl font-extrabold text-gray-900 mb-4">متاجر إيباز</h1>
-          <p className="text-gray-500 max-w-2xl mx-auto">اكتشف أفضل البائعين والماركات الجزائرية في مكان واحد</p>
+          <h1 className="text-3xl font-extrabold text-gray-900 mb-4">{t('shops.title')}</h1>
+          <p className="text-gray-500 max-w-2xl mx-auto">{t('shops.sub')}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -44,15 +46,15 @@ export default function ShopsPage() {
                 <div>
                   <h2 className="text-xl font-bold text-gray-900 group-hover:text-primary transition">{shop.public_name || shop.name}</h2>
                   <div className="flex items-center gap-1 text-xs text-gray-400 mt-1">
-                    <MapPin size={12} /> الجزائر
+                    <MapPin size={12} /> {t('shops.algeria')}
                   </div>
                 </div>
               </div>
-              <p className="text-gray-500 text-sm line-clamp-2 mb-6 h-10">{shop.description || 'لا يوجد وصف متاح لهذا المتجر حالياً.'}</p>
+              <p className="text-gray-500 text-sm line-clamp-2 mb-6 h-10">{shop.description || t('shops.noDescription')}</p>
               <div className="flex items-center justify-between pt-4 border-t border-gray-50">
-                <span className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full">بائع موثوق</span>
+                <span className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full">{t('shops.trusted')}</span>
                 <span className="text-primary flex items-center gap-1 text-sm font-bold">
-                  زيارة المتجر <ChevronLeft size={16} />
+                  {t('shops.visit')} <ChevronLeft size={16} />
                 </span>
               </div>
             </Link>

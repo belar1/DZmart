@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Pencil, Check, X, AlertCircle, CheckCircle, Loader2, MapPin, Lock, User as UserIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api from '../../lib/api'
 import { useAuth } from '../../store/authStore'
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card'
@@ -9,15 +10,16 @@ import { Button } from '../../components/ui/button'
 
 // حقول الإعدادات — كل حقل يُعدَّل وحده بأيقونة القلم
 const FIELDS = [
-  { key: 'first_name', label: 'الاسم', type: 'text', placeholder: 'اسمك الكامل' },
-  { key: 'email', label: 'البريد الإلكتروني', type: 'email', placeholder: 'example@mail.com' },
-  { key: 'phone', label: 'رقم الهاتف', type: 'tel', placeholder: '05XXXXXXXX' },
-  { key: 'wilaya', label: 'الولاية', type: 'text', placeholder: 'مثلاً: سطيف' },
-  { key: 'city', label: 'المدينة / البلدية', type: 'text', placeholder: 'مثلاً: العلمة' },
-  { key: 'address', label: 'العنوان بالتفصيل', type: 'textarea', placeholder: 'رقم الشارع، الحي، المبنى...' },
+  { key: 'first_name', labelKey: 'settings.firstName', phKey: 'settings.firstNamePh', type: 'text' },
+  { key: 'email', labelKey: 'settings.email', phKey: 'settings.emailPh', type: 'email' },
+  { key: 'phone', labelKey: 'settings.phone', phKey: 'settings.phonePh', type: 'tel' },
+  { key: 'wilaya', labelKey: 'settings.wilaya', phKey: 'settings.wilayaPh', type: 'text' },
+  { key: 'city', labelKey: 'settings.city', phKey: 'settings.cityPh', type: 'text' },
+  { key: 'address', labelKey: 'settings.address', phKey: 'settings.addressPh', type: 'textarea' },
 ] as const
 
 export default function CustomerSettingsPage() {
+  const { t } = useTranslation()
   const { user, setUser } = useAuth()
   const [savingField, setSavingField] = useState<string | null>(null)
   const [editField, setEditField] = useState<string | null>(null)
@@ -61,24 +63,24 @@ export default function CustomerSettingsPage() {
         setUser({ ...user, [key]: form[key] })
       }
       setEditField(null)
-      setMessage({ type: 'success', text: 'تم الحفظ بنجاح' })
+      setMessage({ type: 'success', text: t('settings.saved') })
     } catch (err) {
       const msgs = (err as { response?: { data?: Record<string, string[]> } })?.response?.data
       const first = msgs ? Object.values(msgs)[0]?.[0] : null
-      setMessage({ type: 'error', text: first || 'حدث خطأ أثناء الحفظ' })
+      setMessage({ type: 'error', text: first || t('settings.saveError') })
     } finally {
       setSavingField(null)
     }
   }
 
-  const displayName = user?.first_name || user?.username || 'المستخدم'
+  const displayName = user?.first_name || user?.username || t('settings.user')
 
   return (
     <>
       <div className="max-w-4xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-2xl font-extrabold text-foreground">إعدادات الحساب</h1>
-          <p className="text-muted-foreground mt-1">انقر على القلم بجانب أي حقل لتعديله</p>
+          <h1 className="text-2xl font-extrabold text-foreground">{t('profile.settings')}</h1>
+          <p className="text-muted-foreground mt-1">{t('settings.sub')}</p>
         </div>
 
         {message && (
@@ -102,7 +104,7 @@ export default function CustomerSettingsPage() {
         <Card className="mb-6 shadow-sm hover:shadow-md transition-shadow">
           <CardHeader className="flex-row items-center gap-3 space-y-0 pb-4">
             <UserIcon size={20} className="text-primary" />
-            <CardTitle className="text-lg">الملف الشخصي</CardTitle>
+            <CardTitle className="text-lg">{t('settings.profileCard')}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col md:flex-row items-center gap-6 pb-6 border-b border-border">
@@ -128,7 +130,7 @@ export default function CustomerSettingsPage() {
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <div className="text-sm font-medium text-muted-foreground">{f.label}</div>
+                      <div className="text-sm font-medium text-muted-foreground">{t(f.labelKey)}</div>
                       <div className="flex items-center gap-1.5">
                         {editing ? (
                           <>
@@ -137,7 +139,7 @@ export default function CustomerSettingsPage() {
                               variant="ghost"
                               onClick={() => saveField(f.key)}
                               disabled={savingField === f.key}
-                              title="حفظ"
+                              title={t('common.save')}
                               className="h-8 w-8 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700 transition-all"
                             >
                               {savingField === f.key ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
@@ -146,7 +148,7 @@ export default function CustomerSettingsPage() {
                               size="icon"
                               variant="ghost"
                               onClick={() => cancelEdit(f.key)}
-                              title="إلغاء"
+                              title={t('common.cancel')}
                               className="h-8 w-8 bg-destructive/10 text-destructive hover:bg-destructive/20 transition-all"
                             >
                               <X size={15} />
@@ -157,7 +159,7 @@ export default function CustomerSettingsPage() {
                             size="icon"
                             variant="ghost"
                             onClick={() => startEdit(f.key)}
-                            title="تعديل"
+                            title={t('settings.edit')}
                             className="h-8 w-8 text-primary hover:bg-primary/10 hover:text-primary transition-all"
                           >
                             <Pencil size={15} />
@@ -173,7 +175,7 @@ export default function CustomerSettingsPage() {
                           rows={2}
                           value={form[f.key]}
                           onChange={e => setForm({ ...form, [f.key]: e.target.value })}
-                          placeholder={f.placeholder}
+                          placeholder={t(f.phKey)}
                           className="border-primary/40 focus-visible:ring-primary/30 bg-background resize-none"
                         />
                       ) : (
@@ -183,13 +185,13 @@ export default function CustomerSettingsPage() {
                           value={form[f.key]}
                           onChange={e => setForm({ ...form, [f.key]: e.target.value })}
                           onKeyDown={e => { if (e.key === 'Enter') saveField(f.key) }}
-                          placeholder={f.placeholder}
+                          placeholder={t(f.phKey)}
                           className="border-primary/40 focus-visible:ring-primary/30 bg-background"
                         />
                       )
                     ) : (
                       <div className="text-sm text-foreground break-words py-1">
-                        {value || <span className="text-muted-foreground/60 italic">غير محدد</span>}
+                        {value || <span className="text-muted-foreground/60 italic">{t('settings.notSet')}</span>}
                       </div>
                     )}
                   </div>
@@ -198,7 +200,7 @@ export default function CustomerSettingsPage() {
             </div>
 
             <div className="flex items-center gap-2 mt-6 pt-4 border-t border-border text-xs text-muted-foreground">
-              <MapPin size={14} /> عنوان التوصيل المحفوظ يُستخدم تلقائياً عند إتمام الطلبات
+              <MapPin size={14} /> {t('settings.addressHint')}
             </div>
           </CardContent>
         </Card>
@@ -207,14 +209,14 @@ export default function CustomerSettingsPage() {
         <Card className="shadow-sm hover:shadow-md transition-shadow">
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Lock size={20} className="text-primary" /> تغيير كلمة المرور
+              <Lock size={20} className="text-primary" /> {t('settings.changePassword')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <Input type="password" placeholder="كلمة المرور الحالية" />
-              <Input type="password" placeholder="كلمة المرور الجديدة" />
-              <Button className="w-full">تحديث</Button>
+              <Input type="password" placeholder={t('settings.currentPassword')} />
+              <Input type="password" placeholder={t('settings.newPassword')} />
+              <Button className="w-full">{t('settings.update')}</Button>
             </div>
           </CardContent>
         </Card>

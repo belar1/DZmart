@@ -4,6 +4,7 @@ import { Store, ShoppingCart, Package, Plus, Check, Share2, Link2, MessageCircle
 import api from '../../lib/api'
 import { useCart } from '../../store/cartStore'
 import { useAuth } from '../../store/authStore'
+import { useTranslation } from 'react-i18next'
 
 interface SupplierOffer {
   supplier_id: number
@@ -40,6 +41,7 @@ interface ShopInfo {
 }
 
 export default function ShopDetailPage() {
+  const { t } = useTranslation()
   const { id } = useParams()
   const [shop, setShop] = useState<ShopInfo | null>(null)
   const [notFound, setNotFound] = useState(false)
@@ -102,14 +104,14 @@ export default function ShopDetailPage() {
   }
 
   const shareUrl = encodeURIComponent(window.location.href)
-  const shareText = encodeURIComponent(`شوف متجر ${shop?.public_name ?? ''} على DZORAI`)
+  const shareText = encodeURIComponent(t('shopDetail.shareText', { name: shop?.public_name ?? '' }))
 
   if (notFound) return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="text-center">
         <Store size={64} className="mx-auto mb-4 text-gray-300" />
-        <h2 className="text-2xl font-bold text-gray-600 mb-2">المتجر غير موجود</h2>
-        <Link to="/shops" className="text-primary hover:underline">العودة إلى المتاجر</Link>
+        <h2 className="text-2xl font-bold text-gray-600 mb-2">{t('shopDetail.notFoundTitle')}</h2>
+        <Link to="/shops" className="text-primary hover:underline">{t('shopDetail.backToShops')}</Link>
       </div>
     </div>
   )
@@ -153,9 +155,9 @@ export default function ShopDetailPage() {
                 <p className="text-gray-500 text-sm mt-1 line-clamp-1">{shop.short_description || shop.description}</p>
               )}
               <div className="flex items-center gap-3 mt-1.5 text-sm text-gray-500">
-                <span className="font-bold text-gray-800">{followers.toLocaleString('fr-DZ')} متابع</span>
+                <span className="font-bold text-gray-800">{followers.toLocaleString('fr-DZ')} {t('home.followers')}</span>
                 <span className="text-gray-300">·</span>
-                <span>{products.length} منتج متوفر</span>
+                <span>{t('shopDetail.productsAvailable', { n: products.length })}</span>
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0 sm:pb-2">
@@ -165,7 +167,7 @@ export default function ShopDetailPage() {
                   onClick={() => setShareOpen(!shareOpen)}
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-gray-200 bg-white text-gray-700 text-sm font-bold hover:border-primary hover:text-primary transition"
                 >
-                  <Share2 size={16} /> مشاركة
+                  <Share2 size={16} /> {t('shopDetail.share')}
                 </button>
                 {shareOpen && (
                   <>
@@ -176,28 +178,28 @@ export default function ShopDetailPage() {
                         className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition"
                       >
                         {copied ? <Check size={16} className="text-emerald-600" /> : <Link2 size={16} />}
-                        {copied ? 'تم النسخ' : 'نسخ الرابط'}
+                        {copied ? t('shopDetail.copied') : t('shopDetail.copyLink')}
                       </button>
                       <a
                         href={`https://wa.me/?text=${shareText}%20${shareUrl}`}
                         target="_blank" rel="noopener noreferrer"
                         className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition"
                       >
-                        <MessageCircle size={16} className="text-emerald-600" /> واتساب
+                        <MessageCircle size={16} className="text-emerald-600" /> {t('shopDetail.whatsapp')}
                       </a>
                       <a
                         href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
                         target="_blank" rel="noopener noreferrer"
                         className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition"
                       >
-                        <Facebook size={16} className="text-blue-600" /> فيسبوك
+                        <Facebook size={16} className="text-blue-600" /> {t('shopDetail.facebook')}
                       </a>
                       <a
                         href={`https://t.me/share/url?url=${shareUrl}&text=${shareText}`}
                         target="_blank" rel="noopener noreferrer"
                         className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition"
                       >
-                        <Send size={16} className="text-sky-500" /> تلغرام
+                        <Send size={16} className="text-sky-500" /> {t('shopDetail.telegram')}
                       </a>
                     </div>
                   </>
@@ -212,7 +214,7 @@ export default function ShopDetailPage() {
                     : 'bg-primary hover:bg-primary/90 text-white'
                 }`}
               >
-                {following ? <><Check size={16} /> متابَع</> : <><Plus size={16} /> متابعة</>}
+                {following ? <><Check size={16} /> {t('shopDetail.followedBtn')}</> : <><Plus size={16} /> {t('shopDetail.followBtn')}</>}
               </button>
             </div>
           </div>
@@ -220,11 +222,11 @@ export default function ShopDetailPage() {
 
       <div className="container mx-auto px-4 py-8 pt-4">
         {/* منتجات المتجر */}
-        <h2 className="text-xl font-extrabold text-gray-900 mb-4">منتجات المتجر</h2>
+        <h2 className="text-xl font-extrabold text-gray-900 mb-4">{t('shopDetail.productsTitle')}</h2>
         {products.length === 0 ? (
           <div className="text-center py-20 text-gray-400 bg-white rounded-2xl border border-gray-100">
             <Package size={48} className="mx-auto mb-3 opacity-30" />
-            <p className="text-lg">لا توجد منتجات متوفرة في هذا المتجر حالياً</p>
+            <p className="text-lg">{t('shopDetail.emptyProducts')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -242,7 +244,7 @@ export default function ShopDetailPage() {
                       </div>
                     )}
                     {offer?.stock_status === 'low' && (
-                      <div className="absolute top-2 right-2 bg-orange-500 text-white text-[10px] px-2 py-1 rounded-md font-bold">مخزون محدود</div>
+                      <div className="absolute top-2 right-2 bg-orange-500 text-white text-[10px] px-2 py-1 rounded-md font-bold">{t('detail.lowStock')}</div>
                     )}
                   </Link>
                   <div className="p-4 flex flex-col flex-1">
@@ -250,13 +252,13 @@ export default function ShopDetailPage() {
                       <h3 className="font-bold text-gray-800 text-sm line-clamp-2 leading-tight mb-2 hover:text-primary transition">{product.name}</h3>
                     </Link>
                     <div className="flex items-center justify-between mt-auto">
-                      <span className="text-base font-extrabold text-primary">{price.toLocaleString('fr-DZ')} دج</span>
+                      <span className="text-base font-extrabold text-primary">{price.toLocaleString('fr-DZ')} {t('common.dz')}</span>
                       <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => navigate(`/products/${product.slug}#order-form`)}
                           className="px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition shadow-sm whitespace-nowrap disabled:opacity-40"
                           disabled={!offer}>
-                          اطلب الآن
+                          {t('common.orderNow')}
                         </button>
                         <button
                           onClick={() => {

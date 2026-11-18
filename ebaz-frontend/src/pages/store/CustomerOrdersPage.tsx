@@ -4,6 +4,7 @@ import { Card, CardContent } from '../../components/ui/card'
 import { Button } from '../../components/ui/button'
 import { Badge } from '../../components/ui/badge'
 import { EmptyState } from '../../components/ui/empty-state'
+import { useTranslation } from 'react-i18next'
 
 const MOCK_ORDERS = [
   { id: '#EB-9872', date: '2024-05-01', total: 12500, status: 'delivered', items: 3 },
@@ -11,21 +12,22 @@ const MOCK_ORDERS = [
   { id: '#EB-9710', date: '2024-03-22', total: 8500, status: 'cancelled', items: 2 },
 ]
 
-const STATUS_MAP: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'success' | 'outline' }> = {
-  processing: { label: 'قيد التنفيذ', variant: 'secondary' },
-  delivered: { label: 'تم التسليم', variant: 'success' },
-  cancelled: { label: 'ملغي', variant: 'destructive' },
-  shipped: { label: 'تم الشحن', variant: 'default' },
+const STATUS_MAP: Record<string, { key: string; variant: 'default' | 'secondary' | 'destructive' | 'success' | 'outline' }> = {
+  processing: { key: 'processing', variant: 'secondary' },
+  delivered: { key: 'delivered', variant: 'success' },
+  cancelled: { key: 'cancelled', variant: 'destructive' },
+  shipped: { key: 'shipped', variant: 'default' },
 }
 
 export default function CustomerOrdersPage() {
+  const { t } = useTranslation()
   const [selectedOrder, setSelectedOrder] = useState<typeof MOCK_ORDERS[0] | null>(null)
 
   return (
     <>
       <div className="mb-6">
-        <h1 className="text-2xl font-extrabold text-foreground">طلباتي</h1>
-        <p className="text-muted-foreground mt-1">تابع حالة مشترياتك وتاريخ طلباتك</p>
+        <h1 className="text-2xl font-extrabold text-foreground">{t('profile.myOrders')}</h1>
+        <p className="text-muted-foreground mt-1">{t('orders.sub')}</p>
       </div>
 
       {MOCK_ORDERS.length === 0 ? (
@@ -33,9 +35,9 @@ export default function CustomerOrdersPage() {
           <CardContent className="p-0">
             <EmptyState
               icon={ShoppingBag}
-              title="لا توجد طلبات بعد"
-              description="تصفح المتاجر وابدأ التسوق الآن"
-              action={{ label: 'تصفح المنتجات', href: '/products' }}
+              title={t('orders.emptyTitle')}
+              description={t('orders.emptySub')}
+              action={{ label: t('orders.browseProducts'), href: '/products' }}
             />
           </CardContent>
         </Card>
@@ -53,27 +55,27 @@ export default function CustomerOrdersPage() {
                       <div className="flex items-center gap-2 mb-1.5">
                         <span className="font-bold text-foreground">{order.id}</span>
                         <Badge variant={STATUS_MAP[order.status].variant}>
-                          {STATUS_MAP[order.status].label}
+                          {t(`statuses.${STATUS_MAP[order.status].key}`)}
                         </Badge>
                       </div>
                       <div className="flex items-center gap-3 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1"><Calendar size={12} /> {order.date}</span>
-                        <span className="flex items-center gap-1"><ShoppingBag size={12} /> {order.items} منتجات</span>
+                        <span className="flex items-center gap-1"><ShoppingBag size={12} /> {t('orders.itemsCount', { n: order.items })}</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 pt-4 md:pt-0">
                     <div className="text-left md:text-right">
-                      <div className="text-xs text-muted-foreground mb-0.5">الإجمالي</div>
-                      <div className="font-extrabold text-primary">{order.total.toLocaleString('fr-DZ')} دج</div>
+                      <div className="text-xs text-muted-foreground mb-0.5">{t('orders.total')}</div>
+                      <div className="font-extrabold text-primary">{order.total.toLocaleString('fr-DZ')} {t('common.dz')}</div>
                     </div>
                     <Button
                       variant="ghost"
                       onClick={() => setSelectedOrder(order)}
                       className="gap-1 text-foreground hover:text-primary"
                     >
-                      التفاصيل <ChevronLeft size={16} />
+                      {t('orders.details')} <ChevronLeft size={16} />
                     </Button>
                   </div>
                 </div>
@@ -89,8 +91,8 @@ export default function CustomerOrdersPage() {
           <Card className="w-full max-w-lg shadow-2xl overflow-hidden">
             <div className="p-6 border-b border-border flex items-center justify-between">
               <div>
-                <h3 className="text-xl font-bold text-foreground">تفاصيل الطلب {selectedOrder.id}</h3>
-                <p className="text-xs text-muted-foreground mt-1">تاريخ الطلب: {selectedOrder.date}</p>
+                <h3 className="text-xl font-bold text-foreground">{t('orders.orderDetails', { id: selectedOrder.id })}</h3>
+                <p className="text-xs text-muted-foreground mt-1">{t('orders.orderDate')} {selectedOrder.date}</p>
               </div>
               <Button size="icon" variant="ghost" onClick={() => setSelectedOrder(null)}>
                 <X size={20} />
@@ -101,36 +103,36 @@ export default function CustomerOrdersPage() {
                 <div key={i} className="flex gap-4">
                   <div className="w-16 h-16 bg-muted rounded-xl"></div>
                   <div className="flex-1">
-                    <div className="font-bold text-sm text-foreground">اسم المنتج التجريبي {i}</div>
-                    <div className="text-xs text-muted-foreground">الكمية: 1</div>
-                    <div className="text-sm font-bold text-primary mt-1">4,200 دج</div>
+                    <div className="font-bold text-sm text-foreground">{t('orders.demoProduct')} {i}</div>
+                    <div className="text-xs text-muted-foreground">{t('orders.qty')}</div>
+                    <div className="text-sm font-bold text-primary mt-1">4,200 {t('common.dz')}</div>
                   </div>
                 </div>
               ))}
 
               <div className="pt-6 border-t border-border space-y-3">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">المجموع الفرعي</span>
-                  <span className="font-medium">8,400 دج</span>
+                  <span className="text-muted-foreground">{t('orders.subtotal')}</span>
+                  <span className="font-medium">8,400 {t('common.dz')}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">التوصيل</span>
-                  <span className="text-emerald-600 font-bold">مجاني</span>
+                  <span className="text-muted-foreground">{t('cart.delivery')}</span>
+                  <span className="text-emerald-600 font-bold">{t('orders.free')}</span>
                 </div>
                 <div className="flex justify-between text-lg font-extrabold pt-2 border-t border-border">
-                  <span>الإجمالي</span>
-                  <span className="text-primary">{selectedOrder.total.toLocaleString('fr-DZ')} دج</span>
+                  <span>{t('orders.total')}</span>
+                  <span className="text-primary">{selectedOrder.total.toLocaleString('fr-DZ')} {t('common.dz')}</span>
                 </div>
               </div>
 
               <div className="p-4 rounded-xl border border-border bg-muted/30 flex items-center gap-3">
                 <Package size={20} className="text-primary" />
-                <div className="text-sm font-bold">حالة الطلب الآن: {STATUS_MAP[selectedOrder.status].label}</div>
+                <div className="text-sm font-bold">{t('orders.statusNow')} {t(`statuses.${STATUS_MAP[selectedOrder.status].key}`)}</div>
               </div>
             </CardContent>
             <div className="p-6 bg-muted/50 flex gap-3">
-              <Button variant="outline" onClick={() => setSelectedOrder(null)} className="flex-1">إغلاق</Button>
-              <Button className="flex-1">تتبع الشحنة</Button>
+              <Button variant="outline" onClick={() => setSelectedOrder(null)} className="flex-1">{t('orders.close')}</Button>
+              <Button className="flex-1">{t('orders.trackShipment')}</Button>
             </div>
           </Card>
         </div>
@@ -142,8 +144,8 @@ export default function CustomerOrdersPage() {
             <CreditCard size={24} />
           </div>
           <div>
-            <h4 className="font-bold text-blue-900">هل تواجه مشكلة في طلبك؟</h4>
-            <p className="text-sm text-blue-700 mt-0.5">يمكنك دائماً التواصل مع خدمة العملاء أو البائع مباشرة للاستفسار عن حالة التوصيل.</p>
+            <h4 className="font-bold text-blue-900">{t('orders.problemTitle')}</h4>
+            <p className="text-sm text-blue-700 mt-0.5">{t('orders.problemSub')}</p>
           </div>
         </CardContent>
       </Card>

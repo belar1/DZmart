@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Heart, Store, Loader2, Users, ChevronLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import api from '../../lib/api'
 
 interface FollowedShop {
@@ -12,6 +13,7 @@ interface FollowedShop {
 }
 
 export default function CustomerFollowingPage() {
+  const { t } = useTranslation()
   const [shops, setShops] = useState<FollowedShop[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -26,9 +28,9 @@ export default function CustomerFollowingPage() {
     <div>
       <div className="mb-6">
         <h1 className="text-2xl font-extrabold text-foreground flex items-center gap-2">
-          <Heart className="text-primary" /> المتاجر التي أتابعها
+          <Heart className="text-primary" /> {t('profile.following')}
         </h1>
-        <p className="text-muted-foreground mt-1">تصفح متاجر بائعيك المفضلين — تصلك دائماً من هنا</p>
+        <p className="text-muted-foreground mt-1">{t('following.sub')}</p>
       </div>
 
       {loading ? (
@@ -36,9 +38,9 @@ export default function CustomerFollowingPage() {
       ) : shops.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-2xl border border-gray-100">
           <Heart size={48} className="mx-auto mb-3 text-gray-300" />
-          <p className="text-lg text-gray-600 font-bold mb-1">لا تتابع أي متجر بعد</p>
-          <p className="text-sm text-gray-400 mb-4">زر أي متجر واضغط «متابعة» ليظهر هنا</p>
-          <Link to="/shops" className="text-primary hover:underline text-sm font-bold">تصفح المتاجر</Link>
+          <p className="text-lg text-gray-600 font-bold mb-1">{t('following.emptyTitle')}</p>
+          <p className="text-sm text-gray-400 mb-4">{t('following.emptySub')}</p>
+          <Link to="/shops" className="text-primary hover:underline text-sm font-bold">{t('following.browseShops')}</Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -63,7 +65,7 @@ export default function CustomerFollowingPage() {
                     {s.public_name}
                   </h3>
                   <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
-                    <Users size={11} /> {s.followers_count} متابع
+                    <Users size={11} /> {s.followers_count} {t('home.followers')}
                   </p>
                 </div>
                 <ChevronLeft size={16} className="text-gray-300 shrink-0 group-hover:text-primary transition" />
