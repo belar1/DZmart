@@ -951,7 +951,7 @@ export default function VendorOrdersPage() {
               <div>
                 <label className="text-gray-600 text-xs block mb-1.5">{t('vendorOrd.labelDeliveryType')}</label>
                 <div className="grid grid-cols-2 gap-2">
-                  ([['home', t('vendorAband.home')], ['desk', t('vendorOrd.deskType')]] as const).map(([val, label]) => (
+                  {([['home', t('vendorAband.home')], ['desk', t('vendorOrd.deskType')]] as const).map(([val, label]) => (
                     <Button
                       key={val}
                       type="button"
