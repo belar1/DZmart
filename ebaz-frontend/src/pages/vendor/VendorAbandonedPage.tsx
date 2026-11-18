@@ -16,6 +16,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '../../components/ui/dialog'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
+import { useGeoLabel } from '../../lib/geo'
 
 interface AbandonedItem {
   product_id: number
@@ -77,6 +78,7 @@ function waLink(phone: string, name: string, items: AbandonedItem[]): string {
 
 export default function VendorAbandonedPage() {
   const { t } = useTranslation()
+  const geoLabel = useGeoLabel()
   const [records, setRecords] = useState<AbandonedRecord[]>([])
   const [stats, setStats] = useState<Stats | null>(null)
   const [loading, setLoading] = useState(true)
@@ -273,7 +275,7 @@ export default function VendorAbandonedPage() {
                       </div>
                       <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-500">
                         {r.wilaya && (
-                          <span className="flex items-center gap-1"><MapPin size={12} /> {r.wilaya}{r.commune ? ` — ${r.commune}` : ''}</span>
+                          <span className="flex items-center gap-1"><MapPin size={12} /> {geoLabel(r.wilaya)}{r.commune ? ` — ${geoLabel(r.commune)}` : ''}</span>
                         )}
                         <span className="flex items-center gap-1">
                           {r.delivery_type === 'desk' ? <><Building2 size={12} /> {t('vendorAband.desk')}</> : <><Home size={12} /> {t('vendorAband.home')}</>}
@@ -400,7 +402,7 @@ export default function VendorAbandonedPage() {
                   onChange={e => setConfirmForm({ ...confirmForm, wilaya: e.target.value, commune: '' })}
                   className="w-full h-10 rounded-md border border-input bg-transparent px-3 py-2 text-sm">
                   <option value="">{t('vendorAband.chooseWilaya')}</option>
-                  {Object.keys(ALGERIA_CITIES).map(w => <option key={w} value={w}>{w}</option>)}
+                  {Object.keys(ALGERIA_CITIES).map(w => <option key={w} value={w}>{geoLabel(w)}</option>)}
                 </select>
               </div>
               <div>
@@ -411,7 +413,7 @@ export default function VendorAbandonedPage() {
                   disabled={!confirmForm.wilaya}
                   className="w-full h-10 rounded-md border border-input bg-transparent px-3 py-2 text-sm disabled:text-slate-400">
                   <option value="">{t('vendorAband.chooseCommune')}</option>
-                  {confirmForm.wilaya && ALGERIA_CITIES[confirmForm.wilaya]?.map(c => <option key={c} value={c}>{c}</option>)}
+                  {confirmForm.wilaya && ALGERIA_CITIES[confirmForm.wilaya]?.map(c => <option key={c} value={c}>{geoLabel(c)}</option>)}
                 </select>
               </div>
               {confirmForm.delivery_type === 'home' && (

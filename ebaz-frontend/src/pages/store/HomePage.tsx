@@ -243,7 +243,7 @@ export default function HomePage() {
                     alt={product.name}
                   />
                   {product.category && (
-                    <div className="absolute top-2 left-2 bg-white/90 backdrop-blur text-[11px] px-2 py-1 rounded-lg text-gray-700 font-semibold ring-1 ring-black/5">{product.category}</div>
+                    <div className="absolute top-2 left-2 bg-white/90 backdrop-blur text-[11px] px-2 py-1 rounded-lg text-gray-700 font-semibold ring-1 ring-black/5">{categoryLabel(product.category, t)}</div>
                   )}
                 </Link>
                 <div className="p-4 flex flex-col flex-1">

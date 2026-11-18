@@ -4,6 +4,7 @@ import { CheckCircle, MapPin, Phone, User, ShoppingBag, ChevronRight, Truck, Che
 import { useCart, lineTotal } from '../../store/cartStore'
 import { perPiecePrice } from '../../lib/pricing'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
+import { useGeoLabel } from '../../lib/geo'
 import { useAbandonTracking } from '../../lib/abandonment'
 import SearchSelect from '../../components/ui/search-select'
 import api from '../../lib/api'
@@ -12,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 export default function CheckoutPage() {
   const { items, total, clear, hydrateTiers } = useCart()
   const { t } = useTranslation()
+  const geoLabel = useGeoLabel()
   const [step, setStep] = useState<'form' | 'success'>('form')
   const [loading, setLoading] = useState(false)
   const [form, setForm] = useState({
@@ -288,12 +290,14 @@ export default function CheckoutPage() {
                       value={form.wilaya}
                       onChange={w => setForm({...form, wilaya: w, city: ''})}
                       options={Object.keys(ALGERIA_CITIES)}
+                      labelOf={geoLabel}
                       placeholder={t('checkout.wilaya')}
                     />
                     <SearchSelect
                       value={form.city}
                       onChange={c => setForm({...form, city: c})}
                       options={form.wilaya ? ALGERIA_CITIES[form.wilaya] ?? [] : []}
+                      labelOf={geoLabel}
                       placeholder={t('checkout.city')}
                       disabled={!form.wilaya}
                     />

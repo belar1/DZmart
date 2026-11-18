@@ -7,17 +7,25 @@ import { MapPin, ChevronDown, Search, Check } from 'lucide-react'
  * مشتركة بين صفحة المنتج وصفحة السلة — بنمط بطاقة الحقل الرمادية.
  */
 export default function SearchSelect({
-  value, onChange, options, placeholder, disabled }: {
+  value, onChange, options, placeholder, disabled, labelOf }: {
   value: string
   onChange: (v: string) => void
   options: string[]
   placeholder: string
   disabled?: boolean
+  /** عرض بديل للقيمة (الفرنسية للولايات مثلاً) — القيمة المرسلة تبقى كما هي */
+  labelOf?: (v: string) => string
 }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const ref = useRef<HTMLDivElement>(null)
+  const show = (v: string) => (labelOf ? labelOf(v) : v)
+
+  // البحث يشمل الاسم المعروض والأصلي معاً
+  const q = query.toLowerCase()
+  const filtered = options.filter(o =>
+    o.toLowerCase().includes(q) || show(o).toLowerCase().includes(q))
 
   // إغلاق عند النقر خارج القائمة
   useEffect(() => {
@@ -43,7 +51,7 @@ export default function SearchSelect({
       >
         <MapPin size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
         <span className={`truncate font-medium ${value ? 'text-gray-900' : 'text-gray-500'}`}>
-          {value || placeholder}
+          {value ? show(value) : placeholder}
         </span>
         <ChevronDown size={16} className={`text-gray-400 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -76,7 +84,7 @@ export default function SearchSelect({
                   className={`w-full text-right px-4 py-2.5 text-sm font-medium transition flex items-center justify-between gap-2
                     ${o === value ? 'bg-primary/10 text-primary' : 'text-gray-900 hover:bg-gray-50'}`}
                 >
-                  <span className="truncate">{o}</span>
+                  <span className="truncate">{show(o)}</span>
                   {o === value && <Check size={15} className="shrink-0" />}
                 </button>
               ))

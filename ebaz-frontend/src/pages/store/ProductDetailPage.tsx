@@ -4,6 +4,7 @@ import { ShoppingCart, Store, Truck, Package, ChevronRight, Check, Minus, Plus, 
 import { categoryLabel } from '../../lib/categories'
 import { useCart } from '../../store/cartStore'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
+import { useGeoLabel } from '../../lib/geo'
 import { useAbandonTracking } from '../../lib/abandonment'
 import { resolveLineTotal, perPiecePrice } from '../../lib/pricing'
 import SearchSelect from '../../components/ui/search-select'
@@ -51,6 +52,7 @@ export default function ProductDetailPage() {
   const [addedToCart, setAddedToCart] = useState(false)
   const { addItem } = useCart()
   const { t } = useTranslation()
+  const geoLabel = useGeoLabel()
 
   // نموذج الطلب المباشر — منفصل تماماً عن مسار السلة
   const [step, setStep] = useState<'view' | 'success'>('view')
@@ -490,12 +492,14 @@ export default function ProductDetailPage() {
                     value={orderForm.wilaya}
                     onChange={w => setOrderForm({ ...orderForm, wilaya: w, city: '' })}
                     options={Object.keys(ALGERIA_CITIES)}
+                    labelOf={geoLabel}
                     placeholder={t('detail.wilaya')}
                   />
                   <SearchSelect
                     value={orderForm.city}
                     onChange={c => setOrderForm({ ...orderForm, city: c })}
                     options={orderForm.wilaya ? ALGERIA_CITIES[orderForm.wilaya] ?? [] : []}
+                    labelOf={geoLabel}
                     placeholder={t('detail.city')}
                     disabled={!orderForm.wilaya}
                   />

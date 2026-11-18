@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { ALGERIA_CITIES } from '../../lib/algeria_cities'
+import { useGeoLabel } from '../../lib/geo'
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
@@ -46,6 +47,7 @@ const WILAYAS: { id: number; label: string; nameAr: string }[] = Object.keys(ALG
 
 export default function VendorDeliveryRatesPage() {
   const { t } = useTranslation()
+  const geoLabel = useGeoLabel()
   const [profile, setProfile] = useState<ShippingProfile | null>(null)
   const [rates, setRates] = useState<Record<number, RateEntry>>({})
   const [loading, setLoading] = useState(true)
@@ -320,7 +322,7 @@ export default function VendorDeliveryRatesPage() {
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-primary/10 text-primary text-xs font-extrabold shrink-0">{String(wilaya.id).padStart(2, '0')}</span>
-                        <span className="text-sm font-bold text-foreground truncate">{wilaya.nameAr}</span>
+                        <span className="text-sm font-bold text-foreground truncate">{geoLabel(wilaya.nameAr)}</span>
                         {!hasAnyEnabled && <Badge variant="outline" className="text-[10px] mr-auto">{t('vendorRates.disabledBadge')}</Badge>}
                       </div>
                       <div className="flex items-center gap-2">
