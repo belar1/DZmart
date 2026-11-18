@@ -9,6 +9,7 @@ import AdHeroCarousel from '../../components/ads/AdHeroCarousel'
 import { type AdData } from '../../components/ads/AdBanners'
 import { useAuth } from '../../store/authStore'
 import { useTranslation } from 'react-i18next'
+import { categoryLabel } from '../../lib/categories'
 
 // بائعو العميل المتبعون + منتجاتهم الجديدة (آخر 14 يوماً) — للمسجلين فقط
 interface FollowedShop { id: number; public_name: string; logo_url: string | null; followers_count: number }
