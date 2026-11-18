@@ -3,6 +3,7 @@ import {
   Plug, Target, Info, CheckCircle, AlertCircle, Loader2, X, Pencil, Check,
   FileSpreadsheet, Copy, ShieldCheck,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card'
@@ -74,6 +75,7 @@ function doPost(e) {
 }`
 
 export default function VendorIntegrationsPage() {
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(true)
   const [msg, setMsg] = useState<Msg>(null)
 
@@ -113,7 +115,7 @@ export default function VendorIntegrationsPage() {
 
   const savePixel = async () => {
     if (!isValidPixelId(pixelId)) {
-      setMsg({ type: 'error', text: 'معرف البكسل غير صالح — يجب أن يكون 15 إلى 16 رقماً' })
+      setMsg({ type: 'error', text: t('vendorInt.pixelInvalid') })
       return
     }
     setPixelSaving(true)
@@ -121,9 +123,9 @@ export default function VendorIntegrationsPage() {
       await api.patch('/vendor/shop/', { facebook_pixel_id: pixelId.trim() })
       setPixelBackup(pixelId.trim())
       setPixelEdit(false)
-      setMsg({ type: 'success', text: 'تم حفظ معرف البكسل' })
+      setMsg({ type: 'success', text: t('vendorInt.pixelSaved') })
     } catch {
-      setMsg({ type: 'error', text: 'تعذر الحفظ — حاول مجدداً' })
+      setMsg({ type: 'error', text: t('vendorInt.saveError') })
     } finally {
       setPixelSaving(false)
     }
@@ -131,7 +133,7 @@ export default function VendorIntegrationsPage() {
 
   const togglePixel = async () => {
     if (!pixelId) {
-      setMsg({ type: 'error', text: 'أدخل معرف البكسل أولاً ثم فعّل' })
+      setMsg({ type: 'error', text: t('vendorInt.pixelEnterFirst') })
       setPixelEdit(true)
       return
     }
@@ -139,10 +141,10 @@ export default function VendorIntegrationsPage() {
     setPixelEnabled(next)
     try {
       await api.patch('/vendor/shop/', { facebook_pixel_enabled: next })
-      setMsg({ type: 'success', text: next ? 'تم تفعيل تتبع البكسل' : 'تم إيقاف تتبع البكسل' })
+      setMsg({ type: 'success', text: next ? t('vendorInt.pixelEnabledMsg') : t('vendorInt.pixelDisabledMsg') })
     } catch {
       setPixelEnabled(!next)
-      setMsg({ type: 'error', text: 'تعذر تحديث الحالة' })
+      setMsg({ type: 'error', text: t('vendorInt.statusUpdateError') })
     }
   }
 
@@ -150,17 +152,17 @@ export default function VendorIntegrationsPage() {
   const saveSheet = async () => {
     const url = sheetUrl.trim()
     if (!url) {
-      setMsg({ type: 'error', text: 'ألصق رابط تطبيق الويب أولاً (الخطوات أسفل البطاقة)' })
+      setMsg({ type: 'error', text: t('vendorInt.sheetUrlFirst') })
       return
     }
     setSheetSaving(true)
     try {
       await api.patch('/vendor/shop/', { google_sheet_webhook_url: url })
-      setMsg({ type: 'success', text: 'تم حفظ الرابط — اضغط «اختبار الاتصال» للتأكد ثم فعّل المزامنة' })
+      setMsg({ type: 'success', text: t('vendorInt.urlSaved') })
       load()
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string } } }
-      setMsg({ type: 'error', text: e.response?.data?.error || 'تعذر حفظ الرابط' })
+      setMsg({ type: 'error', text: e.response?.data?.error || t('vendorInt.urlSaveError') })
     } finally {
       setSheetSaving(false)
     }
@@ -168,7 +170,7 @@ export default function VendorIntegrationsPage() {
 
   const toggleSheet = async () => {
     if (!sheetUrl) {
-      setMsg({ type: 'error', text: 'احفظ الرابط أولاً ثم فعّل المزامنة' })
+      setMsg({ type: 'error', text: t('vendorInt.saveUrlFirst') })
       return
     }
     // التفعيل لا يتم إلا على اتصال نجح فعلاً — إن لم يُختبر الرابط نجربه الآن تلقائياً
@@ -180,7 +182,7 @@ export default function VendorIntegrationsPage() {
       } catch (err: unknown) {
         const e = err as { response?: { data?: { error?: string } } }
         setTesting(false)
-        setMsg({ type: 'error', text: e.response?.data?.error || 'الرابط لم يجتز الاختبار — تأكد من نشر التطبيق بصلاحية «Anyone» ثم أعد المحاولة' })
+        setMsg({ type: 'error', text: e.response?.data?.error || t('vendorInt.testFailed') })
         return
       }
       setTesting(false)
@@ -189,10 +191,10 @@ export default function VendorIntegrationsPage() {
     setSheetEnabled(next)
     try {
       await api.patch('/vendor/shop/', { google_sheet_enabled: next })
-      setMsg({ type: 'success', text: next ? 'مزامنة الشيت مفعلة — كل طلب جديد سينسخ تلقائياً في شيتك' : 'تم إيقاف مزامنة الشيت' })
+      setMsg({ type: 'success', text: next ? t('vendorInt.syncOn') : t('vendorInt.syncOff') })
     } catch {
       setSheetEnabled(!next)
-      setMsg({ type: 'error', text: 'تعذر تحديث الحالة' })
+      setMsg({ type: 'error', text: t('vendorInt.statusUpdateError') })
     }
   }
 
@@ -201,11 +203,11 @@ export default function VendorIntegrationsPage() {
     try {
       const res = await api.post('/vendor/sheet/test/')
       setTested(true)
-      setMsg({ type: 'success', text: res.data.message || 'الاتصال ناجح' })
+      setMsg({ type: 'success', text: res.data.message || t('vendorInt.testOk') })
     } catch (err: unknown) {
       setTested(false)
       const e = err as { response?: { data?: { error?: string } } }
-      setMsg({ type: 'error', text: e.response?.data?.error || 'فشل الاختبار — تحقق من نشر التطبيق بصلاحية «Anyone»' })
+      setMsg({ type: 'error', text: e.response?.data?.error || t('vendorInt.testFailedShort') })
     } finally {
       setTesting(false)
     }
@@ -224,10 +226,10 @@ export default function VendorIntegrationsPage() {
       <div className="max-w-4xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
-            <Plug className="text-primary" /> التكاملات
+            <Plug className="text-primary" /> {t('vendorInt.title')}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            اربط متجرك بالأدوات الخارجية — الإعداد مرة واحدة ثم يعمل تلقائياً
+            {t('vendorInt.sub')}
           </p>
         </div>
 
@@ -252,20 +254,20 @@ export default function VendorIntegrationsPage() {
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center justify-between text-lg">
                   <span className="flex items-center gap-2">
-                    <FileSpreadsheet size={20} className="text-primary" /> جوجل شيت
+                    <FileSpreadsheet size={20} className="text-primary" /> {t('vendorInt.sheetTitle')}
                   </span>
                   <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
                     sheetEnabled && sheetUrl
                       ? 'bg-emerald-100 text-emerald-700'
                       : 'bg-slate-100 text-slate-500'
                   }`}>
-                    {sheetEnabled && sheetUrl ? 'مفعّل' : 'غير مفعّل'}
+                    {sheetEnabled && sheetUrl ? t('vendorInt.enabled') : t('vendorInt.disabled')}
                   </span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-slate-500">
-                  كل طلب جديد في متجرك يُنسخ تلقائياً كصف في جدول جوجل شيت خاص بك — استعمله للحساب والتقارير كما اعتدت
+                  {t('vendorInt.sheetDesc')}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Input
@@ -275,26 +277,25 @@ export default function VendorIntegrationsPage() {
                     onChange={e => { setSheetUrl(e.target.value); setTested(false) }}
                   />
                   <Button onClick={saveSheet} disabled={sheetSaving} className="gap-1.5">
-                    {sheetSaving ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} حفظ الرابط
+                    {sheetSaving ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} {t('vendorInt.saveUrl')}
                   </Button>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                   {sheetUrl && (
                     <p className="w-full text-xs text-amber-500 flex items-center gap-1.5 -mb-1">
-                      <Info size={13} /> جديد — الشيت صار حياً: الحالة ورقم التتبع يتحدثان تلقائياً في نفس الصف.
-                      انسخ الكود من جديد واستبدله في Apps Script مرة واحدة (الأعمدة تتمدد تلقائياً).
+                      <Info size={13} /> {t('vendorInt.liveNote')}
                     </p>
                   )}
                   <Button variant="outline" size="sm" onClick={testSheet} disabled={testing || !sheetUrl} className="gap-1.5">
-                    {testing ? <Loader2 size={14} className="animate-spin" /> : <ShieldCheck size={14} />} اختبار الاتصال
+                    {testing ? <Loader2 size={14} className="animate-spin" /> : <ShieldCheck size={14} />} {t('vendorInt.testConnection')}
                   </Button>
                   <Button
                     variant="outline" size="sm" onClick={copyCode} className="gap-1.5"
                     disabled={!secret}
-                    title={secret ? 'انسخ الكود والصقه في Apps Script' : 'احفظ الرابط أولاً ليولد المفتاح'}
+                    title={secret ? t('vendorInt.copyTitle') : t('vendorInt.copyNeedUrl')}
                   >
-                    {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'تم النسخ' : 'نسخ كود الشيت'}
+                    {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? t('vendorInt.copied') : t('vendorInt.copyCode')}
                   </Button>
                   <div className="grow" />
                   <Button
@@ -303,28 +304,28 @@ export default function VendorIntegrationsPage() {
                     disabled={!sheetUrl}
                     className={`gap-1.5 ${sheetEnabled ? 'bg-red-100 text-red-700 hover:bg-red-200 border-red-200' : ''}`}
                   >
-                    {sheetEnabled ? 'إيقاف المزامنة' : 'تفعيل المزامنة'}
+                    {sheetEnabled ? t('vendorInt.stopSync') : t('vendorInt.startSync')}
                   </Button>
                 </div>
                 {secret && (
                   <p className="text-xs text-slate-400 flex items-center gap-1.5">
                     <ShieldCheck size={13} className="text-emerald-500" />
-                    كود الشيت المنسوخ يحمل توقيع متجرك تلقائياً — شيتك محمي، لا يكتب فيه إلا طلبات متجرك.
+                    {t('vendorInt.signedNote')}
                   </p>
                 )}
 
                 <div className="p-4 bg-slate-50 rounded-xl text-sm space-y-2">
-                  <h4 className="font-bold text-slate-800">الخطوات — مرة واحدة فقط:</h4>
+                  <h4 className="font-bold text-slate-800">{t('vendorInt.stepsTitle')}</h4>
                   <ol className="list-decimal list-inside space-y-1.5 text-slate-600">
-                    <li>أنشئ جدول جوجل شيت جديداً (sheets.new)</li>
-                    <li>اضغط زر <strong className="text-slate-800">«نسخ كود الشيت»</strong> أعلاه</li>
-                    <li>من الشيت: قائمة <strong className="text-slate-800">Extensions ← Apps Script</strong>، ألصق الكود واحفظ</li>
-                    <li><strong className="text-slate-800">Deploy ← New deployment ← Web app</strong> — Execute as: <strong className="text-slate-800">Me</strong>، Who has access: <strong className="text-slate-800">Anyone</strong>، ثم Deploy</li>
-                    <li>انسخ الرابط الذي يظهر وألصقه في الحقل أعلاه واحفظ</li>
-                    <li>اضغط <strong className="text-slate-800">«اختبار الاتصال»</strong> — إن نجح فعّل المزامنة وانتهيت</li>
+                    <li>{t('vendorInt.step1')}</li>
+                    <li>{t('vendorInt.step2pre')}<strong className="text-slate-800">{t('vendorInt.step2strong')}</strong>{t('vendorInt.step2post')}</li>
+                    <li>{t('vendorInt.step3pre')}<strong className="text-slate-800">{t('vendorInt.step3strong')}</strong>{t('vendorInt.step3post')}</li>
+                    <li><strong className="text-slate-800">{t('vendorInt.step4strong')}</strong>{t('vendorInt.step4post')}</li>
+                    <li>{t('vendorInt.step5')}</li>
+                    <li>{t('vendorInt.step6pre')}<strong className="text-slate-800">{t('vendorInt.step6strong')}</strong>{t('vendorInt.step6post')}</li>
                   </ol>
                   <p className="text-xs text-slate-400 pt-1">
-                    كل طلب جديد يصل للورقة «طلبات DZORAI» بعمودها: الرقم، التاريخ، العميل، الهاتف، الولاية، المنتجات، السعر، الحالة
+                    {t('vendorInt.sheetColsNote')}
                   </p>
                 </div>
               </CardContent>
@@ -335,45 +336,45 @@ export default function VendorIntegrationsPage() {
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center justify-between text-lg">
                   <span className="flex items-center gap-2">
-                    <Target size={20} className="text-primary" /> فيسبوك بيكسل
+                    <Target size={20} className="text-primary" /> {t('vendorInt.pixelTitle')}
                   </span>
                   <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
                     pixelEnabled && pixelBackup
                       ? 'bg-emerald-100 text-emerald-700'
                       : 'bg-slate-100 text-slate-500'
                   }`}>
-                    {pixelEnabled && pixelBackup ? 'مفعّل' : 'غير مفعّل'}
+                    {pixelEnabled && pixelBackup ? t('vendorInt.enabled') : t('vendorInt.disabled')}
                   </span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-slate-500">
-                  يتتبع زيارات زبائن متجرك وتحويلاتهم في فيسبوك — لجماهير مخصصة وإعادة استهداف من زاروا ولم يشترِ
+                  {t('vendorInt.pixelDesc')}
                 </p>
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
                   <Input
                     dir="ltr" className="text-left flex-1 font-mono"
-                    placeholder="معرف البكسل (مثال: 123456789012345)"
+                    placeholder={t('vendorInt.pixelIdPh')}
                     value={pixelId}
                     onChange={e => setPixelId(e.target.value)}
                     disabled={!pixelEdit}
                   />
                   {!pixelEdit ? (
                     <Button variant="outline" onClick={() => { setPixelEdit(true); setPixelBackup(pixelId) }} className="gap-1.5">
-                      <Pencil size={14} /> تعديل
+                      <Pencil size={14} /> {t('vendorInt.edit')}
                     </Button>
                   ) : (
                     <div className="flex gap-2">
-                      <Button variant="outline" onClick={() => { setPixelId(pixelBackup); setPixelEdit(false) }}>إلغاء</Button>
+                      <Button variant="outline" onClick={() => { setPixelId(pixelBackup); setPixelEdit(false) }}>{t('vendorInt.cancel')}</Button>
                       <Button onClick={savePixel} disabled={pixelSaving} className="gap-1.5">
-                        {pixelSaving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} حفظ
+                        {pixelSaving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} {t('vendorInt.save')}
                       </Button>
                     </div>
                   )}
                 </div>
                 <div className="flex items-center justify-between pt-3 border-t">
                   <span className="text-sm text-slate-500">
-                    {pixelBackup && pixelEnabled ? 'البكسل مفعّل ويعمل' : 'البكسل غير مفعّل'}
+                    {pixelBackup && pixelEnabled ? t('vendorInt.pixelOn') : t('vendorInt.pixelOff')}
                   </span>
                   <Button
                     onClick={togglePixel}
@@ -383,13 +384,13 @@ export default function VendorIntegrationsPage() {
                       ? 'bg-red-100 text-red-700 hover:bg-red-200 border-red-200'
                       : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-emerald-200'}
                   >
-                    {pixelEnabled ? 'إيقاف التتبع' : 'تفعيل التتبع'}
+                    {pixelEnabled ? t('vendorInt.stopTracking') : t('vendorInt.startTracking')}
                   </Button>
                 </div>
                 <div className="p-4 bg-slate-50 rounded-xl text-sm text-slate-600 space-y-1">
-                  <p className="font-bold text-slate-800 flex items-center gap-1.5"><Info size={14} /> من أين أجلب المعرف؟</p>
+                  <p className="font-bold text-slate-800 flex items-center gap-1.5"><Info size={14} /> {t('vendorInt.whereFrom')}</p>
                   <p>
-                    من <a href="https://business.facebook.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">مدير أعمال فيسبوك</a> ←
+                    من <a href="https://business.facebook.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{t('vendorInt.fbBusiness')}</a> ←
                     Events Manager ← اختر البكسل ← الإعدادات ← «Pixel ID» (15-16 رقماً)
                   </p>
                 </div>
