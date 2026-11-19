@@ -4,6 +4,7 @@ import { User, Lock, Eye, EyeOff, Mail, AlertCircle, CheckCircle } from 'lucide-
 import { useAuth } from '../store/authStore'
 import api from '../lib/api'
 import { useTranslation } from 'react-i18next'
+import LanguageSwitcher from '../components/ui/language-switcher'
 
 // Customer registration page component
 export default function RegisterPage() {

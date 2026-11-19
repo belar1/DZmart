@@ -175,7 +175,7 @@ export default function ProductsPage() {
                           className={`w-full flex items-center justify-between px-4 py-2.5 text-sm text-right transition ${
                             sortBy === opt.value ? 'bg-primary/5 text-primary font-bold' : 'text-gray-700 hover:bg-gray-50'
                           }`}>
-                          {opt.label}
+                          {t(opt.key)}
                           {sortBy === opt.value && <Check size={15} className="text-primary" />}
                         </button>
                       ))}

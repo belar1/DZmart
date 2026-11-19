@@ -17,9 +17,17 @@ let fetching: Promise<GeoWilaya[]> | null = null
 export function fetchGeoReference(): Promise<GeoWilaya[]> {
   if (cache) return Promise.resolve(cache)
   if (!fetching) {
-    fetching = api.get('/geo/reference/')
-      .then(res => { cache = res.data; return cache })
-      .catch(() => { fetching = null; return [] })
+    const p: Promise<GeoWilaya[]> = api
+      .get('/geo/reference/')
+      .then(res => {
+        cache = res.data as GeoWilaya[]
+        return cache
+      })
+      .catch(() => {
+        fetching = null
+        return [] as GeoWilaya[]
+      })
+    fetching = p
   }
   return fetching
 }

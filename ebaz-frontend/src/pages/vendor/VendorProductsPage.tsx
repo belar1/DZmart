@@ -119,7 +119,7 @@ export default function VendorProductsPage() {
   }
 
   const handleOpenModal = () => {
-    setForm({ name: '', sku: '', slug: '', price: '', stock: '10', category: '', description: '' })
+    setForm({ name: '', sku: '', slug: '', price: '', cost: '', stock: '10', category: '', description: '' })
     setSlugTouched(false)
     setCatOpen(false)
     setEditingSp(null)

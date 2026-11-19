@@ -4,6 +4,7 @@ import {
   Clock, Coins, UserCheck, Package, MapPin, Truck, Home, Building2, RefreshCcw,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import VendorLayout from '../../components/layouts/VendorLayout'
 import api from '../../lib/api'
 import { Card, CardContent } from '../../components/ui/card'
@@ -49,7 +50,7 @@ interface Stats {
   abandoned_after_minutes: number
 }
 
-function timeAgo(iso: string, t: (k: string, o?: Record<string, unknown>) => string): string {
+function timeAgo(iso: string, t: TFunction): string {
   const diff = Date.now() - new Date(iso).getTime()
   const mins = Math.floor(diff / 60000)
   if (mins < 1) return t('vendorAband.now')
@@ -59,7 +60,7 @@ function timeAgo(iso: string, t: (k: string, o?: Record<string, unknown>) => str
   return t('vendorAband.daysAgo', { n: Math.floor(hours / 24) })
 }
 
-function itemsSummary(items: AbandonedItem[], t: (k: string, o?: Record<string, unknown>) => string): string {
+function itemsSummary(items: AbandonedItem[], t: TFunction): string {
   if (!items || items.length === 0) return '—'
   const first = items[0]
   const rest = items.length - 1

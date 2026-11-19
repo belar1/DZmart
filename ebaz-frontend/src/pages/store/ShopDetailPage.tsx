@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { Store, ShoppingCart, Package, Plus, Check, Share2, Link2, MessageCircle, Facebook, Send } from 'lucide-react'
 import api from '../../lib/api'
 import { useCart } from '../../store/cartStore'
@@ -55,7 +55,6 @@ export default function ShopDetailPage() {
   const { addItem } = useCart()
   const { isLoggedIn } = useAuth()
   const navigate = useNavigate()
-  const location = useLocation()
 
   useEffect(() => {
     setShop(null)
