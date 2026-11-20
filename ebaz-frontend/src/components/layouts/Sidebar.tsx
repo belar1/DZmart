@@ -75,19 +75,19 @@ return (
       <aside
         className={cn(
           theme === 'dzorai'
-            ? 'fixed inset-y-0 right-0 z-50 w-64 bg-gradient-to-b from-[#22304A] to-[#0F1622] text-slate-100 border-l border-white/10 flex flex-col transition-transform duration-300 md:transition-none shadow-2xl'
-            : 'fixed inset-y-0 right-0 z-50 w-64 bg-slate-900 text-slate-100 border-l border-slate-700 flex flex-col transition-transform duration-300 md:transition-none shadow-2xl',
+            ? 'fixed inset-y-0 start-0 z-50 w-64 bg-gradient-to-b from-[#22304A] to-[#0F1622] text-slate-100 border-e border-white/10 flex flex-col transition-transform duration-300 md:transition-none shadow-2xl'
+            : 'fixed inset-y-0 start-0 z-50 w-64 bg-slate-900 text-slate-100 border-e border-slate-700 flex flex-col transition-transform duration-300 md:transition-none shadow-2xl',
           // على md+: sticky داخل flex container (لا يطفو فوق المحتوى)
           'md:sticky md:top-0 md:h-screen md:shrink-0 md:translate-x-0 md:shadow-none',
-          // على الجوال: ينزلق من اليمين
-          open ? 'translate-x-0 shadow-2xl' : 'translate-x-full',
+          // على الجوال: ينزلق من بداية السطر (يمين RTL / يسار LTR)
+          open ? 'translate-x-0 shadow-2xl' : 'rtl:translate-x-full ltr:-translate-x-full',
           className,
         )}
       >
         {/* زر الإغلاق على الجوال */}
         <button
           onClick={onClose}
-          className="md:hidden absolute left-3 top-3 p-1.5 text-slate-300 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition-all"
+          className="md:hidden absolute end-3 top-3 p-1.5 text-slate-300 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition-all"
           aria-label={t('layout.closeMenu')}
         >
           <X size={20} />
