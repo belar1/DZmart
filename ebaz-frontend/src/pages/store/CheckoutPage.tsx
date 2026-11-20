@@ -29,7 +29,7 @@ export default function CheckoutPage() {
   // بطاقة حقل رمادية بلا إطار — مثل نموذج COD المرجعي
   const inputCls = 'w-full rounded-xl px-4 py-3.5 bg-gray-100/80 border border-transparent outline-none focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200 text-sm text-gray-900 placeholder:text-gray-500 disabled:bg-gray-100 disabled:text-gray-400 cursor-text'
   // نسخة بحجز مساحة للأيقونة اليمنى (RTL) — تمنع تداخل الأيقونة مع النص
-  const inputClsIcon = inputCls.replace('px-4 py-3.5', 'pr-11 pl-4 py-3.5')
+  const inputClsIcon = inputCls.replace('px-4 py-3.5', 'ps-11 pe-4 py-3.5')
 
   const supplierIds = [...new Set(items.map(i => i.supplier_id))]
 
@@ -242,12 +242,12 @@ export default function CheckoutPage() {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="relative">
-                      <User size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                      <User size={16} className="absolute start-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                       <input required value={form.first_name} onChange={e => setForm({...form, first_name: e.target.value})}
                         className={inputClsIcon} placeholder={t('detail.firstName')} />
                     </div>
                     <div className="relative">
-                      <User size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                      <User size={16} className="absolute start-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                       <input required value={form.last_name} onChange={e => setForm({...form, last_name: e.target.value})}
                         className={inputClsIcon} placeholder={t('detail.lastName')} />
                     </div>
@@ -338,7 +338,7 @@ export default function CheckoutPage() {
 
                   {form.delivery_type === 'home' && (
                     <div className="relative animate-in slide-in-from-top-2 duration-200">
-                      <MapPin size={16} className="absolute right-4 top-4 text-gray-400 pointer-events-none" />
+                      <MapPin size={16} className="absolute start-4 top-4 text-gray-400 pointer-events-none" />
                       <textarea required rows={2} value={form.address} onChange={e => setForm({...form, address: e.target.value})}
                         className={`${inputClsIcon} resize-none`} placeholder={t('checkout.addressPh')} />
                     </div>
@@ -353,7 +353,7 @@ export default function CheckoutPage() {
                   <div className="flex-1 h-px bg-gray-100" />
                 </div>
                 <div className="relative">
-                  <StickyNote size={16} className="absolute right-4 top-4 text-gray-400 pointer-events-none" />
+                  <StickyNote size={16} className="absolute start-4 top-4 text-gray-400 pointer-events-none" />
                   <textarea rows={2} value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
                     className={`${inputClsIcon} resize-none`} placeholder={t('detail.notesPh')} />
                 </div>

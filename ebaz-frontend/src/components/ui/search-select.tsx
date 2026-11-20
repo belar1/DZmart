@@ -42,12 +42,12 @@ export default function SearchSelect({
         type="button"
         disabled={disabled}
         onClick={() => { setOpen(!open); setQuery('') }}
-        className={`w-full rounded-xl pr-11 pl-10 py-3.5 text-sm transition flex items-center justify-between gap-2 text-right
+        className={`w-full rounded-xl ps-11 pe-10 py-3.5 text-sm transition flex items-center justify-between gap-2 text-right
           bg-gray-100/80 border border-transparent
           ${open ? 'border-primary ring-4 ring-primary/10 bg-white' : ''}
           ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-gray-300'}`}
       >
-        <MapPin size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+        <MapPin size={16} className="absolute start-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
         <span className={`truncate font-medium ${value ? 'text-gray-900' : 'text-gray-500'}`}>
           {value ? show(value) : placeholder}
         </span>
@@ -59,13 +59,13 @@ export default function SearchSelect({
           {/* بحث */}
           <div className="p-2 border-b border-gray-100 bg-gray-50/50">
             <div className="relative">
-              <Search size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 autoFocus
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder={t('components.searchPh')}
-                className="w-full pr-9 pl-3 py-2 text-sm text-gray-900 bg-white border border-gray-200 rounded-lg outline-none focus:border-primary placeholder:text-gray-400"
+                className="w-full ps-9 pe-3 py-2 text-sm text-gray-900 bg-white border border-gray-200 rounded-lg outline-none focus:border-primary placeholder:text-gray-400"
               />
             </div>
           </div>

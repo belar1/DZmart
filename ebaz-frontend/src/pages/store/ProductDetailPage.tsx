@@ -198,7 +198,7 @@ export default function ProductDetailPage() {
     }
   }
 
-  const inputCls = 'w-full rounded-xl pr-11 pl-4 py-3.5 bg-gray-100/80 border border-transparent outline-none focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200 text-sm text-gray-900 placeholder:text-gray-500 disabled:bg-gray-100 disabled:text-gray-400'
+  const inputCls = 'w-full rounded-xl ps-11 pe-4 py-3.5 bg-gray-100/80 border border-transparent outline-none focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200 text-sm text-gray-900 placeholder:text-gray-500 disabled:bg-gray-100 disabled:text-gray-400'
 
   if (step === 'success') {
     return (
@@ -449,12 +449,12 @@ export default function ProductDetailPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="relative">
-                    <User size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                    <User size={16} className="absolute start-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                     <input required value={orderForm.first_name} onChange={e => setOrderForm({ ...orderForm, first_name: e.target.value })}
                       className={inputCls} placeholder={t('detail.firstName')} />
                   </div>
                   <div className="relative">
-                    <User size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                    <User size={16} className="absolute start-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                     <input required value={orderForm.last_name} onChange={e => setOrderForm({ ...orderForm, last_name: e.target.value })}
                       className={inputCls} placeholder={t('detail.lastName')} />
                   </div>
@@ -465,7 +465,7 @@ export default function ProductDetailPage() {
                     <Phone size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                     <input required type="tel" inputMode="numeric" dir="ltr" value={orderForm.phone}
                       onChange={e => setOrderForm({ ...orderForm, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
-                      className={`${inputCls} !pr-4 !pl-11 text-left font-mono tracking-[0.15em] ${phoneError ? '!border-red-400 !ring-red-100 bg-red-50/50' : ''}`}
+                      className={`${inputCls} !pe-4 !ps-11 text-left font-mono tracking-[0.15em] ${phoneError ? '!border-red-400 !ring-red-100 bg-red-50/50' : ''}`}
                       placeholder="06 62 12 34 56" />
                   </div>
                   {phoneError ? (
@@ -540,7 +540,7 @@ export default function ProductDetailPage() {
 
                 {orderForm.delivery_type === 'home' && (
                   <div className="relative animate-in slide-in-from-top-2 duration-200">
-                    <MapPin size={16} className="absolute right-4 top-4 text-gray-400 pointer-events-none" />
+                    <MapPin size={16} className="absolute start-4 top-4 text-gray-400 pointer-events-none" />
                     <textarea required rows={2} value={orderForm.address} onChange={e => setOrderForm({ ...orderForm, address: e.target.value })}
                       className={`${inputCls} resize-none`} placeholder={t('checkout.addressPh')} />
                   </div>
@@ -555,7 +555,7 @@ export default function ProductDetailPage() {
                   <div className="flex-1 h-px bg-gray-100" />
                 </div>
                 <div className="relative">
-                  <StickyNote size={16} className="absolute right-4 top-4 text-gray-400 pointer-events-none" />
+                  <StickyNote size={16} className="absolute start-4 top-4 text-gray-400 pointer-events-none" />
                   <textarea rows={2} value={orderForm.notes} onChange={e => setOrderForm({ ...orderForm, notes: e.target.value })}
                     className={`${inputCls} resize-none`} placeholder={t('detail.notesPh')} />
                 </div>

@@ -41,9 +41,9 @@ export default function Navbar() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('common.searchPlaceholder')}
-            className="w-full pr-10 pl-4 py-2.5 bg-white/[0.07] rounded-full border border-white/10 focus:border-[#FF5E00] focus:bg-[#0F1622]/80 focus:ring-2 focus:ring-[#FF5E00]/25 outline-none transition-all text-sm text-slate-100 placeholder:text-slate-500 backdrop-blur-sm"
+            className="w-full ps-10 pe-4 py-2.5 bg-white/[0.07] rounded-full border border-white/10 focus:border-[#FF5E00] focus:bg-[#0F1622]/80 focus:ring-2 focus:ring-[#FF5E00]/25 outline-none transition-all text-sm text-slate-100 placeholder:text-slate-500 backdrop-blur-sm"
           />
-          <button type="submit" className="absolute right-3 top-2.5 text-slate-400 hover:text-[#FFB25A] transition">
+          <button type="submit" className="absolute start-3 top-2.5 text-slate-400 hover:text-[#FFB25A] transition">
             <Search size={20} />
           </button>
         </form>
@@ -153,9 +153,9 @@ export default function Navbar() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('common.searchShort')}
-              className="w-full pr-10 pl-4 py-2 bg-white/[0.07] border border-white/10 rounded-full outline-none text-sm text-slate-100 placeholder:text-slate-500"
+              className="w-full ps-10 pe-4 py-2 bg-white/[0.07] border border-white/10 rounded-full outline-none text-sm text-slate-100 placeholder:text-slate-500"
             />
-            <button type="submit" className="absolute right-3 top-2 text-slate-400"><Search size={18} /></button>
+            <button type="submit" className="absolute start-3 top-2 text-slate-400"><Search size={18} /></button>
           </form>
           <Link to="/products" onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-slate-200 font-medium hover:text-[#FFB25A] rounded-lg">{t('nav.products')}</Link>
           <Link to="/shops" onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-slate-200 font-medium hover:text-[#FFB25A] rounded-lg">{t('nav.shops')}</Link>
