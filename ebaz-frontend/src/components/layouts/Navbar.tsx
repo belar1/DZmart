@@ -28,6 +28,11 @@ export default function Navbar() {
   return (
     <header className="bg-gradient-to-l from-[#0F1622] via-[#1B2436] to-[#0F1622] border-b border-white/10 sticky top-0 z-50 backdrop-blur-md">
       <div className="container mx-auto px-4 h-16 flex items-center gap-4">
+        {/* Mobile menu button — أول عنصر: بجانب الشعار بنمط أمازون (يمين عربي / يسار فرنسي) */}
+        <button className="md:hidden p-2 text-slate-300" onClick={() => setMenuOpen(!menuOpen)} aria-label={t('layout.openMenu')}>
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
           <img src="/dzorai.svg" alt="DZORAI" className="h-11 w-11 rounded-xl ring-1 ring-white/15 group-hover:ring-[#FFB25A]/60 transition-all" />
@@ -64,8 +69,8 @@ export default function Navbar() {
           </Link>
         </nav>
 
-        {/* Actions */}
-        <div className="flex items-center gap-2 mr-2">
+        {/* Actions — نهاية السطر على الجوال (ms-auto) */}
+        <div className="flex items-center gap-2 ms-auto">
           {/* Language */}
           <LanguageSwitcher />
 
@@ -137,10 +142,6 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* Mobile menu button */}
-          <button className="md:hidden p-2 text-slate-300" onClick={() => setMenuOpen(!menuOpen)}>
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
         </div>
       </div>
 
