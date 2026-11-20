@@ -228,7 +228,7 @@ export default function ShopDetailPage() {
             <p className="text-lg">{t('shopDetail.emptyProducts')}</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {products.map(product => {
               const offer = product.suppliers_available[0]
               const price = priceOf(product)
@@ -246,16 +246,16 @@ export default function ShopDetailPage() {
                       <div className="absolute top-2 right-2 bg-orange-500 text-white text-[10px] px-2 py-1 rounded-md font-bold">{t('detail.lowStock')}</div>
                     )}
                   </Link>
-                  <div className="p-4 flex flex-col flex-1">
+                  <div className="p-3 sm:p-4 flex flex-col flex-1">
                     <Link to={`/products/${product.slug}`}>
                       <h3 className="font-bold text-gray-800 text-sm line-clamp-2 leading-tight mb-2 hover:text-primary transition">{product.name}</h3>
                     </Link>
-                    <div className="flex items-center justify-between mt-auto">
-                      <span className="text-base font-extrabold text-primary">{price.toLocaleString('fr-DZ')} {t('common.dz')}</span>
-                      <div className="flex items-center gap-1.5">
+                    <div className="mt-auto pt-2.5 border-t border-gray-100 sm:border-t-0 sm:pt-0 sm:flex sm:items-center sm:justify-between sm:gap-2">
+                      <span className="block text-base sm:text-lg font-extrabold text-primary whitespace-nowrap">{price.toLocaleString('fr-DZ')} {t('common.dz')}</span>
+                      <div className="flex items-center gap-1.5 mt-2 sm:mt-0">
                         <button
                           onClick={() => navigate(`/products/${product.slug}#order-form`)}
-                          className="px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition shadow-sm whitespace-nowrap disabled:opacity-40"
+                          className="flex-1 sm:flex-none px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition shadow-sm whitespace-nowrap disabled:opacity-40"
                           disabled={!offer}>
                           {t('card.order')}
                         </button>
@@ -264,7 +264,7 @@ export default function ShopDetailPage() {
                             if (!offer) return
                             addItem({ id: product.id, name: product.name, price, quantity: 1, image: product.primary_image?.image_url, vendor_name: offer.supplier_name, supplier_id: offer.supplier_id })
                           }}
-                          className="p-2 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition disabled:opacity-40"
+                          className="shrink-0 p-2 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-full transition disabled:opacity-40"
                           disabled={!offer}>
                           <ShoppingCart size={16} />
                         </button>

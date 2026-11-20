@@ -133,16 +133,16 @@ export default function HomePage() {
             <span className="w-1.5 h-7 rounded-full bg-gradient-to-b from-blue-600 to-blue-400" />
             <Sparkles size={22} className="text-primary" /> {t('home.newFromFollowedTitle')}
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
             {feed.new_products.map(product => (
               <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-gray-100 group flex flex-col">
                 <Link to={`/products/${product.slug}`} className="relative overflow-hidden aspect-square block">
                   <ProductCardImage urls={[product.image]} alt={product.name} />
                   <div className="absolute top-2 left-2 bg-primary text-white text-[10px] px-2 py-1 rounded-lg font-bold">{t('common.new')}</div>
                 </Link>
-                <div className="p-4 flex flex-col flex-1">
-                  <Link to={`/shops/${product.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-primary transition">
-                    <Store size={11} /> {product.shop_name}
+                <div className="p-3 sm:p-4 flex flex-col flex-1">
+                  <Link to={`/shops/${product.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-primary transition min-w-0">
+                    <Store size={11} className="shrink-0" /> <span className="truncate">{product.shop_name}</span>
                   </Link>
                   <Link to={`/products/${product.slug}`}>
                     <h3 className="font-bold text-gray-800 line-clamp-2 text-sm leading-tight mb-2 hover:text-primary transition">{product.name}</h3>
@@ -223,7 +223,7 @@ export default function HomePage() {
               {t('common.viewAll')} <ChevronLeft size={16} />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
             {loadingProducts && featured.length === 0
               ? Array.from({ length: 8 }).map((_, i) => (
                   <div key={i} className="bg-white rounded-2xl overflow-hidden border border-gray-100 animate-pulse motion-reduce:animate-none">
@@ -246,8 +246,8 @@ export default function HomePage() {
                     <div className="absolute top-2 left-2 bg-white/90 backdrop-blur text-[11px] px-2 py-1 rounded-lg text-gray-700 font-semibold ring-1 ring-black/5">{categoryLabel(product.category, t)}</div>
                   )}
                 </Link>
-                <div className="p-4 flex flex-col flex-1">
-                  <Link to={`/shops/${product.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-primary transition">
+                <div className="p-3 sm:p-4 flex flex-col flex-1">
+                  <Link to={`/shops/${product.supplier_id}`} className="text-xs text-gray-400 mb-1 flex items-center gap-1 hover:text-primary transition min-w-0">
                     <Store size={11} /> {product.vendor || t('home.defaultVendor')}
                   </Link>
                   <Link to={`/products/${product.slug}`}>
