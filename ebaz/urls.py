@@ -7,6 +7,7 @@ from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic import TemplateView
+from django.views.decorators.cache import never_cache
 from django.views.static import serve as media_serve
 
 urlpatterns = [
@@ -25,7 +26,9 @@ if settings.DEBUG:
 # مسار الواجهة الأمامية يلتقط كل الطلبات المتبقية — في الإنتاج فقط.
 # في التطوير الواجهة على 5173 (Vite) والمنفذ 8000 للخلفية وحدها،
 # لتجنّب خلط نسخة dist القديمة مع الكود الحي.
+# never_cache: قشرة الـSPA تُجلب حية دائماً — المتصفح لا يخزنها فيعلق على بناء قديم أبيض،
+# بينما الأصول المرمّزة (index-*.js/css) تبقى مخزنة للأبد عبر WhiteNoise.
 if not settings.DEBUG:
     urlpatterns += [
-        re_path(r'^.*$', TemplateView.as_view(template_name='index.html')),
+        re_path(r'^.*$', never_cache(TemplateView.as_view(template_name='index.html'))),
     ]
