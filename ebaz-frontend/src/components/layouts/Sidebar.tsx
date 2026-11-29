@@ -79,8 +79,10 @@ return (
             : 'fixed inset-y-0 start-0 z-50 w-64 bg-slate-900 text-slate-100 border-e border-slate-700 flex flex-col transition-transform duration-300 md:transition-none shadow-2xl',
           // على md+: sticky داخل flex container (لا يطفو فوق المحتوى)
           'md:sticky md:top-0 md:h-screen md:shrink-0 md:translate-x-0 md:shadow-none',
-          // على الجوال: ينزلق من بداية السطر (يمين RTL / يسار LTR)
-          open ? 'translate-x-0 shadow-2xl' : 'rtl:translate-x-full ltr:-translate-x-full',
+          // على الجوال فقط: ينزلق من بداية السطر (يمين RTL / يسار LTR)
+          // max-md مطلوب: Tailwind يخرج rtl:/ltr: بعد md:، فبدونها تتغلب قاعدة الانزلاق
+          // على md:translate-x-0 وتُخفي السايدبار على الديسكتوب أيضاً
+          open ? 'translate-x-0 shadow-2xl' : 'max-md:rtl:translate-x-full max-md:ltr:-translate-x-full',
           className,
         )}
       >
