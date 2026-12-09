@@ -323,13 +323,13 @@ export default function VendorDeliveryPage() {
                         value={formValues[field.key] || ''}
                         onChange={e => setFormValues({ ...formValues, [field.key]: e.target.value })}
                         placeholder={placeholder}
-                        className="pr-11 font-mono"
+                        className="pe-11 font-mono"
                       />
                       {field.type === 'password' && (
                         <button
                           type="button"
                           onClick={() => setShowFields({ ...showFields, [field.key]: !showFields[field.key] })}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                          className="absolute end-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                         >
                           {showFields[field.key] ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>

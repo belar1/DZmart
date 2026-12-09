@@ -205,13 +205,13 @@ export default function VendorEcotrackPage() {
                       value={formValues[field.key] || ''}
                       onChange={e => setFormValues({ ...formValues, [field.key]: e.target.value })}
                       placeholder={field.placeholder}
-                      className="w-full border border-gray-200 rounded-xl px-4 py-3 pr-11 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm font-mono"
+                      className="w-full border border-gray-200 rounded-xl px-4 py-3 pe-11 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm font-mono"
                     />
                     {field.type === 'password' && (
                       <button
                         type="button"
                         onClick={() => setShowFields({ ...showFields, [field.key]: !showFields[field.key] })}
-                        className="absolute left-3 top-3 text-gray-400 hover:text-gray-600"
+                        className="absolute end-3 top-3 text-gray-400 hover:text-gray-600"
                       >
                         {showFields[field.key] ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
