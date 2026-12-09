@@ -782,6 +782,54 @@ const fr = {
     testing: 'Test en cours...',
     testConnection: 'Tester la connexion',
     saveSettings: 'Enregistrer les paramètres',
+    // Libellés/placeholders des champs renvoyés par l’API (provider_id → field.key)
+    providerFields: {
+      yalidine: {
+        api_id: { label: 'API ID', placeholder: 'X-API-ID depuis le tableau de bord Yalidine' },
+        api_token: { label: 'API Token', placeholder: 'X-API-TOKEN depuis le tableau de bord Yalidine' },
+        from_wilaya: { label: 'Wilaya d’expédition', placeholder: 'En français, tel qu’enregistré chez le transporteur — ex. : Alger' },
+      },
+      noest: {
+        api_token: { label: 'API Token', placeholder: 'Saisissez l’API Token depuis le tableau de bord NOEST' },
+        user_guid: { label: 'User GUID', placeholder: 'Saisissez le User GUID depuis le tableau de bord NOEST' },
+      },
+      zrexpress: {
+        api_key: { label: 'API Key', placeholder: 'Saisissez X-Api-Key depuis le tableau de bord ZR Express' },
+        tenant_id: { label: 'Tenant ID', placeholder: 'Saisissez X-Tenant (l’identifiant de votre compte)' },
+      },
+      mdm: {
+        api_key: { label: 'API Key', placeholder: 'Clé API depuis le tableau de bord MDM' },
+        store_id: { label: 'Identifiant de la boutique (Store ID)', placeholder: 'L’identifiant de votre boutique chez MDM' },
+        city_id: { label: 'cityId par défaut pour les destinations', placeholder: 'Identifiant de destination chez MDM (obligatoire — aucun annuaire des wilayas fourni)' },
+      },
+      maystro: {
+        token: { label: 'Access Token', placeholder: 'Token Maystro (Token — pas Bearer)' },
+        product_id: { label: 'Identifiant du produit dans le catalogue Maystro', placeholder: 'UUID ou identifiant du produit depuis le tableau de bord Maystro' },
+      },
+      near_delivery: {
+        api_key: { label: 'API Key', placeholder: 'Clé API depuis le tableau de bord Near' },
+        api_secret: { label: 'API Secret', placeholder: 'Clé secrète depuis le tableau de bord Near' },
+        buralist_id: { label: 'Identifiant du point de relais (facultatif)', placeholder: 'Buralist fixe si vous travaillez avec un seul point — sinon nous le faisons correspondre automatiquement' },
+      },
+      abex: {
+        token: { label: 'Token', placeholder: 'Le token depuis le tableau de bord marchand' },
+        key: { label: 'Key', placeholder: 'La clé depuis le tableau de bord marchand' },
+      },
+      zimou: {
+        api_token: { label: 'API Token', placeholder: 'Token Zimou depuis le tableau de bord marchand' },
+      },
+      elogistia: {
+        api_key: { label: 'API Key', placeholder: 'Clé API depuis le tableau de bord Elogistia' },
+      },
+      ecom_delivery: {
+        token: { label: 'Token', placeholder: 'Le token depuis le tableau de bord E-COM' },
+        key: { label: 'Key', placeholder: 'La clé depuis le tableau de bord E-COM' },
+      },
+      ecotrack: {
+        url: { label: 'URL de la plateforme (Base URL)', placeholder: 'Ex. : https://nom-societe.ecotrack.dz' },
+        token: { label: 'API Token', placeholder: 'Saisissez le token API' },
+      },
+    },
   },
   vendorSet: {
     title: 'Paramètres de la boutique',

@@ -309,29 +309,35 @@ export default function VendorDeliveryPage() {
                 </div>
               )}
 
-              {activeModal.required_fields.map(field => (
-                <div key={field.key}>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">{field.label}</label>
-                  <div className="relative">
-                    <Input
-                      type={field.type === 'password' && !showFields[field.key] ? 'password' : 'text'}
-                      value={formValues[field.key] || ''}
-                      onChange={e => setFormValues({ ...formValues, [field.key]: e.target.value })}
-                      placeholder={field.placeholder}
-                      className="pr-11 font-mono"
-                    />
-                    {field.type === 'password' && (
-                      <button
-                        type="button"
-                        onClick={() => setShowFields({ ...showFields, [field.key]: !showFields[field.key] })}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                      >
-                        {showFields[field.key] ? <EyeOff size={18} /> : <Eye size={18} />}
-                      </button>
-                    )}
+              {activeModal.required_fields.map(field => {
+                // التسميات تأتي من الخادم بالعربية — نترجمها محلياً حسب اللغة الحالية
+                const group = activeModal.provider_id.startsWith('ecotrack_') ? 'ecotrack' : activeModal.provider_id
+                const label = t(`vendorDlv.providerFields.${group}.${field.key}.label`, { defaultValue: field.label })
+                const placeholder = t(`vendorDlv.providerFields.${group}.${field.key}.placeholder`, { defaultValue: field.placeholder })
+                return (
+                  <div key={field.key}>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">{label}</label>
+                    <div className="relative">
+                      <Input
+                        type={field.type === 'password' && !showFields[field.key] ? 'password' : 'text'}
+                        value={formValues[field.key] || ''}
+                        onChange={e => setFormValues({ ...formValues, [field.key]: e.target.value })}
+                        placeholder={placeholder}
+                        className="pr-11 font-mono"
+                      />
+                      {field.type === 'password' && (
+                        <button
+                          type="button"
+                          onClick={() => setShowFields({ ...showFields, [field.key]: !showFields[field.key] })}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                        >
+                          {showFields[field.key] ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
 
               {testResult && (
                 <div className={`flex items-center gap-2 p-3 rounded-xl text-sm font-medium ${
