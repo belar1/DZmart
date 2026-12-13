@@ -55,8 +55,8 @@ export default function Footer() {
           <div className="col-span-2 md:col-span-1">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <Link to="/" className="flex items-center gap-2.5 text-white font-extrabold text-lg md:text-2xl">
-                <img src="/dzorai.svg" alt="DZORAI" className="h-10 w-10 rounded-xl ring-1 ring-white/15" />
-                <span>DZORAI</span>
+                <img src="/dzmart.png" alt="DZ MART" className="h-11 w-11 md:h-14 md:w-14 rounded-2xl ring-1 ring-white/15" />
+                <span>DZ MART</span>
               </Link>
               <div className="flex items-center gap-2 md:hidden">
                 <SocialRow />
@@ -104,7 +104,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-white/10 pt-4 text-center text-[11px] md:text-sm text-slate-500">
-          <p>{t('footer.rights')} &copy; {new Date().getFullYear()} <span className="text-[#FFB25A] font-bold">DZORAI</span> — {t('footer.algeria')}</p>
+          <p>{t('footer.rights')} &copy; {new Date().getFullYear()} <span className="text-[#FFB25A] font-bold">DZ MART</span> — {t('footer.algeria')}</p>
         </div>
       </div>
     </footer>

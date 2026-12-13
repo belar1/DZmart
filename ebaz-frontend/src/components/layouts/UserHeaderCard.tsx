@@ -18,8 +18,8 @@ export function UserHeaderCard({ user, className }: UserHeaderCardProps) {
   return (
     <div className={cn('px-2 py-2 space-y-3', className)}>
       <Link to="/" className="flex items-center gap-2.5 text-slate-50 font-extrabold text-lg">
-        <img src="/dzorai.svg" alt="DZORAI" className="h-9 w-9 rounded-xl ring-1 ring-white/15" />
-        <span>DZORAI</span>
+        <img src="/dzmart.png" alt="DZ MART" className="h-9 w-9 rounded-xl ring-1 ring-white/15" />
+        <span>DZ MART</span>
       </Link>
       <div className="flex items-center gap-3 p-2 rounded-lg bg-white/[0.07] ring-1 ring-white/10">
         <div className="w-11 h-11 bg-[#FF5E00]/25 text-slate-50 rounded-full flex items-center justify-center font-bold text-base shrink-0 shadow-sm">

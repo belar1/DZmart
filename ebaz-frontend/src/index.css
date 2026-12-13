@@ -221,7 +221,7 @@
   pointer-events: none;
 }
 
-/* ═══════════ DZORAI vendor theme — طبقة ثيم محصورة (ui-ux-pro-max) ═══════════
+/* ═══════════ DZ MART vendor theme — طبقة ثيم محصورة (ui-ux-pro-max) ═══════════
    تُفعّل بـ data-theme="dzorai" على غلاف لوحة البائع فقط.
    تعيد جلد أدوات Tailwind الشائعة داخل النطاق — صفحات الزبائن خارجه لا تُمس. */
 [data-theme="dzorai"] {

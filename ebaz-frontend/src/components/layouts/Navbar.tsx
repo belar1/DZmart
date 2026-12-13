@@ -35,8 +35,8 @@ export default function Navbar() {
 
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-          <img src="/dzorai.svg" alt="DZORAI" className="h-11 w-11 rounded-xl ring-1 ring-white/15 group-hover:ring-[#FFB25A]/60 transition-all" />
-          <span className="text-white font-extrabold text-xl tracking-wide group-hover:text-[#FFB25A] transition-colors">DZORAI</span>
+          <img src="/dzmart.png" alt="DZ MART" className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl ring-1 ring-white/15 group-hover:ring-[#FFB25A]/60 transition-all" />
+          <span className="text-white font-extrabold text-xl tracking-wide group-hover:text-[#FFB25A] transition-colors">DZ MART</span>
         </Link>
 
         {/* Search */}

@@ -103,7 +103,7 @@ export default function RegisterPage() {
         <div className="bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-2xl shadow-black/50 ring-1 ring-white/12 p-8">
           <div className="flex items-center justify-between gap-4 mb-6 pb-5 border-b border-white/10">
             <div className="flex items-center gap-4">
-              <img src="/dzorai.svg" alt="DZORAI" className="h-14 w-14 rounded-xl ring-1 ring-white/15 shrink-0" />
+              <img src="/dzmart.png" alt="DZ MART" className="h-14 w-14 rounded-xl ring-1 ring-white/15 shrink-0" />
               <h1 className="text-xl font-extrabold text-white">{t('auth.register.welcome')}</h1>
             </div>
             <LanguageSwitcher />

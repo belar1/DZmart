@@ -44,8 +44,8 @@ export default function VendorLoginPage() {
         {/* Logo */}
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex flex-col items-center gap-3 group">
-            <img src="/dzorai.svg" alt="DZORAI" className="h-20 w-20 rounded-2xl ring-1 ring-white/15 group-hover:ring-[#FFB25A]/60 transition-all" />
-            <span className="text-white font-extrabold text-2xl tracking-wide">DZORAI</span>
+            <img src="/dzmart.png" alt="DZ MART" className="h-24 w-24 rounded-3xl ring-1 ring-white/15 group-hover:ring-[#FFB25A]/60 transition-all" />
+            <span className="text-white font-extrabold text-2xl tracking-wide">DZ MART</span>
           </Link>
           <p className="text-slate-400 mt-2">{t('auth.vendorLogin.subtitle')}</p>
         </div>

@@ -186,19 +186,19 @@ SIMPLE_JWT = {
 
 # ==================== Unfold Admin Theme ====================
 UNFOLD = {
-    "STYLES": [lambda request: "/static/admin/dzorai-admin.css?v=9"],
+    "STYLES": [lambda request: "/static/admin/dzorai-admin.css?v=10"],
     # إجبار الوضع الداكن — بدونه يتبع Unfold ثيم النظام (auto) فيفقد السايدبار لونه الداكن
     "THEME": "dark",
     "SCRIPTS": [lambda request: "/static/admin/dzorai-admin.js?v=2"],
-    "SITE_TITLE": "لوحة إدارة DZORAI",
-    "SITE_HEADER": "DZORAI",
+    "SITE_TITLE": "لوحة إدارة DZ MART",
+    "SITE_HEADER": "DZ MART",
     "SITE_URL": "/",
     "SITE_ICON": {
-        "light": lambda request: "/static/admin/logo-light.svg",
-        "dark": lambda request: "/static/admin/logo-dark.svg",
+        "light": lambda request: "/static/admin/dzmart-icon.png",
+        "dark": lambda request: "/static/admin/dzmart-icon.png",
     },
     "COLORS": {
-        # DZORAI — برتقالي Ach للأساسي + كحلي ليلي للقاعدة
+        # DZ MART — برتقالي Ach للأساسي + كحلي ليلي للقاعدة
         "primary": {
             "50": "255 245 237",
             "100": "255 232 213",

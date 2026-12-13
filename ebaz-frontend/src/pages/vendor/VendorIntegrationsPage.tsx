@@ -14,9 +14,9 @@ type Msg = { type: 'success' | 'error'; text: string } | null
 
 /** كود Apps Script الجاهز — يلصقه التاجر في الشيت ويحصل منه على الرابط.
     v2: الشيت الحي — يضيف الطلبات الجديدة ويحدّث حالة الصف نفسه ورقم تتبعه عند التطور */
-const sheetSnippet = (secret: string) => `// كود ربط DZORAI بجوجل شيت — طلبات جديدة تُضاف كصفوف، وحالاتها وتتبعها تتحدث تلقائياً في نفس الصف
+const sheetSnippet = (secret: string) => `// كود ربط DZ MART بجوجل شيت — طلبات جديدة تُضاف كصفوف، وحالاتها وتتبعها تتحدث تلقائياً في نفس الصف
 const SECRET = '${secret || "الصق-مفتاح-التحقق-هنا"}';
-const SHEET_NAME = 'طلبات DZORAI';
+const SHEET_NAME = 'طلبات DZ MART';
 const HEADERS = ['رقم الطلب','التاريخ','العميل','الهاتف','الولاية','البلدية','العنوان','المنتجات','الكمية','سعر المنتجات','التوصيل','الإجمالي','الحالة','رقم التتبع','شركة التوصيل','الربح'];
 
 function doPost(e) {
@@ -28,7 +28,9 @@ function doPost(e) {
     if (data.test) return out({ ok: true, message: 'اتصال ناجح' });
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sh = ss.getSheetByName(SHEET_NAME);
+    // توافق مع الأوراق القديمة: إن وُجدت ورقة طلبات سابقة نستخدمها بدل إنشاء جديدة
+    let sh = ss.getSheetByName(SHEET_NAME) ||
+             ss.getSheets().find(s => s.getName().startsWith('طلبات DZ'));
     if (!sh) { sh = ss.insertSheet(SHEET_NAME); sh.appendRow(HEADERS); }
     // الأوراق القديمة: عمودا التتبع يُضافان تلقائياً إن لم يوجدا
     let headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];

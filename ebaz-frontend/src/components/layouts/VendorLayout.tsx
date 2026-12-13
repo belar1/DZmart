@@ -115,8 +115,8 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
         header={
           <div className="px-4 py-4 border-b border-slate-700 space-y-3">
             <Link to="/" onClick={() => setSidebarOpen(false)} className="flex items-center gap-2.5">
-              <img src="/dzorai.svg" alt="DZORAI" className="h-10 w-10 rounded-xl ring-1 ring-white/15" />
-              <span className="text-slate-50 font-extrabold text-lg tracking-wide">DZORAI</span>
+              <img src="/dzmart.png" alt="DZ MART" className="h-10 w-10 rounded-xl ring-1 ring-white/15" />
+              <span className="text-slate-50 font-extrabold text-lg tracking-wide">DZ MART</span>
             </Link>
             {user && (
               <div className="flex items-center gap-3 p-2 rounded-xl bg-white/[0.07] ring-1 ring-white/10">

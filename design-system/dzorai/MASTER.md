@@ -6,7 +6,7 @@
 
 ---
 
-**Project:** DZORAI
+**Project:** DZ MART
 **Generated:** 2026-11-01 23:54:54
 **Category:** Smart Home/IoT Dashboard
 **Design Dials:** Variance 6/10 (Balanced / Modern) | Motion 5/10 (Standard) | Density 8/10 (Dense / Dashboard)
@@ -19,7 +19,7 @@
 
 | Role | Hex | CSS Variable |
 |------|-----|--------------|
-| Primary | `#FF5E00` (هوية DZORAI — برتقالي Ach) | `--color-primary` |
+| Primary | `#FF5E00` (هوية DZ MART — برتقالي Ach) | `--color-primary` |
 | On Primary | `#FFFFFF` | `--color-on-primary` |
 | Secondary | `#334155` | `--color-secondary` |
 | On Secondary | `#FFFFFF` | `--color-on-secondary` |

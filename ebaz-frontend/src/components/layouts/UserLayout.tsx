@@ -49,7 +49,7 @@ export default function UserLayout() {
         {/* Top bar على الجوال فقط (يحتوي زر فتح الـ Sidebar) */}
         <header className="sticky top-0 z-30 bg-gradient-to-l from-[#0F1622] to-[#1B2436] border-b border-white/10 px-4 py-3 flex items-center md:hidden">
           <SidebarTrigger onClick={() => setSidebarOpen(true)} />
-          <span className="font-bold text-white mr-3">DZORAI</span>
+          <span className="font-bold text-white mr-3">DZ MART</span>
         </header>
 
         <div data-theme="dzorai" className="flex-1 p-4 sm:p-6 bg-gradient-to-b from-[#1B2436] via-[#151D2E] to-[#0F1622]">

@@ -110,7 +110,7 @@ export default function VendorOrdersPage() {
       const url = URL.createObjectURL(res.data as Blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `DZORAI-orders-${new Date().toISOString().slice(0, 10)}.xlsx`
+      a.download = `DZMART-orders-${new Date().toISOString().slice(0, 10)}.xlsx`
       document.body.appendChild(a)
       a.click()
       a.remove()

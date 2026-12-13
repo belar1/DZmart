@@ -1271,7 +1271,7 @@ def vendor_sheet_test(request):
         except Exception:
             body = {}
         if resp.ok and body.get('ok'):
-            return Response({'ok': True, 'message': 'الاتصال ناجح — تحقق من ورقة «طلبات DZORAI» في شيتك'})
+            return Response({'ok': True, 'message': 'الاتصال ناجح — تحقق من ورقة الطلبات في شيتك'})
         return Response({'error': body.get('error') or f'رد غير متوقع من الرابط ({resp.status_code})'}, status=400)
     except Exception as e:
         return Response({'error': f'تعذر الوصول إلى الرابط: {e}'}, status=400)

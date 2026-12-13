@@ -1,6 +1,6 @@
 # Vendor Dashboard Page Overrides
 
-> **PROJECT:** DZORAI
+> **PROJECT:** DZ MART
 > **Generated:** 2026-11-01 23:54:54
 > **Page Type:** Dashboard / Data View
 

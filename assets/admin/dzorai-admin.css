@@ -9,7 +9,7 @@ body.login::before {
   width: 88px;
   height: 88px;
   margin: 28px auto 0;
-  background: url("/static/admin-logo-light.svg") center / contain no-repeat;
+  background: url("/static/admin/dzmart.png") center / contain no-repeat;
   border-radius: 20px;
 }
 

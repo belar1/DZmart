@@ -23,6 +23,11 @@ export default defineConfig({
         target: 'http://127.0.0.1:8000',
         changeOrigin: true,
       },
+      // proxy للوحة إدارة Django — حتى تعمل على http://localhost:5173/admin
+      '/admin': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
       // proxy لملفات static (شعارات شركات التوصيل من assets/)
       '/static': {
         target: 'http://127.0.0.1:8000',

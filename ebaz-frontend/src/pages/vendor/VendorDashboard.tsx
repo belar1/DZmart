@@ -56,7 +56,7 @@ export default function VendorDashboard() {
         )}
       </div>
 
-      {/* Stats — بطاقات زجاجية DZORAI */}
+      {/* Stats — بطاقات زجاجية DZ MART */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
         {[
           { icon: Package, label: t('vendorDash.totalProducts'), value: stats?.total_products ?? '—', animate: 'animate-in fade-in slide-in-from-bottom-3 duration-500' },

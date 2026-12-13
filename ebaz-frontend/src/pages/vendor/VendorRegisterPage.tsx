@@ -107,7 +107,7 @@ export default function VendorRegisterPage() {
         <div className="bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-2xl shadow-black/50 ring-1 ring-white/12 p-8">
           {/* الشعار + العنوان جنباً إلى جنب — بطاقة أقصر */}
           <div className="flex items-center gap-4 mb-6 pb-5 border-b border-white/10">
-            <img src="/dzorai.svg" alt="DZORAI" className="h-14 w-14 rounded-xl ring-1 ring-white/15 shrink-0" />
+            <img src="/dzmart.png" alt="DZ MART" className="h-14 w-14 rounded-xl ring-1 ring-white/15 shrink-0" />
             <div>
               <h1 className="text-xl font-extrabold text-white">{t('auth.vendorRegister.title')}</h1>
               <p className="text-slate-400 text-sm">{t('auth.vendorRegister.subtitle')}</p>
