@@ -21,7 +21,7 @@ COMPANIES = [
     ('Delivromail', ''), ('PDEX', '')
 ]
 
-with open('ebaz_app/delivery/ecotrack.py', 'w', encoding='utf-8') as f:
+with open('dzmart_app/delivery/ecotrack.py', 'w', encoding='utf-8') as f:
     f.write('''# -*- coding: utf-8 -*-
 """
 إضافة Ecotrack لشركات التوصيل (تدعم 37 شركة)

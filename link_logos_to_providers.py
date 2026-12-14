@@ -6,12 +6,12 @@
 """
 import os
 import django
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'ebaz.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dzmart.settings')
 django.setup()
 
 from django.core.files import File
-from ebaz_app.models import DeliveryProvider
-from ebaz_app.delivery import get_all_providers
+from dzmart_app.models import DeliveryProvider
+from dzmart_app.delivery import get_all_providers
 
 def link_all_logos():
     providers = get_all_providers()

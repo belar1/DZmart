@@ -1,0 +1,73 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<style>
+  .ebz-wrap { max-width: 860px; margin: 0 auto; }
+  .ebz-box { background: #1B2436; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 16px; margin-bottom: 18px; }
+  .ebz-title { font-weight: 700; margin-bottom: 10px; color: #F1F5F9; font-size: 14px; display: flex; align-items: center; gap: 7px; }
+  .ebz-title svg { color: #FF5E00; }
+  /* نفس لون الحقول المسترجعة (#0F1622 مسطّحة — لا زجاجية) */
+  .ebz-field { width: 100%; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; font-family: inherit; background: #0F1622; color: #F1F5F9; margin-bottom: 10px; }
+  .ebz-field::placeholder { color: #64748B; }
+  .ebz-field:focus { border-color: #FF5E00; outline: none; box-shadow: 0 0 0 3px rgba(255,94,0,.2); }
+  .ebz-field { color-scheme: dark; }
+  .ebz-field option { background: #0F1622; color: #F1F5F9; }
+  .ebz-field { cursor: pointer; }
+  .ebz-btn { background: #FF5E00; color: #fff; border: none; border-radius: 10px; padding: 9px 24px; font-weight: 700; cursor: pointer; transition: background .15s, box-shadow .15s; }
+  .ebz-btn:hover { background: #E83A00; box-shadow: 0 4px 14px rgba(255,94,0,.3); }
+  .ebz-card { background: #1B2436; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; transition: border-color .15s, box-shadow .15s; }
+  .ebz-card:hover { border-color: #FF5E00; box-shadow: 0 3px 12px rgba(255,94,0,.12); }
+  .ebz-avatar { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,94,0,.12); color: #FF5E00; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+  .ebz-unread { background: #FF5E00; color: #fff; font-weight: 700; font-size: 11px; padding: 2px 9px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 8px rgba(255,94,0,.4); }
+  .ebz-time { color: #64748B; font-size: 12px; }
+  .ebz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 800px) { .ebz-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="ebz-wrap">
+  <div class="ebz-grid">
+    <!-- مراسلة بائع محدد -->
+    <form method="post" class="ebz-box">
+      {% csrf_token %}
+      <div class="ebz-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> مراسلة بائع محدد</div>
+      <select name="peer_id" class="ebz-field" required>
+        <option value="" selected disabled>اختر البائع…</option>
+        {% for v in vendors %}
+          <option value="{{ v.id }}">{{ v.name }}</option>
+        {% endfor %}
+      </select>
+      <textarea name="body" rows="3" class="ebz-field" placeholder="نص الرسالة…"></textarea>
+      <button type="submit" class="ebz-btn">إرسال</button>
+    </form>
+
+    <!-- بث جماعي -->
+    <form method="post" class="ebz-box">
+      {% csrf_token %}
+      <div class="ebz-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg> إرسال إعلان لجميع البائعين المفعّلين</div>
+      <textarea name="broadcast_body" rows="4" class="ebz-field" placeholder="نص الإعلان…"></textarea>
+      <button type="submit" class="ebz-btn">إرسال للجميع</button>
+    </form>
+  </div>
+
+  <div style="font-weight: 700; margin: 6px 0 10px; color: #0F1622; display:flex; align-items:center; gap:8px;"><span style="width:6px; height:22px; border-radius:99px; background:linear-gradient(to bottom,#FF5E00,#FFB25A);"></span>المحادثات</div>
+  {% for row in rows %}
+    <a href="/admin/dzmart_app/message/chat/{{ row.peer_id }}/" style="text-decoration:none; color:inherit;">
+      <div class="ebz-card">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="ebz-avatar">{{ row.peer_name|slice:":1" }}</div>
+          <div>
+            <div style="font-weight:700; color:#F1F5F9;">{{ row.peer_name }}</div>
+            <div style="color:#94A3B8; font-size:13px;">{{ row.last_body }}</div>
+          </div>
+        </div>
+        <div style="text-align:left;">
+          <div class="ebz-time">{{ row.last_created_on }}</div>
+          {% if row.unread %}<span class="ebz-unread">{{ row.unread }} جديدة</span>{% endif %}
+        </div>
+      </div>
+    </a>
+  {% empty %}
+    <div style="text-align:center; color:#64748B; padding:30px; background:#151D2E; border:1px solid rgba(255,255,255,.08); border-radius:14px;">لا توجد محادثات بعد — اختر بائعاً من الأعلى لبدء أول محادثة</div>
+  {% endfor %}
+</div>
+{% endblock %}

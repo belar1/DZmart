@@ -1,0 +1,76 @@
+/* DZ MART Admin — ثيم داكن مفروض من الخادم عبر UNFOLD THEME=dark في settings.py
+   (لا يعتمد على وضع النظام — في d0c1068 كان يعتمد عليه فظهر داكناً لأن النظام كان داكناً)
+   مظهر الحقول هنا = مظهر d0c1068 الأصلي: خلفية base-900 (#0F1622) كالسايدبار تماماً */
+
+/* شعار صفحة الدخول */
+body.login::before {
+  content: "";
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin: 28px auto 0;
+  background: url("/static/admin/dzmart.png") center / contain no-repeat;
+  border-radius: 20px;
+}
+
+/* RTL: جداول الإدارة — Unfold يفرض text-align:left في CSS المجمَّع،
+   فيظهر المحتوى منزاحاً يساراً تحت العناوين العربية. المحاذاة يميناً إلزامياً */
+[dir="rtl"] table th,
+[dir="rtl"] table td,
+[dir="rtl"] .results th,
+[dir="rtl"] .results td {
+  text-align: right !important;
+}
+[dir="rtl"] .results td a { text-align: right; }
+
+/* النماذج: أداة الاختيار المتعدد (المجموعات/الصلاحيات) — Unfold يمنحها عرضاً
+   أقصى 1024px ويمنع الالتفاف قسراً فتفيض عن حاوية النموذج نحو اليسار وتُقصَّ */
+[dir="rtl"] .selector {
+  max-width: 100% !important;
+  width: 100%;
+}
+[dir="rtl"] .related-widget-wrapper { flex-wrap: wrap !important; gap: 8px; }
+[dir="rtl"] .selector select { min-width: 0; width: 100%; }
+[dir="rtl"] .selector ul.selector-chooser { margin-inline: auto; }
+
+/* حقول نموذج إضافة البائع كلها بودجت Unfold الرسمي (UnfoldAdminTextInputWidget /
+   UnfoldAdminPasswordWidget في dzmart_app/admin.py) — تورث مظهر الثيم الداكن
+   مطابقةً لحقل الاسم، بلا زخرفة خارجية.
+
+   هاتف البائع: +213 داخل الحقل يساراً عبر Unfold prefix (attrs prefix في admin.py).
+   البادئة ذهبية DZ MART بفاصل رفيع، والحقل ltr نصه لاتيني، والتباعد الداخلي يمنع
+   تداخل النص مع البادئة. */
+body.model-supplier input[name="phone"] {
+  direction: ltr; text-align: left;
+  padding-left: 4rem !important;   /* مساحة +213 والفاصل داخل الحقل */
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .02em;
+}
+body.model-supplier span.absolute.left-3 {
+  color: #FFB25A; font-weight: 700; font-size: 13px;
+  /* قرار المستخدم: البادئة تظهر «213+» كما يعيدها ترتيب RTL الطبيعي — لا إلزام LTR هنا */
+}
+body.model-supplier span.absolute.left-3::after {
+  content: "";
+  position: absolute; right: -9px; top: 25%; bottom: 25%;
+  border-right: 1px solid rgba(255,255,255,.25);
+}
+
+/* أيقونات منتقي التاريخ/الوقت (Unfold) مطلقة داخل طرف الحقل الأيمن
+   (.datetimeshortcuts { position:absolute; top:1px; right:1px }) — والصفحة RTL
+   فيبدأ نصها من اليمين فيسقط تحت الأيقونة الشفافة. التباعد الداخلي يميناً يحمي
+   النص في كل حقول التاريخ والوقت بالإدارة (بداية/نهاية الاشتراك وغيرهما) */
+[dir="rtl"] input.vDateField,
+[dir="rtl"] input.vDateTimeField,
+[dir="rtl"] input.vTimeField {
+  padding-right: 2.75rem !important;   /* 44px: الأيقونة ~31px من اليمين + هامش */
+}
+
+/* سهم طي الأقسام (Unfold): content "expand_more" مثبت فيزيائياً right:12px فوق رأس القسم —
+   والصفحة RTL فيبدأ العنوان من اليمين فيتراكب معه («الأبعاد والوزن»، «SEO»، «منتج متغير»،
+   «تواريخ»... كل الأقسام القابلة للطي). السهم ينتقل للجهة المقابلة (يسار) في الواجهة
+   العربية — يستعيد إصلاح rtl-fix.css القديم الذي كان في staticfiles فقط بلا مصدر متتبع */
+[dir="rtl"] fieldset details > summary::after {
+  right: auto;
+  left: calc(var(--spacing) * 3);
+}

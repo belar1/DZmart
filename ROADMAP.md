@@ -1,4 +1,4 @@
-# 🗺️ خريطة طريق متجر ebaz — متعدد البائعين
+# 🗺️ خريطة طريق متجر DZ MART — متعدد البائعين
 
 > **الهدف:** منصة تجارة إلكترونية جزائرية متعددة البائعين — بدون دفع إلكتروني، بدون ضرائب، بدون عمولات.
 > الدفع عند الاستلام فقط. العملة: دينار جزائري (DZD).
@@ -9,7 +9,7 @@
 
 ```
 ┌─────────────────────────────────────────────────┐
-│                   ebaz Platform                 │
+│                   dzmart Platform                 │
 ├──────────────────────┬──────────────────────────┤
 │   Backend (Django)   │   Frontend (React)        │
 │   Port: 8000         │   Port: 5173              │
@@ -33,16 +33,16 @@
 | الجدول | الغرض |
 |--------|-------|
 | `auth_user` | مستخدمو Django الأساسيون |
-| `ebaz_customer` | معلومات العملاء الإضافية |
-| `ebaz_supplier` | البائعون مع حالة الموافقة |
-| `ebaz_shop` | المتاجر (متجر رئيسي واحد حالياً) |
-| `ebaz_producttype` | تصنيفات المنتجات |
-| `ebaz_product` | المنتجات الأساسية |
-| `ebaz_productimage` | صور المنتجات |
-| `ebaz_suppliedproduct` | ربط منتج-بائع مع سعر ومخزون |
-| `ebaz_shopproduct` | ربط منتج-متجر مع رؤية |
-| `ebaz_order` | الطلبات |
-| `ebaz_orderline` | تفاصيل سطور الطلبات |
+| `dzmart_app_customer` | معلومات العملاء الإضافية |
+| `dzmart_app_supplier` | البائعون مع حالة الموافقة |
+| `dzmart_app_shop` | المتاجر (متجر رئيسي واحد حالياً) |
+| `dzmart_app_producttype` | تصنيفات المنتجات |
+| `dzmart_app_product` | المنتجات الأساسية |
+| `dzmart_app_productimage` | صور المنتجات |
+| `dzmart_app_suppliedproduct` | ربط منتج-بائع مع سعر ومخزون |
+| `dzmart_app_shopproduct` | ربط منتج-متجر مع رؤية |
+| `dzmart_app_order` | الطلبات |
+| `dzmart_app_orderline` | تفاصيل سطور الطلبات |
 
 ---
 
@@ -171,19 +171,19 @@
 ## 📁 هيكل الملفات النهائي
 
 ```
-ebaz/
+dzmart/
 ├── 📄 ROADMAP.md              # هذا الملف
 ├── 📄 .env                    # متغيرات البيئة (PostgreSQL creds)
 ├── 📄 .env.example            # مثال
 ├── 📄 manage.py
 ├── 📄 requirements.txt
 │
-├── 📁 ebaz/                   # Django project config
+├── 📁 dzmart/                   # Django project config
 │   ├── settings.py
 │   ├── urls.py
 │   └── wsgi.py
 │
-├── 📁 ebaz_app/               # التطبيق الرئيسي
+├── 📁 dzmart_app/               # التطبيق الرئيسي
 │   ├── models.py              # جميع النماذج
 │   ├── admin.py
 │   ├── apps.py
@@ -194,7 +194,7 @@ ebaz/
 │       ├── urls.py
 │       └── auth_views.py      # [NEW] مصادقة JWT
 │
-└── 📁 ebaz-frontend/          # React App
+└── 📁 dzmart-frontend/          # React App
     ├── package.json
     ├── vite.config.ts
     └── src/

@@ -19,1029 +19,1029 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
-#: ebaz/admin.py:21 ebaz/admin.py:77 ebaz/admin.py:108 ebaz/admin.py:133
-#: ebaz_app/admin.py:62 ebaz_app/admin.py:142 ebaz_app/admin.py:182
-#: ebaz_app/admin.py:214
+#: dzmart/admin.py:21 dzmart/admin.py:77 dzmart/admin.py:108 dzmart/admin.py:133
+#: dzmart_app/admin.py:62 dzmart_app/admin.py:142 dzmart_app/admin.py:182
+#: dzmart_app/admin.py:214
 msgid "معلومات أساسية"
 msgstr ""
 
-#: ebaz/admin.py:24 ebaz/admin.py:114 ebaz_app/admin.py:65
-#: ebaz_app/admin.py:191 ebaz_app/admin.py:265 ebaz_app/models.py:122
-#: ebaz_app/models.py:437 ebaz_app/shop.py:35
+#: dzmart/admin.py:24 dzmart/admin.py:114 dzmart_app/admin.py:65
+#: dzmart_app/admin.py:191 dzmart_app/admin.py:265 dzmart_app/models.py:122
+#: dzmart_app/models.py:437 dzmart_app/shop.py:35
 msgid "الحالة"
 msgstr ""
 
-#: ebaz/admin.py:27 ebaz/admin.py:56 ebaz/admin.py:87 ebaz/admin.py:117
-#: ebaz/admin.py:142 ebaz_app/admin.py:68 ebaz_app/admin.py:108
-#: ebaz_app/admin.py:160 ebaz_app/admin.py:194 ebaz_app/admin.py:223
+#: dzmart/admin.py:27 dzmart/admin.py:56 dzmart/admin.py:87 dzmart/admin.py:117
+#: dzmart/admin.py:142 dzmart_app/admin.py:68 dzmart_app/admin.py:108
+#: dzmart_app/admin.py:160 dzmart_app/admin.py:194 dzmart_app/admin.py:223
 msgid "تواريخ"
 msgstr ""
 
-#: ebaz/admin.py:50 ebaz_app/admin.py:102
+#: dzmart/admin.py:50 dzmart_app/admin.py:102
 msgid "معلومات المتجر"
 msgstr ""
 
-#: ebaz/admin.py:53 ebaz/admin.py:80 ebaz_app/models.py:90
-#: ebaz_app/models.py:125 ebaz_app/models.py:184 ebaz_app/models.py:206
-#: ebaz_app/models.py:238 ebaz_app/models.py:512
+#: dzmart/admin.py:53 dzmart/admin.py:80 dzmart_app/models.py:90
+#: dzmart_app/models.py:125 dzmart_app/models.py:184 dzmart_app/models.py:206
+#: dzmart_app/models.py:238 dzmart_app/models.py:512
 msgid "الوصف"
 msgstr ""
 
-#: ebaz/admin.py:83
+#: dzmart/admin.py:83
 msgid "الأبعاد"
 msgstr ""
 
-#: ebaz/admin.py:111
+#: dzmart/admin.py:111
 msgid "المخزون والأسعار"
 msgstr ""
 
-#: ebaz/admin.py:136 ebaz_app/admin.py:105 ebaz_app/admin.py:145
-#: ebaz_app/admin.py:217
+#: dzmart/admin.py:136 dzmart_app/admin.py:105 dzmart_app/admin.py:145
+#: dzmart_app/admin.py:217
 msgid "الإعدادات"
 msgstr ""
 
-#: ebaz/admin.py:139 ebaz_app/admin.py:220
+#: dzmart/admin.py:139 dzmart_app/admin.py:220
 msgid "الأسعار والكمية"
 msgstr ""
 
-#: ebaz_app/admin.py:28
+#: dzmart_app/admin.py:28
 msgid "تعليق المستخدمين المحددين (إيقاف)"
 msgstr ""
 
-#: ebaz_app/admin.py:31
+#: dzmart_app/admin.py:31
 #, python-format
 msgid "تم تعليق %d مستخدم بنجاح."
 msgstr ""
 
-#: ebaz_app/admin.py:33
+#: dzmart_app/admin.py:33
 msgid "إعادة تفعيل المستخدمين المحددين"
 msgstr ""
 
-#: ebaz_app/admin.py:36
+#: dzmart_app/admin.py:36
 #, python-format
 msgid "تم تفعيل %d مستخدم بنجاح."
 msgstr ""
 
-#: ebaz_app/admin.py:51
+#: dzmart_app/admin.py:51
 msgid "تعليق البائعين المحددين (إيقاف)"
 msgstr ""
 
-#: ebaz_app/admin.py:54
+#: dzmart_app/admin.py:54
 #, python-format
 msgid "تم تعليق %d بائع بنجاح."
 msgstr ""
 
-#: ebaz_app/admin.py:56
+#: dzmart_app/admin.py:56
 msgid "إعادة تفعيل وموافقة البائعين المحددين"
 msgstr ""
 
-#: ebaz_app/admin.py:59
+#: dzmart_app/admin.py:59
 #, python-format
 msgid "تم تفعيل %d بائع بنجاح."
 msgstr ""
 
-#: ebaz_app/admin.py:148
+#: dzmart_app/admin.py:148
 msgid "الأبعاد والوزن"
 msgstr ""
 
-#: ebaz_app/admin.py:152
+#: dzmart_app/admin.py:152
 msgid "SEO"
 msgstr ""
 
-#: ebaz_app/admin.py:156
+#: dzmart_app/admin.py:156
 msgid "منتج متغير"
 msgstr ""
 
-#: ebaz_app/admin.py:185
+#: dzmart_app/admin.py:185
 msgid "المخزون"
 msgstr ""
 
-#: ebaz_app/admin.py:188
+#: dzmart_app/admin.py:188
 msgid "الأسعار"
 msgstr ""
 
-#: ebaz_app/admin.py:251
+#: dzmart_app/admin.py:251
 msgid "إخفاء شركات التوصيل المحددة عن البائعين"
 msgstr ""
 
-#: ebaz_app/admin.py:254
+#: dzmart_app/admin.py:254
 #, python-format
 msgid "تم إخفاء %d شركة توصيل بنجاح."
 msgstr ""
 
-#: ebaz_app/admin.py:256
+#: dzmart_app/admin.py:256
 msgid "إظهار شركات التوصيل المحددة للبائعين"
 msgstr ""
 
-#: ebaz_app/admin.py:259
+#: dzmart_app/admin.py:259
 #, python-format
 msgid "تم إظهار %d شركة توصيل بنجاح."
 msgstr ""
 
-#: ebaz_app/admin.py:262
+#: dzmart_app/admin.py:262
 msgid "معلومات الإضافة"
 msgstr ""
 
-#: ebaz_app/admin.py:289
+#: dzmart_app/admin.py:289
 msgid "معلومات الشحنة"
 msgstr ""
 
-#: ebaz_app/admin.py:292 ebaz_app/models.py:594
+#: dzmart_app/admin.py:292 dzmart_app/models.py:594
 msgid "استجابة API"
 msgstr ""
 
-#: ebaz_app/apps.py:12
-msgid "تطبيق ebaz"
+#: dzmart_app/apps.py:12
+msgid "تطبيق DZ MART"
 msgstr ""
 
-#: ebaz_app/models.py:17 ebaz_app/supplier.py:10
+#: dzmart_app/models.py:17 dzmart_app/supplier.py:10
 msgid "داخلي"
 msgstr ""
 
-#: ebaz_app/models.py:18 ebaz_app/supplier.py:11
+#: dzmart_app/models.py:18 dzmart_app/supplier.py:11
 msgid "خارجي"
 msgstr ""
 
-#: ebaz_app/models.py:22 ebaz_app/shop.py:10
+#: dzmart_app/models.py:22 dzmart_app/shop.py:10
 msgid "معطل"
 msgstr ""
 
-#: ebaz_app/models.py:23 ebaz_app/models.py:87 ebaz_app/models.py:336
-#: ebaz_app/models.py:518 ebaz_app/models.py:544 ebaz_app/shop.py:11
-#: ebaz_app/supplier.py:42
+#: dzmart_app/models.py:23 dzmart_app/models.py:87 dzmart_app/models.py:336
+#: dzmart_app/models.py:518 dzmart_app/models.py:544 dzmart_app/shop.py:11
+#: dzmart_app/supplier.py:42
 msgid "مفعل"
 msgstr ""
 
-#: ebaz_app/models.py:27 ebaz_app/product.py:10
+#: dzmart_app/models.py:27 dzmart_app/product.py:10
 msgid "عادي"
 msgstr ""
 
-#: ebaz_app/models.py:28
+#: dzmart_app/models.py:28
 msgid "متغير"
 msgstr ""
 
-#: ebaz_app/models.py:32 ebaz_app/product.py:18
+#: dzmart_app/models.py:32 dzmart_app/product.py:18
 msgid "غير قابل للشحن"
 msgstr ""
 
-#: ebaz_app/models.py:33 ebaz_app/product.py:19
+#: dzmart_app/models.py:33 dzmart_app/product.py:19
 msgid "قابل للشحن"
 msgstr ""
 
-#: ebaz_app/models.py:37
+#: dzmart_app/models.py:37
 msgid "مرئي دائماً"
 msgstr ""
 
-#: ebaz_app/models.py:38
+#: dzmart_app/models.py:38
 msgid "قابل للبحث فقط"
 msgstr ""
 
-#: ebaz_app/models.py:39
+#: dzmart_app/models.py:39
 msgid "مرئي في التصنيفات فقط"
 msgstr ""
 
-#: ebaz_app/models.py:40
+#: dzmart_app/models.py:40
 msgid "مخفي"
 msgstr ""
 
-#: ebaz_app/models.py:44
+#: dzmart_app/models.py:44
 msgid "في الانتظار"
 msgstr ""
 
-#: ebaz_app/models.py:45
+#: dzmart_app/models.py:45
 msgid "مؤكد"
 msgstr ""
 
-#: ebaz_app/models.py:46
+#: dzmart_app/models.py:46
 msgid "تم الشحن"
 msgstr ""
 
-#: ebaz_app/models.py:47
+#: dzmart_app/models.py:47
 msgid "تم التسليم"
 msgstr ""
 
-#: ebaz_app/models.py:48
+#: dzmart_app/models.py:48
 msgid "ملغي"
 msgstr ""
 
-#: ebaz_app/models.py:57 ebaz_app/models.py:79 ebaz_app/models.py:150
+#: dzmart_app/models.py:57 dzmart_app/models.py:79 dzmart_app/models.py:150
 msgid "المستخدم"
 msgstr ""
 
-#: ebaz_app/models.py:59 ebaz_app/models.py:91
+#: dzmart_app/models.py:59 dzmart_app/models.py:91
 msgid "رقم الهاتف"
 msgstr ""
 
-#: ebaz_app/models.py:60 ebaz_app/models.py:92
+#: dzmart_app/models.py:60 dzmart_app/models.py:92
 msgid "العنوان"
 msgstr ""
 
-#: ebaz_app/models.py:61 ebaz_app/models.py:441
+#: dzmart_app/models.py:61 dzmart_app/models.py:441
 msgid "المدينة"
 msgstr ""
 
-#: ebaz_app/models.py:62 ebaz_app/models.py:442
+#: dzmart_app/models.py:62 dzmart_app/models.py:442
 msgid "الولاية"
 msgstr ""
 
-#: ebaz_app/models.py:63 ebaz_app/models.py:97 ebaz_app/models.py:131
-#: ebaz_app/models.py:151 ebaz_app/models.py:167 ebaz_app/models.py:259
-#: ebaz_app/models.py:337 ebaz_app/models.py:399 ebaz_app/models.py:454
-#: ebaz_app/product.py:46 ebaz_app/shop.py:17 ebaz_app/shop_product.py:133
-#: ebaz_app/supplied_product.py:77 ebaz_app/supplier.py:17
+#: dzmart_app/models.py:63 dzmart_app/models.py:97 dzmart_app/models.py:131
+#: dzmart_app/models.py:151 dzmart_app/models.py:167 dzmart_app/models.py:259
+#: dzmart_app/models.py:337 dzmart_app/models.py:399 dzmart_app/models.py:454
+#: dzmart_app/product.py:46 dzmart_app/shop.py:17 dzmart_app/shop_product.py:133
+#: dzmart_app/supplied_product.py:77 dzmart_app/supplier.py:17
 msgid "تاريخ الإنشاء"
 msgstr ""
 
-#: ebaz_app/models.py:66
+#: dzmart_app/models.py:66
 msgid "عميل"
 msgstr ""
 
-#: ebaz_app/models.py:67
+#: dzmart_app/models.py:67
 msgid "عملاء"
 msgstr ""
 
-#: ebaz_app/models.py:81 ebaz_app/shop.py:22
+#: dzmart_app/models.py:81 dzmart_app/shop.py:22
 msgid "اسم المتجر"
 msgstr ""
 
-#: ebaz_app/models.py:85 ebaz_app/supplier.py:29
+#: dzmart_app/models.py:85 dzmart_app/supplier.py:29
 msgid "نوع البائع"
 msgstr ""
 
-#: ebaz_app/models.py:88 ebaz_app/models.py:166 ebaz_app/supplier.py:87
+#: dzmart_app/models.py:88 dzmart_app/models.py:166 dzmart_app/supplier.py:87
 msgid "موافق عليه"
 msgstr ""
 
-#: ebaz_app/models.py:89
+#: dzmart_app/models.py:89
 msgid "يدير المخزون"
 msgstr ""
 
-#: ebaz_app/models.py:95 ebaz_app/models.py:129 ebaz_app/models.py:515
+#: dzmart_app/models.py:95 dzmart_app/models.py:129 dzmart_app/models.py:515
 msgid "الشعار"
 msgstr ""
 
-#: ebaz_app/models.py:98 ebaz_app/models.py:132 ebaz_app/models.py:260
-#: ebaz_app/models.py:338 ebaz_app/models.py:400 ebaz_app/models.py:455
-#: ebaz_app/product.py:47 ebaz_app/shop.py:18 ebaz_app/supplier.py:18
+#: dzmart_app/models.py:98 dzmart_app/models.py:132 dzmart_app/models.py:260
+#: dzmart_app/models.py:338 dzmart_app/models.py:400 dzmart_app/models.py:455
+#: dzmart_app/product.py:47 dzmart_app/shop.py:18 dzmart_app/supplier.py:18
 msgid "تاريخ التعديل"
 msgstr ""
 
-#: ebaz_app/models.py:101 ebaz_app/supplier.py:68
+#: dzmart_app/models.py:101 dzmart_app/supplier.py:68
 msgid "بائع"
 msgstr ""
 
-#: ebaz_app/models.py:102 ebaz_app/supplier.py:69
+#: dzmart_app/models.py:102 dzmart_app/supplier.py:69
 msgid "بائعون"
 msgstr ""
 
-#: ebaz_app/models.py:117 ebaz_app/models.py:182 ebaz_app/models.py:205
-#: ebaz_app/models.py:218 ebaz_app/models.py:511
+#: dzmart_app/models.py:117 dzmart_app/models.py:182 dzmart_app/models.py:205
+#: dzmart_app/models.py:218 dzmart_app/models.py:511
 msgid "الاسم"
 msgstr ""
 
-#: ebaz_app/models.py:118 ebaz_app/shop.py:28
+#: dzmart_app/models.py:118 dzmart_app/shop.py:28
 msgid "الاسم العام"
 msgstr ""
 
-#: ebaz_app/models.py:124 ebaz_app/shop.py:48
+#: dzmart_app/models.py:124 dzmart_app/shop.py:48
 msgid "العملة"
 msgstr ""
 
-#: ebaz_app/models.py:126 ebaz_app/models.py:239
+#: dzmart_app/models.py:126 dzmart_app/models.py:239
 msgid "الوصف المختصر"
 msgstr ""
 
-#: ebaz_app/models.py:135 ebaz_app/shop.py:73
+#: dzmart_app/models.py:135 dzmart_app/shop.py:73
 msgid "متجر"
 msgstr ""
 
-#: ebaz_app/models.py:136 ebaz_app/shop.py:74
+#: dzmart_app/models.py:136 dzmart_app/shop.py:74
 msgid "متاجر"
 msgstr ""
 
-#: ebaz_app/models.py:149 ebaz_app/models.py:165 ebaz_app/models.py:369
-#: ebaz_app/models.py:427 ebaz_app/shop_product.py:23
+#: dzmart_app/models.py:149 dzmart_app/models.py:165 dzmart_app/models.py:369
+#: dzmart_app/models.py:427 dzmart_app/shop_product.py:23
 msgid "المتجر"
 msgstr ""
 
-#: ebaz_app/models.py:154
+#: dzmart_app/models.py:154
 msgid "موظف متجر"
 msgstr ""
 
-#: ebaz_app/models.py:155 ebaz_app/shop.py:87
+#: dzmart_app/models.py:155 dzmart_app/shop.py:87
 msgid "موظفو المتجر"
 msgstr ""
 
-#: ebaz_app/models.py:164 ebaz_app/models.py:317 ebaz_app/models.py:482
-#: ebaz_app/models.py:537 ebaz_app/supplied_product.py:15
+#: dzmart_app/models.py:164 dzmart_app/models.py:317 dzmart_app/models.py:482
+#: dzmart_app/models.py:537 dzmart_app/supplied_product.py:15
 msgid "البائع"
 msgstr ""
 
-#: ebaz_app/models.py:170 ebaz_app/supplier.py:93
+#: dzmart_app/models.py:170 dzmart_app/supplier.py:93
 msgid "بائع المتجر"
 msgstr ""
 
-#: ebaz_app/models.py:171
+#: dzmart_app/models.py:171
 msgid "بائعو المتاجر"
 msgstr ""
 
-#: ebaz_app/models.py:183 ebaz_app/models.py:256 ebaz_app/product.py:174
-#: ebaz_app/supplier.py:58
+#: dzmart_app/models.py:183 dzmart_app/models.py:256 dzmart_app/product.py:174
+#: dzmart_app/supplier.py:58
 msgid "الرابط"
 msgstr ""
 
-#: ebaz_app/models.py:187
+#: dzmart_app/models.py:187
 msgid "التصنيف الأب"
 msgstr ""
 
-#: ebaz_app/models.py:191 ebaz_app/models.py:289
+#: dzmart_app/models.py:191 dzmart_app/models.py:289
 msgid "الصورة"
 msgstr ""
 
-#: ebaz_app/models.py:195
+#: dzmart_app/models.py:195
 msgid "تصنيف"
 msgstr ""
 
-#: ebaz_app/models.py:196
+#: dzmart_app/models.py:196
 msgid "تصنيفات"
 msgstr ""
 
-#: ebaz_app/models.py:209 ebaz_app/models.py:226 ebaz_app/product.py:36
-#: ebaz_app/product.py:79
+#: dzmart_app/models.py:209 dzmart_app/models.py:226 dzmart_app/product.py:36
+#: dzmart_app/product.py:79
 msgid "نوع المنتج"
 msgstr ""
 
-#: ebaz_app/models.py:210 ebaz_app/product.py:37
+#: dzmart_app/models.py:210 dzmart_app/product.py:37
 msgid "أنواع المنتجات"
 msgstr ""
 
-#: ebaz_app/models.py:219 ebaz_app/models.py:323
+#: dzmart_app/models.py:219 dzmart_app/models.py:323
 msgid "رمز المخزون"
 msgstr ""
 
-#: ebaz_app/models.py:222
+#: dzmart_app/models.py:222
 msgid "التصنيف"
 msgstr ""
 
-#: ebaz_app/models.py:231
+#: dzmart_app/models.py:231
 msgid "وضع المنتج"
 msgstr ""
 
-#: ebaz_app/models.py:236 ebaz_app/product.py:69
+#: dzmart_app/models.py:236 dzmart_app/product.py:69
 msgid "وضع الشحن"
 msgstr ""
 
-#: ebaz_app/models.py:244
+#: dzmart_app/models.py:244
 msgid "المنتج الأب"
 msgstr ""
 
-#: ebaz_app/models.py:246
+#: dzmart_app/models.py:246
 msgid "خصائص التغيير (اللون، المقاس...)"
 msgstr ""
 
-#: ebaz_app/models.py:249
+#: dzmart_app/models.py:249
 msgid "العرض (سم)"
 msgstr ""
 
-#: ebaz_app/models.py:250
+#: dzmart_app/models.py:250
 msgid "الارتفاع (سم)"
 msgstr ""
 
-#: ebaz_app/models.py:251
+#: dzmart_app/models.py:251
 msgid "العمق (سم)"
 msgstr ""
 
-#: ebaz_app/models.py:252
+#: dzmart_app/models.py:252
 msgid "الوزن الصافي (كغ)"
 msgstr ""
 
-#: ebaz_app/models.py:253
+#: dzmart_app/models.py:253
 msgid "الوزن الإجمالي (كغ)"
 msgstr ""
 
-#: ebaz_app/models.py:257 ebaz_app/product.py:183
+#: dzmart_app/models.py:257 dzmart_app/product.py:183
 msgid "الكلمات المفتاحية"
 msgstr ""
 
-#: ebaz_app/models.py:263 ebaz_app/product.py:188
+#: dzmart_app/models.py:263 dzmart_app/product.py:188
 msgid "منتج"
 msgstr ""
 
-#: ebaz_app/models.py:264 ebaz_app/product.py:189
+#: dzmart_app/models.py:264 dzmart_app/product.py:189
 msgid "منتجات"
 msgstr ""
 
-#: ebaz_app/models.py:287 ebaz_app/models.py:321 ebaz_app/models.py:373
-#: ebaz_app/models.py:478 ebaz_app/shop_product.py:30
-#: ebaz_app/supplied_product.py:22
+#: dzmart_app/models.py:287 dzmart_app/models.py:321 dzmart_app/models.py:373
+#: dzmart_app/models.py:478 dzmart_app/shop_product.py:30
+#: dzmart_app/supplied_product.py:22
 msgid "المنتج"
 msgstr ""
 
-#: ebaz_app/models.py:290
+#: dzmart_app/models.py:290
 msgid "النص البديل"
 msgstr ""
 
-#: ebaz_app/models.py:291
+#: dzmart_app/models.py:291
 msgid "صورة رئيسية"
 msgstr ""
 
-#: ebaz_app/models.py:292
+#: dzmart_app/models.py:292
 msgid "ترتيب العرض"
 msgstr ""
 
-#: ebaz_app/models.py:295
+#: dzmart_app/models.py:295
 msgid "صورة منتج"
 msgstr ""
 
-#: ebaz_app/models.py:296
+#: dzmart_app/models.py:296
 msgid "صور المنتجات"
 msgstr ""
 
-#: ebaz_app/models.py:324 ebaz_app/supplied_product.py:35
+#: dzmart_app/models.py:324 dzmart_app/supplied_product.py:35
 msgid "حد التنبيه"
 msgstr ""
 
-#: ebaz_app/models.py:325
+#: dzmart_app/models.py:325
 msgid "المخزون الفعلي"
 msgstr ""
 
-#: ebaz_app/models.py:326
+#: dzmart_app/models.py:326
 msgid "المخزون المتاح"
 msgstr ""
 
-#: ebaz_app/models.py:329 ebaz_app/supplied_product.py:58
+#: dzmart_app/models.py:329 dzmart_app/supplied_product.py:58
 msgid "سعر التكلفة"
 msgstr ""
 
-#: ebaz_app/models.py:334 ebaz_app/supplied_product.py:67
+#: dzmart_app/models.py:334 dzmart_app/supplied_product.py:67
 msgid "سعر البيع"
 msgstr ""
 
-#: ebaz_app/models.py:341 ebaz_app/supplied_product.py:82
+#: dzmart_app/models.py:341 dzmart_app/supplied_product.py:82
 msgid "منتج مزود"
 msgstr ""
 
-#: ebaz_app/models.py:342
+#: dzmart_app/models.py:342
 msgid "منتجات مزودة"
 msgstr ""
 
-#: ebaz_app/models.py:378 ebaz_app/shop_product.py:45
+#: dzmart_app/models.py:378 dzmart_app/shop_product.py:45
 msgid "الرؤية"
 msgstr ""
 
-#: ebaz_app/models.py:380 ebaz_app/shop_product.py:52
+#: dzmart_app/models.py:380 dzmart_app/shop_product.py:52
 msgid "قابل للشراء"
 msgstr ""
 
-#: ebaz_app/models.py:383 ebaz_app/shop_product.py:37
+#: dzmart_app/models.py:383 dzmart_app/shop_product.py:37
 msgid "البائعون"
 msgstr ""
 
-#: ebaz_app/models.py:389 ebaz_app/shop_product.py:89
+#: dzmart_app/models.py:389 dzmart_app/shop_product.py:89
 msgid "السعر الافتراضي"
 msgstr ""
 
-#: ebaz_app/models.py:393 ebaz_app/shop_product.py:98
+#: dzmart_app/models.py:393 dzmart_app/shop_product.py:98
 msgid "الحد الأدنى للسعر"
 msgstr ""
 
-#: ebaz_app/models.py:396 ebaz_app/shop_product.py:72
+#: dzmart_app/models.py:396 dzmart_app/shop_product.py:72
 msgid "الحد الأدنى لكمية الشراء"
 msgstr ""
 
-#: ebaz_app/models.py:403
+#: dzmart_app/models.py:403
 msgid "منتج في المتجر"
 msgstr ""
 
-#: ebaz_app/models.py:404 ebaz_app/shop_product.py:139
+#: dzmart_app/models.py:404 dzmart_app/shop_product.py:139
 msgid "منتجات المتجر"
 msgstr ""
 
-#: ebaz_app/models.py:431
+#: dzmart_app/models.py:431
 msgid "العميل"
 msgstr ""
 
-#: ebaz_app/models.py:440
+#: dzmart_app/models.py:440
 msgid "عنوان التوصيل"
 msgstr ""
 
-#: ebaz_app/models.py:443
+#: dzmart_app/models.py:443
 msgid "هاتف التوصيل"
 msgstr ""
 
-#: ebaz_app/models.py:448
+#: dzmart_app/models.py:448
 msgid "إجمالي السعر"
 msgstr ""
 
-#: ebaz_app/models.py:452
+#: dzmart_app/models.py:452
 msgid "ملاحظات العميل"
 msgstr ""
 
-#: ebaz_app/models.py:458
+#: dzmart_app/models.py:458
 msgid "طلب"
 msgstr ""
 
-#: ebaz_app/models.py:459
+#: dzmart_app/models.py:459
 msgid "طلبات"
 msgstr ""
 
-#: ebaz_app/models.py:474 ebaz_app/models.py:568
+#: dzmart_app/models.py:474 dzmart_app/models.py:568
 msgid "الطلب"
 msgstr ""
 
-#: ebaz_app/models.py:484
+#: dzmart_app/models.py:484
 msgid "الكمية"
 msgstr ""
 
-#: ebaz_app/models.py:487
+#: dzmart_app/models.py:487
 msgid "سعر الوحدة"
 msgstr ""
 
-#: ebaz_app/models.py:491
+#: dzmart_app/models.py:491
 msgid "سطر الطلب"
 msgstr ""
 
-#: ebaz_app/models.py:492
+#: dzmart_app/models.py:492
 msgid "سطور الطلبات"
 msgstr ""
 
-#: ebaz_app/models.py:508
+#: dzmart_app/models.py:508
 msgid "معرف الإضافة"
 msgstr ""
 
-#: ebaz_app/models.py:509
+#: dzmart_app/models.py:509
 msgid "يجب أن يطابق provider_id في الكود"
 msgstr ""
 
-#: ebaz_app/models.py:519
+#: dzmart_app/models.py:519
 msgid "إذا كان مفعلاً يمكن للبائعين رؤيته وتفعيله"
 msgstr ""
 
-#: ebaz_app/models.py:524
+#: dzmart_app/models.py:524
 msgid "شركة توصيل"
 msgstr ""
 
-#: ebaz_app/models.py:525
+#: dzmart_app/models.py:525
 msgid "شركات التوصيل"
 msgstr ""
 
-#: ebaz_app/models.py:542 ebaz_app/models.py:572
+#: dzmart_app/models.py:542 dzmart_app/models.py:572
 msgid "شركة التوصيل"
 msgstr ""
 
-#: ebaz_app/models.py:548
+#: dzmart_app/models.py:548
 msgid "بيانات الاعتماد"
 msgstr ""
 
-#: ebaz_app/models.py:549
+#: dzmart_app/models.py:549
 msgid "يُخزّن JSON يحتوي على token/key وما شابهها"
 msgstr ""
 
-#: ebaz_app/models.py:555
+#: dzmart_app/models.py:555
 msgid "إعداد توصيل البائع"
 msgstr ""
 
-#: ebaz_app/models.py:556
+#: dzmart_app/models.py:556
 msgid "إعدادات توصيل البائعين"
 msgstr ""
 
-#: ebaz_app/models.py:576
+#: dzmart_app/models.py:576
 msgid "منزلي"
 msgstr ""
 
-#: ebaz_app/models.py:576
+#: dzmart_app/models.py:576
 msgid "مكتب"
 msgstr ""
 
-#: ebaz_app/models.py:578
+#: dzmart_app/models.py:578
 msgid "نوع التوصيل"
 msgstr ""
 
-#: ebaz_app/models.py:582
+#: dzmart_app/models.py:582
 msgid "رقم التتبع"
 msgstr ""
 
-#: ebaz_app/models.py:586
+#: dzmart_app/models.py:586
 msgid "تكلفة الشحن"
 msgstr ""
 
-#: ebaz_app/models.py:590
+#: dzmart_app/models.py:590
 msgid "حالة الشحنة"
 msgstr ""
 
-#: ebaz_app/models.py:600
+#: dzmart_app/models.py:600
 msgid "شحنة"
 msgstr ""
 
-#: ebaz_app/models.py:601
+#: dzmart_app/models.py:601
 msgid "شحنات"
 msgstr ""
 
-#: ebaz_app/product.py:11
+#: dzmart_app/product.py:11
 msgid "حزمة رئيسية"
 msgstr ""
 
-#: ebaz_app/product.py:12
+#: dzmart_app/product.py:12
 msgid "تغيير بسيط رئيسي"
 msgstr ""
 
-#: ebaz_app/product.py:13
+#: dzmart_app/product.py:13
 msgid "تغيير متغير رئيسي"
 msgstr ""
 
-#: ebaz_app/product.py:14
+#: dzmart_app/product.py:14
 msgid "تغيير فرعي"
 msgstr ""
 
-#: ebaz_app/product.py:26
+#: dzmart_app/product.py:26
 msgid "اسم النوع"
 msgstr ""
 
-#: ebaz_app/product.py:27
+#: dzmart_app/product.py:27
 msgid "أدخل اسمًا وصفيًا لنوع منتجك."
 msgstr ""
 
-#: ebaz_app/product.py:32
+#: dzmart_app/product.py:32
 msgid "وصف النوع"
 msgstr ""
 
-#: ebaz_app/product.py:48 ebaz_app/supplier.py:65
+#: dzmart_app/product.py:48 dzmart_app/supplier.py:65
 msgid "محذوف"
 msgstr ""
 
-#: ebaz_app/product.py:54
+#: dzmart_app/product.py:54
 msgid "الوضع"
 msgstr ""
 
-#: ebaz_app/product.py:63
+#: dzmart_app/product.py:63
 msgid "أصل التغيير"
 msgstr ""
 
-#: ebaz_app/product.py:70
+#: dzmart_app/product.py:70
 msgid "اضبط على 'قابل للشحن' إذا كان المنتج يتطلب الشحن."
 msgstr ""
 
-#: ebaz_app/product.py:81
+#: dzmart_app/product.py:81
 msgid "حدد نوع المنتج لمنتجك."
 msgstr ""
 
-#: ebaz_app/product.py:87
+#: dzmart_app/product.py:87
 msgid "SKU"
 msgstr ""
 
-#: ebaz_app/product.py:89
+#: dzmart_app/product.py:89
 msgid "أدخل رقم SKU (وحدة حفظ المخزون) لمنتجك."
 msgstr ""
 
-#: ebaz_app/product.py:95
+#: dzmart_app/product.py:95
 msgid "GTIN"
 msgstr ""
 
-#: ebaz_app/product.py:96
+#: dzmart_app/product.py:96
 msgid "يمكنك إدخال رقم GTIN."
 msgstr ""
 
-#: ebaz_app/product.py:102
+#: dzmart_app/product.py:102
 msgid "الباركود"
 msgstr ""
 
-#: ebaz_app/product.py:103
+#: dzmart_app/product.py:103
 msgid "يمكنك إدخال رقم الباركود للمنتج."
 msgstr ""
 
-#: ebaz_app/product.py:112
+#: dzmart_app/product.py:112
 msgid "العرض"
 msgstr ""
 
-#: ebaz_app/product.py:113
+#: dzmart_app/product.py:113
 msgid "اضبط عرض منتجك أو عبوة منتجك."
 msgstr ""
 
-#: ebaz_app/product.py:121
+#: dzmart_app/product.py:121
 msgid "الارتفاع"
 msgstr ""
 
-#: ebaz_app/product.py:122
+#: dzmart_app/product.py:122
 msgid "اضبط ارتفاع منتجك أو عبوة منتجك."
 msgstr ""
 
-#: ebaz_app/product.py:130
+#: dzmart_app/product.py:130
 msgid "العمق"
 msgstr ""
 
-#: ebaz_app/product.py:131
+#: dzmart_app/product.py:131
 msgid "اضبط عمق أو طول منتجك أو عبوة منتجك."
 msgstr ""
 
-#: ebaz_app/product.py:139
+#: dzmart_app/product.py:139
 msgid "الوزن الصافي"
 msgstr ""
 
-#: ebaz_app/product.py:140
+#: dzmart_app/product.py:140
 msgid "اضبط الوزن المقاس لمنتجك بدون عبوته."
 msgstr ""
 
-#: ebaz_app/product.py:148
+#: dzmart_app/product.py:148
 msgid "الوزن الإجمالي"
 msgstr ""
 
-#: ebaz_app/product.py:149
+#: dzmart_app/product.py:149
 msgid "اضبط الوزن الإجمالي المقاس لمنتجك مع عبوته."
 msgstr ""
 
-#: ebaz_app/product.py:155
+#: dzmart_app/product.py:155
 msgid "اسم المنتج"
 msgstr ""
 
-#: ebaz_app/product.py:157
+#: dzmart_app/product.py:157
 msgid "أدخل اسمًا وصفيًا لمنتجك."
 msgstr ""
 
-#: ebaz_app/product.py:162
+#: dzmart_app/product.py:162
 msgid "وصف المنتج"
 msgstr ""
 
-#: ebaz_app/product.py:163
+#: dzmart_app/product.py:163
 msgid "لجعل منتجك مميزًا، أعطه وصفًا رائعًا."
 msgstr ""
 
-#: ebaz_app/product.py:169 ebaz_app/shop.py:61
+#: dzmart_app/product.py:169 dzmart_app/shop.py:61
 msgid "وصف قصير"
 msgstr ""
 
-#: ebaz_app/product.py:170
+#: dzmart_app/product.py:170
 msgid "أدخل وصفًا قصيرًا لمنتجك."
 msgstr ""
 
-#: ebaz_app/product.py:178
+#: dzmart_app/product.py:178
 msgid "أدخِل رابطًا صديقًا لمحركات البحث لمنتجك."
 msgstr ""
 
-#: ebaz_app/product.py:184
+#: dzmart_app/product.py:184
 msgid "يمكنك إدخال الكلمات المفتاحية التي تصف منتجك."
 msgstr ""
 
-#: ebaz_app/shop.py:23
+#: dzmart_app/shop.py:23
 msgid "اسم المتجر. يتم عرض هذا الاسم في لوحة التحكم."
 msgstr ""
 
-#: ebaz_app/shop.py:29
+#: dzmart_app/shop.py:29
 msgid ""
 "اسم المتجر العام. يتم عرض هذا الاسم في واجهة المتجر وفي مراسلات العملاء."
 msgstr ""
 
-#: ebaz_app/shop.py:36
+#: dzmart_app/shop.py:36
 msgid "حالة المتجر الخاصة بك. عطّل المتجر إذا لم يعد قيد الاستخدام."
 msgstr ""
 
-#: ebaz_app/shop.py:40
+#: dzmart_app/shop.py:40
 msgid "وضع الصيانة"
 msgstr ""
 
-#: ebaz_app/shop.py:42
+#: dzmart_app/shop.py:42
 msgid "فعّل هذا إذا كنت تريد جعل متجرك غير متاح للزوار مؤقتاً أثناء الصيانة."
 msgstr ""
 
-#: ebaz_app/shop.py:49
+#: dzmart_app/shop.py:49
 msgid "عملة المتجر الأساسية. هذه هي العملة المستخدمة عند بيع المنتجات."
 msgstr ""
 
-#: ebaz_app/shop.py:54
+#: dzmart_app/shop.py:54
 msgid "وصف المتجر"
 msgstr ""
 
-#: ebaz_app/shop.py:55
+#: dzmart_app/shop.py:55
 msgid "لجعل متجرك مميزاً، أعطه وصفاً رائعاً."
 msgstr ""
 
-#: ebaz_app/shop.py:62
+#: dzmart_app/shop.py:62
 msgid "أدخل وصفاً قصيراً لمتجرك."
 msgstr ""
 
-#: ebaz_app/shop.py:68
+#: dzmart_app/shop.py:68
 msgid "رسالة الصيانة"
 msgstr ""
 
-#: ebaz_app/shop.py:69
+#: dzmart_app/shop.py:69
 msgid "الرسالة التي سيتم عرضها للعملاء أثناء وضع الصيانة."
 msgstr ""
 
-#: ebaz_app/shop.py:86
+#: dzmart_app/shop.py:86
 msgid "موظف المتجر"
 msgstr ""
 
-#: ebaz_app/shop_product.py:10
+#: dzmart_app/shop_product.py:10
 msgid "غير مرئي"
 msgstr ""
 
-#: ebaz_app/shop_product.py:11
+#: dzmart_app/shop_product.py:11
 msgid "قابل للبحث"
 msgstr ""
 
-#: ebaz_app/shop_product.py:12
+#: dzmart_app/shop_product.py:12
 msgid "مدرج"
 msgstr ""
 
-#: ebaz_app/shop_product.py:13
+#: dzmart_app/shop_product.py:13
 msgid "مرئي دائمًا"
 msgstr ""
 
-#: ebaz_app/shop_product.py:38
+#: dzmart_app/shop_product.py:38
 msgid "قائمة البائعين لهذا المنتج في هذا المتجر."
 msgstr ""
 
-#: ebaz_app/shop_product.py:46
+#: dzmart_app/shop_product.py:46
 msgid "اختر كيف تريد أن يرى العملاء منتجك ويجده."
 msgstr ""
 
-#: ebaz_app/shop_product.py:53
+#: dzmart_app/shop_product.py:53
 msgid "هل هذا المنتج قابل للشراء في هذا المتجر؟"
 msgstr ""
 
-#: ebaz_app/shop_product.py:60
+#: dzmart_app/shop_product.py:60
 msgid "الحد الأقصى للطلبات المعلقة"
 msgstr ""
 
-#: ebaz_app/shop_product.py:61
+#: dzmart_app/shop_product.py:61
 msgid "عدد الوحدات التي يمكن شراؤها بعد نفاد المنتج من المخزون."
 msgstr ""
 
-#: ebaz_app/shop_product.py:66
+#: dzmart_app/shop_product.py:66
 msgid "مضاعفة الشراء"
 msgstr ""
 
-#: ebaz_app/shop_product.py:67
+#: dzmart_app/shop_product.py:67
 msgid "اضبط هذا على غير 0 إذا كان المنتج يحتاج إلى الشراء بمضاعفات."
 msgstr ""
 
-#: ebaz_app/shop_product.py:73
+#: dzmart_app/shop_product.py:73
 msgid "اضبط الحد الأدنى من المنتجات التي تحتاج إلى طلبها للشراء."
 msgstr ""
 
-#: ebaz_app/shop_product.py:77
+#: dzmart_app/shop_product.py:77
 msgid "متاح حتى"
 msgstr ""
 
-#: ebaz_app/shop_product.py:80
+#: dzmart_app/shop_product.py:80
 msgid "بعد هذا التاريخ سيكون هذا المنتج غير مرئي في واجهة المتجر."
 msgstr ""
 
-#: ebaz_app/shop_product.py:90
+#: dzmart_app/shop_product.py:90
 msgid "هذا هو السعر الأساسي الافتراضي للمنتج."
 msgstr ""
 
-#: ebaz_app/shop_product.py:99
+#: dzmart_app/shop_product.py:99
 msgid "هذا هو الحد الأدنى للسعر الذي لا يمكن أن ينخفض عنه المنتج."
 msgstr ""
 
-#: ebaz_app/shop_product.py:107
+#: dzmart_app/shop_product.py:107
 msgid "اسم المنتج في المتجر"
 msgstr ""
 
-#: ebaz_app/shop_product.py:108
+#: dzmart_app/shop_product.py:108
 msgid ""
 "اسم المنتج الخاص بهذا المتجر (يمكن تركه فارغاً لاستخدام الاسم الافتراضي)."
 msgstr ""
 
-#: ebaz_app/shop_product.py:114
+#: dzmart_app/shop_product.py:114
 msgid "وصف المنتج في المتجر"
 msgstr ""
 
-#: ebaz_app/shop_product.py:115
+#: dzmart_app/shop_product.py:115
 msgid ""
 "وصف المنتج الخاص بهذا المتجر (يمكن تركه فارغاً لاستخدام الوصف الافتراضي)."
 msgstr ""
 
-#: ebaz_app/shop_product.py:122
+#: dzmart_app/shop_product.py:122
 msgid "وصف قصير في المتجر"
 msgstr ""
 
-#: ebaz_app/shop_product.py:123
+#: dzmart_app/shop_product.py:123
 msgid "وصف قصير خاص بالمتجر."
 msgstr ""
 
-#: ebaz_app/shop_product.py:129
+#: dzmart_app/shop_product.py:129
 msgid "نص الحالة"
 msgstr ""
 
-#: ebaz_app/shop_product.py:130
+#: dzmart_app/shop_product.py:130
 msgid "هذا النص سيتم عرضه إلى جانب المنتج في المتجر."
 msgstr ""
 
-#: ebaz_app/shop_product.py:134 ebaz_app/supplied_product.py:78
+#: dzmart_app/shop_product.py:134 dzmart_app/supplied_product.py:78
 msgid "تاريخ التحديث"
 msgstr ""
 
-#: ebaz_app/shop_product.py:138
+#: dzmart_app/shop_product.py:138
 msgid "منتج المتجر"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:29
+#: dzmart_app/supplied_product.py:29
 msgid "SKU خاص بالبائع"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:30
+#: dzmart_app/supplied_product.py:30
 msgid "كود المنتج الخاص بالبائع (قد يختلف عن SKU الرئيسي)"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:36
+#: dzmart_app/supplied_product.py:36
 msgid "عند الوصول إلى هذا الرقم سيتم إرسال تنبيه بانخفاض المخزون"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:42
+#: dzmart_app/supplied_product.py:42
 msgid "عدد المخزون الفعلي"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:43
+#: dzmart_app/supplied_product.py:43
 msgid "العدد الفعلي للقطع في المخزون"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:49
+#: dzmart_app/supplied_product.py:49
 msgid "عدد المخزون المنطقي"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:50
+#: dzmart_app/supplied_product.py:50
 msgid "العدد المنطقي المتاح للبيع (بعد طرح الطلبات الغير مكتملة)"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:59
+#: dzmart_app/supplied_product.py:59
 msgid "سعر تكلفة المنتج للبائع"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:68
+#: dzmart_app/supplied_product.py:68
 msgid "سعر بيع المنتج للعملاء"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:73
+#: dzmart_app/supplied_product.py:73
 msgid "نشط"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:74
+#: dzmart_app/supplied_product.py:74
 msgid "هل هذا المنتج نشط لهذا البائع؟"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:83
+#: dzmart_app/supplied_product.py:83
 msgid "منتجات المزودين"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:97
+#: dzmart_app/supplied_product.py:97
 msgid "غير متوفر"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:99
+#: dzmart_app/supplied_product.py:99
 msgid "منخفض"
 msgstr ""
 
-#: ebaz_app/supplied_product.py:101
+#: dzmart_app/supplied_product.py:101
 msgid "متوفر"
 msgstr ""
 
-#: ebaz_app/supplier.py:21
+#: dzmart_app/supplier.py:21
 msgid "اسم البائع"
 msgstr ""
 
-#: ebaz_app/supplier.py:24
+#: dzmart_app/supplier.py:24
 msgid "اسم بائع المنتجات. يمكن للبائعين إدارة مخزون المنتجات."
 msgstr ""
 
-#: ebaz_app/supplier.py:31
+#: dzmart_app/supplier.py:31
 msgid ""
 "نوع البائع يشير إلى ما إذا كانت المنتجات تورد من خلال بائع داخلي أو خارجي."
 msgstr ""
 
-#: ebaz_app/supplier.py:35
+#: dzmart_app/supplier.py:35
 msgid "إدارة المخزون"
 msgstr ""
 
-#: ebaz_app/supplier.py:37
+#: dzmart_app/supplier.py:37
 msgid "فعّل هذا إذا كان هذا البائع سيدير مخزون المنتجات."
 msgstr ""
 
-#: ebaz_app/supplier.py:43
+#: dzmart_app/supplier.py:43
 msgid "يشير إلى ما إذا كان هذا البائع مفعلاً حالياً."
 msgstr ""
 
-#: ebaz_app/supplier.py:48
+#: dzmart_app/supplier.py:48
 msgid "موافقة المشرف"
 msgstr ""
 
-#: ebaz_app/supplier.py:49
+#: dzmart_app/supplier.py:49
 msgid "يشير إلى ما إذا كان هذا البائع موافقاً عليه من قبل المشرف."
 msgstr ""
 
-#: ebaz_app/supplier.py:54
+#: dzmart_app/supplier.py:54
 msgid "وصف البائع"
 msgstr ""
 
-#: ebaz_app/supplier.py:62
+#: dzmart_app/supplier.py:62
 msgid "رابط صديق لمحركات البحث يستخدم في عنوان URL."
 msgstr ""
 
-#: ebaz_app/supplier.py:88
+#: dzmart_app/supplier.py:88
 msgid "يشير إلى ما إذا كان هذا البائع موافقاً عليه حالياً للعمل في هذا المتجر."
 msgstr ""
 
-#: ebaz_app/supplier.py:94
+#: dzmart_app/supplier.py:94
 msgid "بائعو المتجر"
 msgstr ""
 

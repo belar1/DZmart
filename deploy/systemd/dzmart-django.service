@@ -1,0 +1,13 @@
+[Unit]
+Description=DZ MART Django dev server (port 8000)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/hakim/Documents/augment-projects/dzmart
+ExecStart=/usr/bin/python3 /home/hakim/Documents/augment-projects/dzmart/manage.py runserver 0.0.0.0:8000 --noreload
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

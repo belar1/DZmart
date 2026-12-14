@@ -84,7 +84,7 @@ ORDER BY code;
 // الباقي 54 ولاية مدعومة من 58
 ```
 
-### في Ebaz (إذا كانت قاعدة البيانات 69):
+### في DZ MART (إذا كانت قاعدة البيانات 69):
 ```python
 # مخاطر حقيقية:
 # 1. طلب من "ولاية كود 65" → يفشل في API التوصيل
@@ -99,7 +99,7 @@ ORDER BY code;
 ```bash
 # في Django shell
 python manage.py shell -c "
-from ebaz_app.models import Wilaya
+from dzmart_app.models import Wilaya
 from django.db.models import Count
 
 print('Total:', Wilaya.objects.count())
@@ -124,7 +124,7 @@ print('Duplicates:', list(Wilaya.objects.values('code').annotate(c=Count('id')).
 
 ## 7. الخلاصة
 
-| المعيار | الواقع الرسمي | CodFlow | Ebaz (قاعدة البيانات الحالية) |
+| المعيار | الواقع الرسمي | CodFlow | DZ MART (قاعدة البيانات الحالية) |
 |---------|-------------|---------|----------------------------|
 | **عدد الولايات** | **58** (مرسوم 19-301) | ✅ 58 | ❌ **69 (خاطئ)** |
 | **المصدر** | الجريدة الرسمية 78/2019 | موثق | غير موثق |
@@ -138,7 +138,7 @@ print('Duplicates:', list(Wilaya.objects.values('code').annotate(c=Count('id')).
 ```bash
 # 1. تدقيق فوري
 python manage.py shell -c "
-from ebaz_app.models import Wilaya
+from dzmart_app.models import Wilaya
 from django.db.models import Count
 print('Total:', Wilaya.objects.count())
 print('>58:', list(Wilaya.objects.filter(code__gt=58).values('code','name')))
@@ -162,5 +162,5 @@ class Wilaya(models.Model):
 
 **مكتوب:** مساعد الذكاء الاصطناعي  
 **تاريخ:** 2025  
-**للاطلاع:** فريق الهندسة — Ebaz  
+**للاطلاع:** فريق الهندسة — DZ MART
 **الحالة:** مفتوح للمراجعة والتحقق

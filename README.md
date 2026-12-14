@@ -1,4 +1,4 @@
-# مشروع ebaz - متجر متعدد البائعين
+# مشروع DZ MART - متجر متعدد البائعين
 
 متجر إلكتروني جزائري متعدد البائعين مبني على Django
 
@@ -22,9 +22,9 @@
 
 1. **استخراج الملفات:**
 ```bash
-cd ebaz
-chmod +x setup_ebaz.sh
-./setup_ebaz.sh
+cd dzmart
+chmod +x setup_dzmart.sh
+./setup_dzmart.sh
 ```
 
 2. **تفعيل البيئة الافتراضية:**
@@ -46,37 +46,37 @@ python manage.py runserver
 ### إنشاء بيانات تجريبية
 ```bash
 python manage.py shell
->>> from ebaz_app.models import *
->>> from ebaz_app.examples import create_sample_data
+>>> from dzmart_app.models import *
+>>> from dzmart_app.examples import create_sample_data
 >>> data = create_sample_data()
 ```
 
 ### عرض إدارة البائعين
 ```bash
 python manage.py shell
->>> from ebaz_app.examples import demo_supplier_management
+>>> from dzmart_app.examples import demo_supplier_management
 >>> demo_supplier_management()
 ```
 
 ### عرض إدارة المخزون
 ```bash
 python manage.py shell
->>> from ebaz_app.examples import demo_stock_management
+>>> from dzmart_app.examples import demo_stock_management
 >>> demo_stock_management()
 ```
 
 ## هيكل المشروع
 
 ```
-ebaz/
-├── ebaz_app/               # تطبيق Django الرئيسي
+dzmart/
+├── dzmart_app/               # تطبيق Django الرئيسي
 │   ├── models.py           # نماذج قاعدة البيانات
 │   ├── admin.py            # لوحة الإدارة
 │   ├── examples.py         # أمثلة الاستخدام
 │   └── migrations/         # ترحيلات قاعدة البيانات
-├── ebaz_settings.py        # إعدادات متعدد البائعين
+├── dzmart_settings.py        # إعدادات متعدد البائعين
 ├── requirements.txt        # المتطلبات
-└── setup_ebaz.sh          # سكريبت التثبيت
+└── setup_dzmart.sh          # سكريبت التثبيت
 ```
 
 ## النماذج الأساسية

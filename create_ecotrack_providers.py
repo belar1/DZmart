@@ -5,11 +5,11 @@
 """
 import os
 import django
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'ebaz.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dzmart.settings')
 django.setup()
 
-from ebaz_app.models import DeliveryProvider
-from ebaz_app.delivery import get_all_providers
+from dzmart_app.models import DeliveryProvider
+from dzmart_app.delivery import get_all_providers
 
 def create_all_providers():
     """إنشاء جميع شركات التوصيل المسجلة في قاعدة البيانات"""

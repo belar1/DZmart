@@ -3,12 +3,12 @@ version: '3.8'
 services:
   db:
     image: postgres:15-alpine
-    container_name: ebaz_postgres
+    container_name: dzmart_postgres
     restart: always
     environment:
-      POSTGRES_DB: ebaz_db
-      POSTGRES_USER: ebaz_user
-      POSTGRES_PASSWORD: ebaz_pass
+      POSTGRES_DB: dzmart_db
+      POSTGRES_USER: dzmart_user
+      POSTGRES_PASSWORD: dzmart_pass
     ports:
       - "5433:5432"
     volumes:

@@ -1,0 +1,363 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+ 
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+ 
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+ 
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+ 
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    /* متغيرات الـ Sidebar (شادكن) — Slate رمادي */
+    --sidebar-background: 220 14% 96%;
+    --sidebar-foreground: 220 8% 25%;
+    --sidebar-primary: 220 8% 25%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 14% 90%;
+    --sidebar-accent-foreground: 220 8% 15%;
+    --sidebar-border: 220 13% 87%;
+    --sidebar-ring: 220 8% 25%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+
+    --sidebar: 220 14% 96%;
+    --sidebar-foreground: 220 8% 25%;
+    --sidebar-primary: 220 8% 25%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 14% 90%;
+    --sidebar-accent-foreground: 220 8% 15%;
+    --sidebar-border: 220 13% 87%;
+ 
+    --radius: 0.5rem;
+  }
+ 
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+ 
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+ 
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+ 
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+ 
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+ 
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+ 
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+ 
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+ 
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+  }
+}
+ 
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* إخفاء شريط التمرير للسلايدرز الأفقية (سحب بالإصبع على الهاتف) */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* تنسيق الوصف الغني للمنتج (HTML مطهّر على الخادم) — RTL */
+.rich-description > :first-child {
+  margin-top: 0;
+}
+.rich-description > :last-child {
+  margin-bottom: 0;
+}
+.rich-description h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 1.25rem 0 0.75rem;
+  line-height: 1.6;
+}
+.rich-description h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 1rem 0 0.5rem;
+  line-height: 1.6;
+}
+.rich-description h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #374151;
+  margin: 0.75rem 0 0.5rem;
+}
+.rich-description p {
+  margin: 0.5rem 0;
+}
+.rich-description ul,
+.rich-description ol {
+  margin: 0.75rem 0;
+  padding-right: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.rich-description ul {
+  list-style-type: disc;
+}
+.rich-description ol {
+  list-style-type: arabic-indic;
+}
+.rich-description li::marker {
+  color: hsl(var(--primary));
+  font-weight: 700;
+}
+.rich-description blockquote {
+  border-right: 3px solid hsl(var(--primary));
+  background: hsl(var(--muted) / 0.4);
+  border-radius: 0.5rem 0 0 0.5rem;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+  font-style: italic;
+}
+.rich-description a {
+  color: hsl(var(--primary));
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rich-description img {
+  border-radius: 0.75rem;
+  margin: 0.75rem auto;
+  max-width: 100%;
+  height: auto;
+}
+.rich-description hr {
+  border: none;
+  border-top: 1px solid hsl(var(--border));
+  margin: 1rem 0;
+}
+
+/* تنسيق منطقة تحرير Tiptap */
+.tiptap p {
+  margin: 0.35rem 0;
+}
+.tiptap h2 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin: 0.9rem 0 0.5rem;
+  color: #111827;
+}
+.tiptap h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0.75rem 0 0.4rem;
+  color: #1f2937;
+}
+.tiptap ul,
+.tiptap ol {
+  padding-right: 1.5rem;
+  margin: 0.5rem 0;
+}
+.tiptap ul {
+  list-style-type: disc;
+}
+.tiptap ol {
+  list-style-type: decimal;
+}
+.tiptap blockquote {
+  border-right: 3px solid hsl(var(--primary));
+  padding-right: 0.75rem;
+  margin: 0.5rem 0;
+  color: #4b5563;
+}
+.tiptap img {
+  border-radius: 0.75rem;
+  max-width: 100%;
+}
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: right;
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+/* ═══════════ DZ MART vendor theme — طبقة ثيم محصورة (ui-ux-pro-max) ═══════════
+   تُفعّل بـ data-theme="dzmart" على غلاف لوحة البائع فقط.
+   تعيد جلد أدوات Tailwind الشائعة داخل النطاق — صفحات الزبائن خارجه لا تُمس. */
+[data-theme="dzmart"] {
+  color-scheme: dark;
+  color: #E2E8F0;
+}
+/* الأسطح: البطاقات البيضاء تصبح زجاجاً */
+[data-theme="dzmart"] .bg-white { background-color: rgba(255,255,255,0.055); }
+[data-theme="dzmart"] .bg-white\/80 { background-color: rgba(255,255,255,0.07); }
+[data-theme="dzmart"] .bg-white\/95 { background-color: rgba(15,22,34,0.92); }
+[data-theme="dzmart"] .bg-gray-50,
+[data-theme="dzmart"] .bg-slate-50 { background-color: rgba(255,255,255,0.04); }
+[data-theme="dzmart"] .bg-gray-100 { background-color: rgba(255,255,255,0.07); }
+[data-theme="dzmart"] .bg-gray-50\/50,
+[data-theme="dzmart"] .bg-gray-50\/80 { background-color: rgba(255,255,255,0.045); }
+[data-theme="dzmart"] .hover\:bg-gray-50:hover { background-color: rgba(255,255,255,0.07); }
+[data-theme="dzmart"] .hover\:bg-gray-100:hover { background-color: rgba(255,255,255,0.09); }
+[data-theme="dzmart"] .hover\:bg-slate-50\/50:hover,
+[data-theme="dzmart"] .hover\:bg-slate-50:hover { background-color: rgba(255,255,255,0.06); }
+[data-theme="dzmart"] .hover\:bg-slate-100:hover { background-color: rgba(255,255,255,0.09); }
+[data-theme="dzmart"] .bg-slate-900 { background-color: #0F1622; }
+
+/* النصوص: سلّم مضيء على الداكن */
+[data-theme="dzmart"] .text-gray-900, [data-theme="dzmart"] .text-slate-900 { color: #F1F5F9; }
+[data-theme="dzmart"] .text-gray-800, [data-theme="dzmart"] .text-slate-800 { color: #E2E8F0; }
+[data-theme="dzmart"] .text-gray-700, [data-theme="dzmart"] .text-slate-700 { color: #CBD5E1; }
+[data-theme="dzmart"] .text-gray-600, [data-theme="dzmart"] .text-slate-600 { color: #9AA8BC; }
+[data-theme="dzmart"] .text-gray-500, [data-theme="dzmart"] .text-slate-500 { color: #94A3B8; }
+[data-theme="dzmart"] .text-primary { color: #FFB25A; }
+
+/* الحدود والفواصل */
+[data-theme="dzmart"] .border-gray-100, [data-theme="dzmart"] .border-slate-100 { border-color: rgba(255,255,255,0.07); }
+[data-theme="dzmart"] .border-gray-200, [data-theme="dzmart"] .border-slate-200 { border-color: rgba(255,255,255,0.10); }
+[data-theme="dzmart"] .border-gray-300, [data-theme="dzmart"] .border-slate-300 { border-color: rgba(255,255,255,0.16); }
+[data-theme="dzmart"] .border-slate-700, [data-theme="dzmart"] .border-slate-800 { border-color: rgba(255,255,255,0.10); }
+[data-theme="dzmart"] .border-primary\/40, [data-theme="dzmart"] .border-primary\/30 { border-color: rgba(255,94,0,0.5); }
+[data-theme="dzmart"] .divide-gray-50 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255,255,255,0.06); }
+[data-theme="dzmart"] .divide-gray-100 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255,255,255,0.07); }
+[data-theme="dzmart"] .divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255,255,255,0.09); }
+[data-theme="dzmart"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255,255,255,0.07); }
+[data-theme="dzmart"] .border-dashed { border-style: dashed; }
+
+/* الحقول */
+[data-theme="dzmart"] .bg-white\/80 { backdrop-filter: blur(12px); }
+[data-theme="dzmart"] .focus\:border-primary:focus { border-color: #FF5E00; }
+[data-theme="dzmart"] .focus\:ring-primary\/10:focus,
+[data-theme="dzmart"] .focus\:ring-primary\/20:focus { --tw-ring-color: rgba(255,94,0,0.25); }
+
+/* ظلال: برتقالية هادئة بدل الرمادية */
+[data-theme="dzmart"] .shadow-sm { --tw-shadow: 0 1px 3px rgba(0,0,0,0.35); }
+[data-theme="dzmart"] .shadow-xl { --tw-shadow: 0 20px 45px rgba(0,0,0,0.45); }
+
+/* شارات badge الافتراضية داخل الثيم */
+[data-theme="dzmart"] .bg-secondary { background-color: rgba(255,255,255,0.09); }
+[data-theme="dzmart"] .text-secondary-foreground { color: #E2E8F0; }
+[data-theme="dzmart"] .bg-green-100 { background-color: rgba(16,185,129,0.15); }
+[data-theme="dzmart"] .text-green-700 { color: #6EE7B7; }
+[data-theme="dzmart"] .bg-red-50, [data-theme="dzmart"] .bg-orange-50, [data-theme="dzmart"] .bg-amber-50,
+[data-theme="dzmart"] .bg-blue-50, [data-theme="dzmart"] .bg-emerald-50, [data-theme="dzmart"] .bg-sky-50,
+[data-theme="dzmart"] .bg-purple-50, [data-theme="dzmart"] .bg-indigo-50 { background-color: rgba(255,255,255,0.05); }
+[data-theme="dzmart"] .text-red-600, [data-theme="dzmart"] .text-red-700 { color: #FCA5A5; }
+[data-theme="dzmart"] .text-orange-600, [data-theme="dzmart"] .text-orange-700 { color: #FFB25A; }
+[data-theme="dzmart"] .text-amber-600, [data-theme="dzmart"] .text-amber-700 { color: #FCD34D; }
+[data-theme="dzmart"] .text-blue-600, [data-theme="dzmart"] .text-blue-700 { color: #7DD3FC; }
+[data-theme="dzmart"] .text-purple-600, [data-theme="dzmart"] .text-purple-700 { color: #C4B5FD; }
+[data-theme="dzmart"] .text-emerald-600, [data-theme="dzmart"] .text-emerald-700 { color: #6EE7B7; }
+[data-theme="dzmart"] .border-orange-200, [data-theme="dzmart"] .border-amber-200,
+[data-theme="dzmart"] .border-red-200, [data-theme="dzmart"] .border-blue-200 { border-color: rgba(255,255,255,0.12); }
+
+/* حاوية المحتوى نفسها */
+[data-theme="dzmart"] { background-color: transparent; }
+
+/* ── دفعة 2: متغيرات shadcn داخل الثيم — تُصلح Card/Inputs/Select/Dialog تلقائياً ── */
+[data-theme="dzmart"] {
+  --background: 222 45% 6%;
+  --foreground: 210 40% 96%;
+  --card: 222 38% 10%;
+  --card-foreground: 210 40% 96%;
+  --popover: 222 40% 9%;
+  --popover-foreground: 210 40% 96%;
+  --primary: 22 100% 50%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 25% 16%;
+  --secondary-foreground: 210 40% 92%;
+  --muted: 220 25% 14%;
+  --muted-foreground: 215 18% 62%;
+  --accent: 22 90% 55%;
+  --accent-foreground: 0 0% 100%;
+  --border: 220 20% 20%;
+  --input: 220 20% 22%;
+  --ring: 22 100% 50%;
+}
+
+/* ── دفعة 3: درجات فاتحة صلبة لا تليق على الداكن ── */
+[data-theme="dzmart"] .bg-emerald-100, [data-theme="dzmart"] .bg-green-50,
+[data-theme="dzmart"] .bg-orange-100, [data-theme="dzmart"] .bg-red-100 { background-color: rgba(255,255,255,0.055); }
+[data-theme="dzmart"] .bg-emerald-500\/15, [data-theme="dzmart"] .bg-red-500\/15,
+[data-theme="dzmart"] .bg-amber-500\/15, [data-theme="dzmart"] .bg-sky-500\/15,
+[data-theme="dzmart"] .bg-orange-500\/15, [data-theme="dzmart"] .bg-slate-500\/20 { background-color: rgba(255,255,255,0.05); }
+[data-theme="dzmart"] .bg-gray-50\/20, [data-theme="dzmart"] .bg-gray-50\/50 { background-color: rgba(255,255,255,0.04); }
+[data-theme="dzmart"] .bg-gray-50\/70 { background-color: rgba(255,255,255,0.06); }
+[data-theme="dzmart"] .text-gray-500 { color: #94A3B8; }
+[data-theme="dzmart"] .hover\:bg-gray-50\/50:hover { background-color: rgba(255,255,255,0.06); }
+[data-theme="dzmart"] .hover\:bg-emerald-100:hover, [data-theme="dzmart"] .hover\:bg-emerald-200:hover,
+[data-theme="dzmart"] .hover\:bg-red-100:hover, [data-theme="dzmart"] .hover\:bg-red-200:hover,
+[data-theme="dzmart"] .hover\:bg-purple-100:hover { background-color: rgba(255,255,255,0.09); }
+[data-theme="dzmart"] .bg-slate-300 { background-color: rgba(255,255,255,0.14); }
+[data-theme="dzmart"] .bg-slate-800\/50 { background-color: rgba(255,255,255,0.06); }
+[data-theme="dzmart"] .hover\:bg-slate-800\/50:hover { background-color: rgba(255,255,255,0.09); }
+
+/* حدود فاتحة صلبة */
+[data-theme="dzmart"] .border-emerald-200, [data-theme="dzmart"] .border-green-200,
+[data-theme="dzmart"] .border-orange-100, [data-theme="dzmart"] .border-red-100,
+[data-theme="dzmart"] .border-purple-100, [data-theme="dzmart"] .border-purple-200,
+[data-theme="dzmart"] .border-blue-100, [data-theme="dzmart"] .border-amber-100,
+[data-theme="dzmart"] .border-indigo-200, [data-theme="dzmart"] .border-gray-50 { border-color: rgba(255,255,255,0.11); }
+[data-theme="dzmart"] .border-purple-300, [data-theme="dzmart"] .border-red-300 { border-color: rgba(255,255,255,0.17); }
+[data-theme="dzmart"] .border-emerald-800, [data-theme="dzmart"] .border-blue-800 { border-color: rgba(255,255,255,0.14); }
+[data-theme="dzmart"] .border-emerald-400\/30, [data-theme="dzmart"] .border-orange-400\/30,
+[data-theme="dzmart"] .border-red-400\/30, [data-theme="dzmart"] .border-sky-400\/30,
+[data-theme="dzmart"] .border-amber-400\/30, [data-theme="dzmart"] .border-slate-400\/20 { border-color: rgba(255,255,255,0.13); }
+[data-theme="dzmart"] .ring-red-100 { --tw-ring-color: rgba(239,68,68,0.3); }
+
+/* نصوص داكنة على خلفيات شفافة — تُضاء */
+[data-theme="dzmart"] .text-blue-800 { color: #7DD3FC; }
+[data-theme="dzmart"] .text-purple-800 { color: #C4B5FD; }
+[data-theme="dzmart"] .text-indigo-600 { color: #A5B4FC; }
+
+/* درجات التدرجات — الإيصال والبطاقات المتدرجة */
+[data-theme="dzmart"] .from-gray-50\/50, [data-theme="dzmart"] .from-gray-50 { --tw-gradient-from: rgba(255,255,255,0.04) var(--tw-gradient-from-position); }
+[data-theme="dzmart"] .to-gray-100 { --tw-gradient-to: rgba(255,255,255,0.015) var(--tw-gradient-to-position); }
+[data-theme="dzmart"] .to-white { --tw-gradient-to: rgba(255,255,255,0.02) var(--tw-gradient-to-position); }
+[data-theme="dzmart"] .to-indigo-50 { --tw-gradient-to: rgba(99,102,241,0.07) var(--tw-gradient-to-position); }
+
+/* نصوص فاتحة أصلية — تبقى كما هي (سليمة على الداكن) */
+/* text-slate-100/200, text-emerald-300/400, text-amber-300, text-sky-300, text-yellow-400, text-green-500 */
+/* ── القوائم العائمة: سطح صلب لا زجاج — النص خلفها لا يسرْ عبرها ── */
+[data-theme="dzmart"] .absolute.bg-white,
+[data-theme="dzmart"] .fixed.bg-white { background-color: #1B2436 !important; border-color: rgba(255,255,255,0.14); }

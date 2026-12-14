@@ -12,7 +12,7 @@ pip-delete-this-directory.txt
 db.sqlite3
 
 # Node / React
-ebaz-frontend/node_modules/
+dzmart-frontend/node_modules/
 node_modules/
 npm-debug.log
 yarn-error.log
@@ -52,5 +52,4 @@ Algeria-Cities-main/
 /dz-delivery-main/
 /cozycommerce-lite-main/
 /dz-cod-order-form-main/
-/dzorai.svg
 /dzmart.jpg

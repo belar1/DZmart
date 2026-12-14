@@ -21,7 +21,7 @@
 ## 2) وضعنا الحالي
 
 - 140 شركة في الكتالوج: **137 مسجلة كنسخ Ecotrack** + 3 درايفرات مباشرة (Yalidine، NOEST، ZR Express الجديد `api.zrexpress.app`)
-- درايفراتنا في `ebaz_app/delivery/`: `ecotrack.py` (عائلة واحدة بروابط فرعية)، `yalidine.py`، `noest.py`، `zrexpress.py`
+- درايفراتنا في `dzmart_app/delivery/`: `ecotrack.py` (عائلة واحدة بروابط فرعية)، `yalidine.py`، `noest.py`، `zrexpress.py`
 - مشكلة: 13+ شركة ليست على Ecotrack أصلاً — توكن Ecotrack لن يعمل عندها
 
 ---
