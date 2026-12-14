@@ -6,6 +6,8 @@ API Serializers لمتجر DZ MART
 from rest_framework import serializers
 from django.db import transaction
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from dzmart_app.models import (
     Customer, Supplier, Shop, SupplierShop, Follow,
     ProductCategory, Product, ProductImage,
@@ -37,6 +39,18 @@ class RegisterSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs['password'] != attrs.pop('password2'):
             raise serializers.ValidationError({'password': 'كلمتا المرور غير متطابقتين'})
+
+        # سياسة كلمات المرور في settings كانت معرّفة لكن غير مطبقة على التسجيل.
+        candidate = User(
+            username=attrs.get('username', ''),
+            email=attrs.get('email', ''),
+            first_name=attrs.get('first_name', ''),
+            last_name=attrs.get('last_name', ''),
+        )
+        try:
+            validate_password(attrs['password'], user=candidate)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({'password': list(exc.messages)})
         return attrs
 
     def create(self, validated_data):
@@ -113,6 +127,17 @@ class VendorRegisterSerializer(serializers.Serializer):
         if User.objects.filter(email=value).exists():
             raise serializers.ValidationError('البريد الإلكتروني مستخدم بالفعل')
         return value
+
+    def validate(self, attrs):
+        candidate = User(
+            username=attrs.get('username', ''),
+            email=attrs.get('email', ''),
+        )
+        try:
+            validate_password(attrs.get('password', ''), user=candidate)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({'password': list(exc.messages)})
+        return attrs
 
     def create(self, validated_data):
         user = User.objects.create_user(

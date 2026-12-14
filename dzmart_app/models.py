@@ -1134,3 +1134,32 @@ class CarrierCommune(models.Model):
 
     def __str__(self):
         return f'{self.provider_id}: {self.commune} → {self.carrier_name}'
+
+
+# ==================== Auth rate limiting ====================
+
+class AuthAttempt(models.Model):
+    """عدّاد محاولات المصادقة (دخول/تسجيل/تجديد) لتفعيل rate limiting مشترك
+    بين عمال gunicorn وقابل للبقاء بعد إعادة التشغيل."""
+    scope = models.CharField(max_length=32, verbose_name=_('النطاق'))
+    identifier = models.CharField(max_length=255, verbose_name=_('المعرّف'))
+    attempts = models.PositiveIntegerField(default=0, verbose_name=_('عدد المحاولات'))
+    window_start = models.DateTimeField(default=timezone.now, verbose_name=_('بداية النافذة'))
+    locked_until = models.DateTimeField(null=True, blank=True, verbose_name=_('مقفل حتى'))
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_('آخر تحديث'))
+
+    class Meta:
+        verbose_name = _('محاولة مصادقة')
+        verbose_name_plural = _('محاولات المصادقة')
+        constraints = [
+            models.UniqueConstraint(
+                fields=['scope', 'identifier'],
+                name='uniq_auth_attempt',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['updated_at'], name='dzmart_auth_updated_idx'),
+        ]
+
+    def __str__(self):
+        return f'{self.scope}:{self.identifier} ({self.attempts})'

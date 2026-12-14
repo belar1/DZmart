@@ -8,10 +8,25 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework_simplejwt.authentication import JWTAuthentication
+from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenRefreshView
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 
+from dzmart_app.auth_security import (
+    REFRESH_IP_LIMIT,
+    REFRESH_WINDOW,
+    REGISTER_IP_LIMIT,
+    REGISTER_WINDOW,
+    SCOPES,
+    clear_login_failures,
+    consume_scope_attempt,
+    login_lock_seconds,
+    record_login_failure,
+    scope_lock_seconds,
+    throttle_response,
+)
 from dzmart_app.api.serializers import (
     RegisterSerializer,
     CustomerSerializer,
@@ -35,6 +50,13 @@ class RegisterView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
+        wait = scope_lock_seconds(SCOPES['register'], request)
+        if wait:
+            return throttle_response(wait)
+        consume_scope_attempt(
+            SCOPES['register'], request, REGISTER_IP_LIMIT, REGISTER_WINDOW,
+        )
+
         serializer = RegisterSerializer(data=request.data)
         if serializer.is_valid():
             user = serializer.save()
@@ -57,6 +79,13 @@ class VendorRegisterView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
+        wait = scope_lock_seconds(SCOPES['register'], request)
+        if wait:
+            return throttle_response(wait)
+        consume_scope_attempt(
+            SCOPES['register'], request, REGISTER_IP_LIMIT, REGISTER_WINDOW,
+        )
+
         serializer = VendorRegisterSerializer(data=request.data)
         if serializer.is_valid():
             supplier = serializer.save()
@@ -88,13 +117,19 @@ class LoginView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        wait = login_lock_seconds(SCOPES['api_login'], request, username)
+        if wait:
+            return throttle_response(wait)
+
         user = authenticate(username=username, password=password)
         if not user:
+            record_login_failure(SCOPES['api_login'], request, username)
             return Response(
                 {'error': 'بيانات تسجيل الدخول غير صحيحة'},
                 status=status.HTTP_401_UNAUTHORIZED
             )
 
+        clear_login_failures(SCOPES['api_login'], request, username)
         tokens = get_tokens_for_user(user)
 
         # تحديد الدور
@@ -126,6 +161,35 @@ class LoginView(APIView):
                 **extra,
             }
         })
+
+
+class RateLimitedTokenRefreshView(TokenRefreshView):
+    """تجديد JWT مع حد لمعدل الطلبات لكل عنوان IP."""
+
+    def post(self, request, *args, **kwargs):
+        wait = scope_lock_seconds(SCOPES['refresh'], request)
+        if wait:
+            return throttle_response(wait)
+        consume_scope_attempt(
+            SCOPES['refresh'], request, REFRESH_IP_LIMIT, REFRESH_WINDOW,
+        )
+        return super().post(request, *args, **kwargs)
+
+
+class LogoutView(APIView):
+    """إبطال refresh token عند تسجيل الخروج (blacklist)."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        refresh = request.data.get('refresh')
+        if refresh:
+            try:
+                RefreshToken(refresh).blacklist()
+            except (TokenError, AttributeError):
+                # رمز منتهٍ أو غير صالح: النتيجة المطلوبة (عدم استخدامه) محققة أصلاً.
+                pass
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class MeView(APIView):

@@ -21,6 +21,7 @@ from unfold.views import UnfoldModelAdminViewMixin
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 from unfold.forms import ActionForm as UnfoldActionForm
 from unfold.widgets import UnfoldAdminPasswordWidget, UnfoldAdminTextInputWidget
+from .auth_security import RateLimitedAdminAuthenticationForm
 from .models import (
     Supplier, SupplierShop, Shop, Product,
     SuppliedProduct, ProductCategory,
@@ -47,6 +48,9 @@ ModelAdmin.action_form = ToolbarActionForm
 
 admin.site.unregister(User)
 admin.site.unregister(Group)
+
+# حد محاولات الدخول للوحة الإدارة (نفس عدّاد المصادقة في قاعدة البيانات)
+admin.site.login_form = RateLimitedAdminAuthenticationForm
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin, ModelAdmin):

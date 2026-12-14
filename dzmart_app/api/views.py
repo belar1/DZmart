@@ -779,6 +779,8 @@ class OrderViewSet(viewsets.ModelViewSet):
         return super().update(request, *args, **kwargs)
 
     def partial_update(self, request, *args, **kwargs):
+        # PATCH جزئي فعلاً: بدونها يعامله DRF كتحديث كامل ويطلب كل الحقول.
+        kwargs['partial'] = True
         return self.update(request, *args, **kwargs)
 
     def destroy(self, request, *args, **kwargs):
@@ -832,7 +834,8 @@ class OrderViewSet(viewsets.ModelViewSet):
             customer_notes=data.get('customer_notes', ''),
         )
 
-        total = 0
+        from decimal import Decimal
+        total = Decimal('0.00')
         for line_data in data['lines']:
             sp = SuppliedProduct.objects.get(
                 product_id=line_data['product_id'],
@@ -847,13 +850,13 @@ class OrderViewSet(viewsets.ModelViewSet):
                 offer=sp, is_active=True, quantity__lte=qty,
             ).order_by('-quantity'))
             remaining = qty
-            line_total = 0.0
+            line_total = Decimal('0.00')
             for t in tiers:
                 if remaining >= t.quantity:
                     count = remaining // t.quantity
-                    line_total += float(t.price) * count
+                    line_total += t.price * count
                     remaining -= count * t.quantity
-            line_total += float(sp.selling_price) * remaining
+            line_total += sp.selling_price * remaining
             unit_price = round(line_total / qty, 2) if qty else sp.selling_price
             total += line_total
             OrderLine.objects.create(

@@ -5,22 +5,49 @@
 
 import environ
 import os
+import sys
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # django-environ
 env = environ.Env(
-    DEBUG=(bool, True),
+    DEBUG=(bool, False),
     ALLOWED_HOSTS=(list, ['localhost', '127.0.0.1']),
 )
 
 # قراءة ملف .env
 environ.Env.read_env(BASE_DIR / '.env')
 
-SECRET_KEY = env('SECRET_KEY', default='django-insecure-change-me-in-production-dzmart-2026')
-
 DEBUG = env('DEBUG')
+
+# لا مفتاح افتراضي في الإنتاج: يجب توفير SECRET_KEY قوي من متغيرات البيئة.
+_IS_COLLECTSTATIC = len(sys.argv) > 1 and sys.argv[1] == 'collectstatic'
+_SECRET_KEY = env('SECRET_KEY', default='')
+if _SECRET_KEY:
+    SECRET_KEY = _SECRET_KEY
+elif DEBUG or _IS_COLLECTSTATIC:
+    # تطوير محلي أو خطوة بناء الأصول الثابتة (لا تخدم طلبات).
+    SECRET_KEY = 'django-insecure-dev-only-change-me'
+else:
+    raise ImproperlyConfigured(
+        'SECRET_KEY environment variable is required when DEBUG=False'
+    )
+
+if (
+    not DEBUG
+    and not _IS_COLLECTSTATIC
+    and (
+        len(SECRET_KEY) < 50
+        or len(set(SECRET_KEY)) < 5
+        or SECRET_KEY.startswith('django-insecure-')
+    )
+):
+    raise ImproperlyConfigured(
+        'SECRET_KEY must be a strong random value (at least 50 characters, '
+        'not starting with django-insecure-) when DEBUG=False'
+    )
 
 # قراءة ALLOWED_HOSTS بشكل صحيح مع django-environ
 _base_allowed_hosts = [
@@ -44,6 +71,7 @@ INSTALLED_APPS = [
     # Third party
     'rest_framework',
     'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',
     'corsheaders',
     'django_filters',
 
@@ -156,6 +184,21 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_DOMAIN = None
 CSRF_COOKIE_SAMESITE = 'Lax'
 
+# Railway يمرر الطلب عبر بروكسي HTTPS — نثق بترويسة X-Forwarded-* في الإنتاج فقط
+TRUST_X_FORWARDED_FOR = env.bool('TRUST_X_FORWARDED_FOR', default=not DEBUG)
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = 'same-origin'
+
+# حدود محاولات المصادقة (تُقرأ في dzmart_app/auth_security.py)
+AUTH_LOGIN_WINDOW_MINUTES = 15
+AUTH_LOGIN_PAIR_LIMIT = 5      # IP + اسم المستخدم
+AUTH_LOGIN_USER_LIMIT = 20     # اسم المستخدم عبر كل العناوين
+AUTH_LOGIN_IP_LIMIT = 25       # عنوان IP عبر كل الأسماء
+AUTH_REGISTER_IP_LIMIT = 10    # تسجيلات لكل ساعة لكل IP
+AUTH_REFRESH_IP_LIMIT = 120    # تجديدات JWT لكل ساعة لكل IP
+
 # ==================== Django REST Framework ====================
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
@@ -177,10 +220,10 @@ REST_FRAMEWORK = {
 from datetime import timedelta
 
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(hours=12),
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=30),
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=2),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=14),
     'ROTATE_REFRESH_TOKENS': True,
-    'BLACKLIST_AFTER_ROTATION': False,
+    'BLACKLIST_AFTER_ROTATION': True,
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 

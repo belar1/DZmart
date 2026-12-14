@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import api from '../lib/api'
 
 const AUTH_STORAGE_KEY = 'dzmart-auth'
 const LEGACY_AUTH_STORAGE_KEY = 'ebaz-auth'
@@ -53,6 +54,11 @@ export const useAuth = create<AuthStore>()(
         set({ user, access_token: access, refresh_token: refresh })
       },
       logout: () => {
+        const refresh = localStorage.getItem('refresh_token')
+        if (refresh) {
+          // إبطال الرمز من جهة الخادم (blacklist) قبل مسح الجلسة المحلية.
+          api.post('/auth/logout/', { refresh }).catch(() => {})
+        }
         localStorage.removeItem('access_token')
         localStorage.removeItem('refresh_token')
         set({ user: null, access_token: null, refresh_token: null })

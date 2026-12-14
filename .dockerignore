@@ -1,0 +1,16 @@
+# أسرار البيئة المحلية لا تُنسخ داخل صورة الإنتاج
+.env
+.env.*
+!.env.example
+
+.git/
+.gitignore
+venv/
+node_modules/
+dzmart-frontend/node_modules/
+dzmart-frontend/dist/
+staticfiles/
+media/
+db.sqlite3
+**/__pycache__/
+*.pyc

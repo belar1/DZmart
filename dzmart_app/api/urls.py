@@ -5,7 +5,6 @@
 
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from rest_framework_simplejwt.views import TokenRefreshView
 
 from dzmart_app.api.views import (
     SupplierViewSet,
@@ -39,7 +38,9 @@ from dzmart_app.api.auth_views import (
     RegisterView,
     VendorRegisterView,
     LoginView,
+    LogoutView,
     MeView,
+    RateLimitedTokenRefreshView,
 )
 from dzmart_app.api.delivery_views import (
     list_available_plugins,
@@ -85,7 +86,8 @@ urlpatterns = [
     path('auth/register/', RegisterView.as_view(), name='register'),
     path('auth/vendor/register/', VendorRegisterView.as_view(), name='vendor-register'),
     path('auth/login/', LoginView.as_view(), name='login'),
-    path('auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('auth/refresh/', RateLimitedTokenRefreshView.as_view(), name='token_refresh'),
+    path('auth/logout/', LogoutView.as_view(), name='logout'),
     path('auth/me/', MeView.as_view(), name='me'),
 
     # مسارات التوصيل — للمسؤول
